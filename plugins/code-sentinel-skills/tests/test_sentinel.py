@@ -216,7 +216,8 @@ class Engine(Project):
         real = sentinel.check_file
         old = [f"a.py:{n}:1: E{n} old" for n in range(20)]
         try:
-            sentinel.check_file = lambda *a, **k: {"syntax": [], "lint": [*old, "a.py:30:1: E0 old", "a.py:31:1: N1 new"]}
+            lint = [*old, "a.py:30:1: E0 old", "a.py:31:1: N1 new"]
+            sentinel.check_file = lambda *a, **k: {"syntax": [], "lint": lint}
             found = sentinel.new_findings("a.py", ".", [sentinel.normal(ln) for ln in old])
         finally:
             sentinel.check_file = real

@@ -106,10 +106,10 @@ def fix_chars(text, path, whole_file):
             notes.append(note)
 
     # A line with a quote may hold string data, where these characters can be real: leave it alone.
-    plain = [not QUOTE.search(ln) and is_code(path) for ln in text.split("\n")]
+    code = is_code(path)
 
     def on_plain(fix):
-        return "\n".join(fix(ln) if ok else ln for ln, ok in zip(text.split("\n"), plain))
+        return "\n".join(fix(ln) if code and not QUOTE.search(ln) else ln for ln in text.split("\n"))
 
     step(on_plain(lambda ln: ln.translate(INVISIBLE)), "removed zero-width or soft-hyphen characters")
     step(on_plain(lambda ln: ln.replace("\u00a0", " ")), "replaced non-breaking spaces")
