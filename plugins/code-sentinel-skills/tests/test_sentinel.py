@@ -147,6 +147,22 @@ class Stop(Project):
         self.write("other.py", "x = 1\n")
         self.assertEqual(self.hook("stop")["decision"], "block")
 
+    def test_other_bash_commands_do_not_prove_or_keep_proof(self):
+        self.goal("python3 check.py")
+        self.write("check.py", "raise SystemExit(1)\n")
+        self.hook("post-bash", tool_name="Bash", tool_input={"command": "python3 check.py --list"})
+        self.assertEqual(self.hook("stop")["decision"], "block")
+        (self.cwd / "check.py").write_text("raise SystemExit(0)\n")
+        self.hook("post-bash", tool_name="Bash", tool_input={"command": "python3 check.py"})
+        self.hook("post-bash", tool_name="Bash", tool_input={"command": "sed -i s/0/1/ check.py"})
+        (self.cwd / "check.py").write_text("raise SystemExit(1)\n")
+        self.assertEqual(self.hook("stop")["decision"], "block")
+
+    def test_edit_to_unprofiled_file_still_needs_proof(self):
+        self.goal("false")
+        self.write("Makefile", "all:\n\ttrue\n")
+        self.assertEqual(self.hook("stop")["decision"], "block")
+
     def test_gives_up_loudly_after_max_identical_blocks(self):
         self.goal("false")
         self.write("a.py", "x = 1\n")
@@ -190,6 +206,27 @@ class Engine(Project):
 
     def test_only_new_lint_findings_count(self):
         self.assertEqual(sentinel.normal("a.py:3:1: F401 unused"), sentinel.normal("a.py:9:5: F401 unused"))
+
+    def test_string_data_keeps_its_characters(self):
+        text = 'a\u00a0= 1\nb = "x\u00a0y\u200dz"\n'
+        self.assertEqual(sentinel.fix_chars(text, str(self.cwd / "a.py"), True)[0], 'a = 1\nb = "x\u00a0y\u200dz"\n')
+        self.assertEqual(sentinel.fix_chars(text, str(self.cwd / "a.md"), True)[0], text)
+
+    def test_baseline_excuses_one_copy_and_never_hides_new_findings(self):
+        real = sentinel.check_file
+        old = [f"a.py:{n}:1: E{n} old" for n in range(20)]
+        try:
+            sentinel.check_file = lambda *a, **k: {"syntax": [], "lint": [*old, "a.py:30:1: E0 old", "a.py:31:1: N1 new"]}
+            found = sentinel.new_findings("a.py", ".", [sentinel.normal(ln) for ln in old])
+        finally:
+            sentinel.check_file = real
+        self.assertEqual(found, ["a.py:30:1: E0 old", "a.py:31:1: N1 new"])
+
+    def test_yaml_custom_tags_and_named_dockerfiles(self):
+        (self.cwd / "t.yaml").write_text("A: !Ref B\nC: !Sub '${D}'\n")
+        self.assertEqual(sentinel.check_file(str(self.cwd / "t.yaml"), str(self.cwd))["syntax"], [])
+        docker = sentinel.LANGS[sentinel.language("Dockerfile.dev")[0]]
+        self.assertTrue(all("exts" not in c for c in docker["checks"]))
 
     def test_checks_respect_extension_and_opt_in(self):
         js = sentinel.LANGS["javascript"]["checks"]

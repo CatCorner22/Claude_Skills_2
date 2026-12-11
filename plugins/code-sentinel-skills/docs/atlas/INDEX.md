@@ -9,7 +9,7 @@ Every document, heading, screenshot, citation, and footnote in the atlas. Genera
 |---|---|---|
 | [INDEX.md](INDEX.md) | 1 | 5 |
 | [MINDMAP.md](MINDMAP.md) | 2 | 9 |
-| [REFERENCE.md](REFERENCE.md) | 12 | 163 |
+| [REFERENCE.md](REFERENCE.md) | 12 | 165 |
 
 ## Screenshots and images (0)
 
@@ -21,34 +21,34 @@ Every document, heading, screenshot, citation, and footnote in the atlas. Genera
 
 | URL | Where |
 |---|---|
-| <https://arxiv.org/abs/2405.15793> | REFERENCE.md:136 |
-| <https://swe-agent.com/0.7/background/aci/> | REFERENCE.md:137 |
-| <https://github.com/SWE-agent/SWE-agent/pull/593> | REFERENCE.md:138 |
-| <https://arxiv.org/abs/2508.14727> | REFERENCE.md:139 |
-| <https://arxiv.org/abs/2404.00971> | REFERENCE.md:140 |
-| <https://arxiv.org/abs/2407.06153> | REFERENCE.md:141 |
-| <https://arxiv.org/abs/2603.28592> | REFERENCE.md:142 |
-| <https://code.claude.com/docs/en/hooks> | REFERENCE.md:143 |
-| <https://code.claude.com/docs/en/hooks-guide> | REFERENCE.md:144 |
-| <https://code.claude.com/docs/en/goal> | REFERENCE.md:145 |
-| <https://trojansource.codes/> | REFERENCE.md:146 |
-| <https://github.com/dynamik-dev/bully> | REFERENCE.md:147 |
-| <https://github.com/alexfazio/plankton> | REFERENCE.md:148 |
-| <https://github.com/thkt/guardrails> | REFERENCE.md:149 |
-| <https://github.com/mauhpr/agentlint-plugin> | REFERENCE.md:150 |
-| <https://github.com/atoslins/dod-guard> | REFERENCE.md:151 |
-| <https://github.com/ksed8/cc-loopkit> | REFERENCE.md:152 |
-| <https://github.com/hamelsmu/claude-review-loop> | REFERENCE.md:153 |
-| <https://github.com/obra/superpowers> | REFERENCE.md:154 |
-| <https://github.com/anthropics/claude-plugins-official> | REFERENCE.md:155 |
-| <https://github.com/buvis/claude-loupe> | REFERENCE.md:156 |
-| <https://github.com/PlakarKorp/claude-standards> | REFERENCE.md:157 |
-| <https://github.com/dhofheinz/claude-code-quality-hook> | REFERENCE.md:158 |
-| <https://github.com/bartolli/claude-code-typescript-hooks> | REFERENCE.md:159 |
-| <https://github.com/oh-my-mermaid/oh-my-mermaid> | REFERENCE.md:160 |
-| <https://github.com/dan-abreu/session-map> | REFERENCE.md:161 |
-| <https://github.com/juxstin1/archmap-plugin> | REFERENCE.md:162 |
-| <https://docs.coderabbit.ai/cli/claude-code-integration> | REFERENCE.md:163 |
+| <https://arxiv.org/abs/2405.15793> | REFERENCE.md:138 |
+| <https://swe-agent.com/0.7/background/aci/> | REFERENCE.md:139 |
+| <https://github.com/SWE-agent/SWE-agent/pull/593> | REFERENCE.md:140 |
+| <https://arxiv.org/abs/2508.14727> | REFERENCE.md:141 |
+| <https://arxiv.org/abs/2404.00971> | REFERENCE.md:142 |
+| <https://arxiv.org/abs/2407.06153> | REFERENCE.md:143 |
+| <https://arxiv.org/abs/2603.28592> | REFERENCE.md:144 |
+| <https://code.claude.com/docs/en/hooks> | REFERENCE.md:145 |
+| <https://code.claude.com/docs/en/hooks-guide> | REFERENCE.md:146 |
+| <https://code.claude.com/docs/en/goal> | REFERENCE.md:147 |
+| <https://trojansource.codes/> | REFERENCE.md:148 |
+| <https://github.com/dynamik-dev/bully> | REFERENCE.md:149 |
+| <https://github.com/alexfazio/plankton> | REFERENCE.md:150 |
+| <https://github.com/thkt/guardrails> | REFERENCE.md:151 |
+| <https://github.com/mauhpr/agentlint-plugin> | REFERENCE.md:152 |
+| <https://github.com/atoslins/dod-guard> | REFERENCE.md:153 |
+| <https://github.com/ksed8/cc-loopkit> | REFERENCE.md:154 |
+| <https://github.com/hamelsmu/claude-review-loop> | REFERENCE.md:155 |
+| <https://github.com/obra/superpowers> | REFERENCE.md:156 |
+| <https://github.com/anthropics/claude-plugins-official> | REFERENCE.md:157 |
+| <https://github.com/buvis/claude-loupe> | REFERENCE.md:158 |
+| <https://github.com/PlakarKorp/claude-standards> | REFERENCE.md:159 |
+| <https://github.com/dhofheinz/claude-code-quality-hook> | REFERENCE.md:160 |
+| <https://github.com/bartolli/claude-code-typescript-hooks> | REFERENCE.md:161 |
+| <https://github.com/oh-my-mermaid/oh-my-mermaid> | REFERENCE.md:162 |
+| <https://github.com/dan-abreu/session-map> | REFERENCE.md:163 |
+| <https://github.com/juxstin1/archmap-plugin> | REFERENCE.md:164 |
+| <https://docs.coderabbit.ai/cli/claude-code-integration> | REFERENCE.md:165 |
 
 ## Footnotes (28)
 

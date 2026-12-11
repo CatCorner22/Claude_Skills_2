@@ -108,7 +108,9 @@ What none of them combine: character cleaning before the write, a new-problems-o
 
 ## Constraints and risks
 
-- Hooks do not see edits made through Bash. The proof commands still judge the result.
+- Hooks do not see edits made through Bash. Any Bash command makes earlier proof stale, so the proof commands still judge the result.
+- Invisible characters on a line that has a quote are kept. They may be string data.
+- The Stop hook runs the `verify:` commands in `.sentinel/GOAL.md` without a permission prompt. Read that file before you work in a repository you do not trust.
 - A check runs only if its tool is installed. No tool, no finding.
 - Trailing whitespace inside a multi-line string is stripped. `fix_chars: false` turns that off.
 - Claude.ai has no hooks. The skills work there as guidance only.
@@ -116,7 +118,7 @@ What none of them combine: character cleaning before the write, a new-problems-o
 
 ## How it was tested
 
-- `python3 tests/test_sentinel.py`: 27 tests drive each hook with the JSON Claude Code sends and check the JSON that comes back.
+- `python3 tests/test_sentinel.py`: 32 tests drive each hook with the JSON Claude Code sends and check the JSON that comes back.
 - `claude plugin validate`: the manifest, hooks, and skills load.
 - A manual run with Ruff installed confirmed that an old unused import is ignored and a new one blocks.
 - Not tested: a live Claude Code session. The build machine had no Claude login.

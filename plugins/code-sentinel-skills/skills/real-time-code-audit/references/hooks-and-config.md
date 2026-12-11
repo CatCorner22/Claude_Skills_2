@@ -30,8 +30,8 @@ clean text as `updatedInput` and tells Claude what it changed.
 
 | Fix | Write | Edit | Notes |
 |---|---|---|---|
-| Remove zero-width space, joiners, word joiner, BOM, soft hyphen | yes | yes | |
-| Non-breaking space to space | yes | yes | |
+| Remove zero-width space, joiners, word joiner, BOM, soft hyphen | yes | yes | Code files only. Lines with a quote are left alone: the character may be string data |
+| Non-breaking space to space | yes | yes | Same rule |
 | CRLF to LF | yes | if the file uses LF | |
 | Strip trailing spaces and tabs | yes | all lines but the last | Markdown exempt |
 | Collapse 3 or more blank lines to 2 | yes | no | |
@@ -62,6 +62,8 @@ In order:
 1. Format each touched file, if the project has that formatter's config.
 2. Re-check each touched file.
 3. Run each `verify:` command from `.sentinel/GOAL.md` that has not passed since the last edit.
+   A pass counts only when the Bash command matches the `verify:` line exactly and no edit or
+   other Bash command came after it.
 4. Refresh `docs/atlas/` if it exists, and fail on broken links or footnotes.
 
 Any failure blocks the stop with the output. After `max_blocks` identical blocks the gate lets

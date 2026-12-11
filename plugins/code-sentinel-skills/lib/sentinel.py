@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,6 +23,8 @@ DEFAULTS = {"fix_chars": True, "autoformat": True, "verify_timeout": 300, "max_b
 
 # Characters that are invisible in a diff and never belong in source.
 INVISIBLE = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff\u00ad"))
+QUOTE = re.compile("[\"'`]")
+MAX_FINDINGS = 12
 BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
 CONFLICT = re.compile(r"^(<{7} |={7}$|>{7} )", re.M)
 SECRETS = [
@@ -102,8 +105,14 @@ def fix_chars(text, path, whole_file):
             text = new
             notes.append(note)
 
-    step(text.translate(INVISIBLE), "removed zero-width or soft-hyphen characters")
-    step(text.replace("\u00a0", " "), "replaced non-breaking spaces")
+    # A line with a quote may hold string data, where these characters can be real: leave it alone.
+    plain = [not QUOTE.search(ln) and is_code(path) for ln in text.split("\n")]
+
+    def on_plain(fix):
+        return "\n".join(fix(ln) if ok else ln for ln, ok in zip(text.split("\n"), plain))
+
+    step(on_plain(lambda ln: ln.translate(INVISIBLE)), "removed zero-width or soft-hyphen characters")
+    step(on_plain(lambda ln: ln.replace("\u00a0", " ")), "replaced non-breaking spaces")
     if not Path(path).exists() or b"\r\n" not in Path(path).read_bytes()[:65536]:
         step(text.replace("\r\n", "\n"), "converted CRLF to LF")
     if Path(path).suffix.lower() not in (".md", ".mdx", ".markdown"):
@@ -155,7 +164,7 @@ def builtin_check(kind, path):
             tomllib.loads(text)
         elif kind == "yaml":
             import yaml  # optional: PyYAML
-            list(yaml.safe_load_all(text))
+            list(yaml.compose_all(text))  # syntax only: custom tags such as !Ref are valid
     except ImportError:
         return ""
     except SyntaxError as err:
@@ -192,7 +201,7 @@ def check_file(path, cwd, kinds=("syntax", "lint")):
         return out
     for check in lang["checks"]:
         if (check["kind"] not in kinds or not applies(check.get("when", []), cwd)
-                or Path(path).suffix.lower() not in check.get("exts", lang["exts"] + [""])):
+                or "exts" in check and Path(path).suffix.lower() not in check["exts"]):
             continue
         if "builtin" in check:
             if err := builtin_check(check["builtin"], path):
@@ -203,7 +212,7 @@ def check_file(path, cwd, kinds=("syntax", "lint")):
             continue
         code, text = run([tool, *[a.replace("{file}", path) for a in check["cmd"][1:]]], cwd)
         if code:
-            out[check["kind"]] += [ln for ln in text.splitlines() if ln.strip()][:12] or [
+            out[check["kind"]] += [ln for ln in text.splitlines() if ln.strip()] or [
                 f"{check['cmd'][0]} failed with exit code {code}"]
     return out
 
@@ -215,8 +224,13 @@ def normal(line):
 
 def new_findings(path, cwd, baseline):
     found = check_file(path, cwd)
-    old = set(baseline)
-    return found["syntax"] + [ln for ln in found["lint"] if normal(ln) not in old]
+    old, fresh = Counter(baseline), []
+    for line in found["lint"]:
+        if old[normal(line)] > 0:
+            old[normal(line)] -= 1  # one old finding excuses one occurrence, not every copy
+        else:
+            fresh.append(line)
+    return (found["syntax"] + fresh)[:MAX_FINDINGS]
 
 
 def card(lang):
@@ -304,11 +318,11 @@ def pre_edit(ev, cwd, state, cfg):
 
 def post_edit(ev, cwd, state, cfg):
     path = (ev.get("tool_input") or {}).get("file_path")
+    state["edits"] += 1  # every edit, profiled or not, makes earlier proof stale
     if not path or not language(path)[0]:
         return None
     path = str(Path(cwd, path))
     entry = state["files"].setdefault(path, {"baseline": [], "findings": []})
-    state["edits"] += 1
     entry["findings"] = new_findings(path, cwd, entry["baseline"])
     if not entry["findings"]:
         return None
@@ -319,9 +333,11 @@ def post_edit(ev, cwd, state, cfg):
 
 def post_bash(ev, cwd, state, cfg):
     cmd = " ".join(str((ev.get("tool_input") or {}).get("command", "")).split())
-    for verify in goal(cwd)[1]:
-        if " ".join(verify.split()) in cmd:
-            state["verified"][verify] = state["edits"]
+    proved = [verify for verify in goal(cwd)[1] if " ".join(verify.split()) == cmd]
+    if not proved and state["edits"]:
+        state["edits"] += 1  # any other command may have changed files: earlier proof is stale
+    for verify in proved:
+        state["verified"][verify] = state["edits"]
     return None
 
 
@@ -347,7 +363,7 @@ def stop(ev, cwd, state, cfg):
     if not ev.get("stop_hook_active"):
         state["blocks"] = {}  # a fresh attempt to finish gets a fresh count
     files = [p for p in state["files"] if Path(p).is_file()]
-    if not files or not state["edits"]:
+    if not state["edits"]:
         return None
     problems = []
     if cfg["autoformat"] and format_files(files, cwd):
