@@ -154,10 +154,11 @@ def run(cmd, cwd, timeout=20):
 def builtin_check(kind, path):
     """Syntax checks that need no external tool. Return an error string or ''."""
     try:
-        text = Path(path).read_text(encoding="utf-8-sig")
-        if kind == "python":
-            compile(text, path, "exec")
-        elif kind == "json":
+        if kind == "python":  # bytes: Python applies its own BOM and encoding-declaration rules
+            compile(Path(path).read_bytes(), path, "exec")
+            return ""
+        text = Path(path).read_text(encoding="utf-8")
+        if kind == "json":
             json.loads(text)
         elif kind == "toml":
             import tomllib  # Python 3.11+
@@ -214,7 +215,8 @@ def check_file(path, cwd, kinds=("syntax", "lint")):
         if code:
             lines = [ln for ln in text.splitlines() if ln.strip()]
             # Keep the lines that point at a place; a summary footer ("13 problems") is not a finding.
-            out[check["kind"]] += [ln for ln in lines if LINE_COL.search(ln)] or lines or [
+            located = [ln for ln in lines if LINE_COL.search(ln)] if check["kind"] == "lint" else []
+            out[check["kind"]] += located or lines or [
                 f"{check['cmd'][0]} failed with exit code {code}"]
     return out
 

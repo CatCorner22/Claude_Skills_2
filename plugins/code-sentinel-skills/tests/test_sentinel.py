@@ -226,6 +226,10 @@ class Engine(Project):
     def test_bom_is_valid_and_tool_footers_are_not_findings(self):
         (self.cwd / "b.py").write_bytes(b'\xef\xbb\xbf"""Doc."""\n')
         self.assertEqual(sentinel.check_file(str(self.cwd / "b.py"), str(self.cwd))["syntax"], [])
+        (self.cwd / "b.json").write_bytes(b'\xef\xbb\xbf{}\n')
+        self.assertTrue(sentinel.check_file(str(self.cwd / "b.json"), str(self.cwd))["syntax"])
+        (self.cwd / "e.js").write_text("const a = ;\n")
+        self.assertIn("SyntaxError", "\n".join(sentinel.check_file(str(self.cwd / "e.js"), str(self.cwd))["syntax"]))
         real = sentinel.run
         try:
             sentinel.run = lambda *a, **k: (1, "b.py:1:1: bad thing [Error/x]\n\n13 problems")
