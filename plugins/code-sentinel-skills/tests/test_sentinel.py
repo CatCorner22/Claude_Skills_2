@@ -223,6 +223,18 @@ class Engine(Project):
             sentinel.check_file = real
         self.assertEqual(found, ["a.py:30:1: E0 old", "a.py:31:1: N1 new"])
 
+    def test_bom_is_valid_and_tool_footers_are_not_findings(self):
+        (self.cwd / "b.py").write_bytes(b'\xef\xbb\xbf"""Doc."""\n')
+        self.assertEqual(sentinel.check_file(str(self.cwd / "b.py"), str(self.cwd))["syntax"], [])
+        real = sentinel.run
+        try:
+            sentinel.run = lambda *a, **k: (1, "b.py:1:1: bad thing [Error/x]\n\n13 problems")
+            sentinel.resolve, keep = (lambda tool, cwd: tool), sentinel.resolve
+            found = sentinel.check_file(str(self.cwd / "b.py"), str(self.cwd), ("lint",))["lint"]
+        finally:
+            sentinel.run, sentinel.resolve = real, keep
+        self.assertTrue(found and all("problems" not in ln for ln in found), found)
+
     def test_yaml_custom_tags_and_named_dockerfiles(self):
         (self.cwd / "t.yaml").write_text("A: !Ref B\nC: !Sub '${D}'\n")
         self.assertEqual(sentinel.check_file(str(self.cwd / "t.yaml"), str(self.cwd))["syntax"], [])

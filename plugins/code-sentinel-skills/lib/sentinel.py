@@ -154,7 +154,7 @@ def run(cmd, cwd, timeout=20):
 def builtin_check(kind, path):
     """Syntax checks that need no external tool. Return an error string or ''."""
     try:
-        text = Path(path).read_text(encoding="utf-8")
+        text = Path(path).read_text(encoding="utf-8-sig")
         if kind == "python":
             compile(text, path, "exec")
         elif kind == "json":
@@ -212,7 +212,9 @@ def check_file(path, cwd, kinds=("syntax", "lint")):
             continue
         code, text = run([tool, *[a.replace("{file}", path) for a in check["cmd"][1:]]], cwd)
         if code:
-            out[check["kind"]] += [ln for ln in text.splitlines() if ln.strip()] or [
+            lines = [ln for ln in text.splitlines() if ln.strip()]
+            # Keep the lines that point at a place; a summary footer ("13 problems") is not a finding.
+            out[check["kind"]] += [ln for ln in lines if LINE_COL.search(ln)] or lines or [
                 f"{check['cmd'][0]} failed with exit code {code}"]
     return out
 

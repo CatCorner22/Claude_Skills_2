@@ -118,7 +118,7 @@ What none of them combine: character cleaning before the write, a new-problems-o
 
 ## How it was tested
 
-- `python3 tests/test_sentinel.py`: 32 tests drive each hook with the JSON Claude Code sends and check the JSON that comes back.
+- `python3 tests/test_sentinel.py`: 33 tests drive each hook with the JSON Claude Code sends and check the JSON that comes back.
 - `claude plugin validate`: the manifest, hooks, and skills load.
 - A manual run with Ruff installed confirmed that an old unused import is ignored and a new one blocks.
 - Not tested: a live Claude Code session. The build machine had no Claude login.
