@@ -1,0 +1,1385 @@
+{
+  "python": {
+    "name": "Python",
+    "exts": [
+      ".py",
+      ".pyi"
+    ],
+    "strengths": [
+      "Reads close to plain English, so reviews are fast.",
+      "Huge standard library and package index.",
+      "Quick to test: no build step."
+    ],
+    "weaknesses": [
+      "Types are optional, so type errors show up at run time.",
+      "Mutable default arguments and late-binding closures cause silent bugs.",
+      "Broad `except` hides real failures.",
+      "Slow for CPU-bound loops; the GIL limits threads."
+    ],
+    "guardrails": [
+      "Add type hints to every public function and run a type checker.",
+      "Never use a mutable default argument; use `None` and build inside.",
+      "Catch the narrowest exception; never a bare `except`.",
+      "Use `pathlib`, f-strings, and context managers for files and locks.",
+      "Pin dependencies in a lock file."
+    ],
+    "checks": [
+      {
+        "kind": "syntax",
+        "builtin": "python"
+      },
+      {
+        "kind": "lint",
+        "cmd": [
+          "ruff",
+          "check",
+          "--quiet",
+          "--output-format",
+          "concise",
+          "{file}"
+        ]
+      }
+    ],
+    "format": [
+      {
+        "cmd": [
+          "ruff",
+          "format",
+          "--quiet",
+          "{file}"
+        ],
+        "when": [
+          "ruff.toml",
+          ".ruff.toml",
+          "pyproject.toml:[tool.ruff"
+        ]
+      },
+      {
+        "cmd": [
+          "black",
+          "--quiet",
+          "{file}"
+        ],
+        "when": [
+          "pyproject.toml:[tool.black"
+        ]
+      }
+    ],
+    "proof": [
+      "ruff check .",
+      "mypy .",
+      "pytest -q"
+    ],
+    "sources": [
+      "https://docs.astral.sh/ruff/",
+      "https://mypy.readthedocs.io/en/stable/",
+      "https://docs.python.org/3/faq/programming.html"
+    ]
+  },
+  "javascript": {
+    "name": "JavaScript",
+    "exts": [
+      ".js",
+      ".mjs",
+      ".cjs",
+      ".jsx"
+    ],
+    "strengths": [
+      "Runs everywhere: browser, server, edge.",
+      "Largest package ecosystem.",
+      "Fast feedback: no compile step."
+    ],
+    "weaknesses": [
+      "No static types: a typo in a property name gives `undefined`, not an error.",
+      "`==` coerces types in surprising ways.",
+      "Unhandled promise rejections fail silently or crash late.",
+      "Dependency trees are deep; supply-chain risk is high."
+    ],
+    "guardrails": [
+      "Use `===` and `const`; use `let` only when you reassign; never `var`.",
+      "Await or return every promise; add a `catch` at each boundary.",
+      "Validate all outside input at the edge.",
+      "Prefer the platform and standard library over a new dependency.",
+      "Commit the lock file."
+    ],
+    "checks": [
+      {
+        "kind": "syntax",
+        "cmd": [
+          "node",
+          "--check",
+          "{file}"
+        ],
+        "exts": [
+          ".js",
+          ".mjs",
+          ".cjs"
+        ]
+      },
+      {
+        "kind": "lint",
+        "cmd": [
+          "eslint",
+          "--no-warn-ignored",
+          "--format",
+          "unix",
+          "{file}"
+        ],
+        "when": [
+          "eslint.config.js",
+          "eslint.config.mjs",
+          "eslint.config.cjs",
+          "eslint.config.ts",
+          ".eslintrc",
+          ".eslintrc.json",
+          ".eslintrc.js",
+          ".eslintrc.cjs",
+          ".eslintrc.yml",
+          ".eslintrc.yaml",
+          "package.json:\"eslintConfig\""
+        ]
+      }
+    ],
+    "format": [
+      {
+        "cmd": [
+          "prettier",
+          "--write",
+          "--log-level",
+          "warn",
+          "{file}"
+        ],
+        "when": [
+          ".prettierrc",
+          ".prettierrc.json",
+          ".prettierrc.js",
+          ".prettierrc.yaml",
+          ".prettierrc.yml",
+          "prettier.config.js",
+          "prettier.config.mjs",
+          "package.json:\"prettier\""
+        ]
+      },
+      {
+        "cmd": [
+          "biome",
+          "format",
+          "--write",
+          "{file}"
+        ],
+        "when": [
+          "biome.json",
+          "biome.jsonc"
+        ]
+      }
+    ],
+    "proof": [
+      "npx eslint .",
+      "npm test"
+    ],
+    "sources": [
+      "https://eslint.org/docs/latest/rules/",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode",
+      "https://nodejs.org/api/cli.html"
+    ]
+  },
+  "typescript": {
+    "name": "TypeScript",
+    "exts": [
+      ".ts",
+      ".tsx",
+      ".mts",
+      ".cts"
+    ],
+    "strengths": [
+      "Static types catch whole classes of bugs before run time.",
+      "Types document intent and power safe refactors.",
+      "Same reach as JavaScript."
+    ],
+    "weaknesses": [
+      "`any` and type assertions switch the checker off without warning.",
+      "Types vanish at run time: outside data is not checked.",
+      "Build and config add moving parts.",
+      "Strictness is off unless you turn it on."
+    ],
+    "guardrails": [
+      "Turn on `strict` and `noUncheckedIndexedAccess`.",
+      "Do not write `any`, `as`, or `!`; use `unknown` and narrow it.",
+      "Parse outside data with a schema at the boundary.",
+      "Model states as discriminated unions and check them exhaustively with `never`."
+    ],
+    "checks": [
+      {
+        "kind": "lint",
+        "cmd": [
+          "eslint",
+          "--no-warn-ignored",
+          "--format",
+          "unix",
+          "{file}"
+        ],
+        "when": [
+          "eslint.config.js",
+          "eslint.config.mjs",
+          "eslint.config.cjs",
+          "eslint.config.ts",
+          ".eslintrc",
+          ".eslintrc.json",
+          ".eslintrc.js",
+          ".eslintrc.cjs",
+          ".eslintrc.yml",
+          ".eslintrc.yaml",
+          "package.json:\"eslintConfig\""
+        ]
+      }
+    ],
+    "format": [
+      {
+        "cmd": [
+          "prettier",
+          "--write",
+          "--log-level",
+          "warn",
+          "{file}"
+        ],
+        "when": [
+          ".prettierrc",
+          ".prettierrc.json",
+          ".prettierrc.js",
+          ".prettierrc.yaml",
+          ".prettierrc.yml",
+          "prettier.config.js",
+          "prettier.config.mjs",
+          "package.json:\"prettier\""
+        ]
+      },
+      {
+        "cmd": [
+          "biome",
+          "format",
+          "--write",
+          "{file}"
+        ],
+        "when": [
+          "biome.json",
+          "biome.jsonc"
+        ]
+      }
+    ],
+    "proof": [
+      "npx tsc --noEmit",
+      "npx eslint .",
+      "npm test"
+    ],
+    "sources": [
+      "https://www.typescriptlang.org/tsconfig/#strict",
+      "https://typescript-eslint.io/rules/",
+      "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+    ]
+  },
+  "go": {
+    "name": "Go",
+    "exts": [
+      ".go"
+    ],
+    "strengths": [
+      "Small language: one obvious way to write most things.",
+      "One formatter, fast compiler, single static binary.",
+      "Cheap concurrency with goroutines and channels."
+    ],
+    "weaknesses": [
+      "Errors are values that are easy to ignore.",
+      "Nil pointers and nil maps panic at run time.",
+      "Data races are easy to write and hard to see.",
+      "Goroutines leak when nothing stops them."
+    ],
+    "guardrails": [
+      "Check every returned error; wrap it with `%w` and context.",
+      "Pass `context.Context` first and honor cancellation.",
+      "Give every goroutine a clear way to stop.",
+      "Run tests with `-race`.",
+      "Accept interfaces, return concrete types."
+    ],
+    "checks": [
+      {
+        "kind": "syntax",
+        "cmd": [
+          "gofmt",
+          "-e",
+          "-l",
+          "{file}"
+        ]
+      }
+    ],
+    "format": [
+      {
+        "cmd": [
+          "gofmt",
+          "-w",
+          "{file}"
+        ],
+        "when": []
+      }
+    ],
+    "proof": [
+      "go vet ./...",
+      "go test -race ./...",
+      "staticcheck ./..."
+    ],
+    "sources": [
+      "https://go.dev/doc/effective_go",
+      "https://pkg.go.dev/cmd/vet",
+      "https://go.dev/doc/articles/race_detector",
+      "https://staticcheck.dev/docs/"
+    ]
+  },
+  "rust": {
+    "name": "Rust",
+    "exts": [
+      ".rs"
+    ],
+    "strengths": [
+      "Memory and thread safety checked at compile time.",
+      "Speed on par with C and C++.",
+      "`Result` and `Option` force you to handle failure and absence."
+    ],
+    "weaknesses": [
+      "Steep learning curve; the borrow checker rejects valid-looking code.",
+      "Slow builds.",
+      "`unwrap`, `expect`, and `unsafe` bring back run-time crashes.",
+      "Async adds real complexity."
+    ],
+    "guardrails": [
+      "Return `Result` and use `?`; no `unwrap` or `expect` outside tests.",
+      "Avoid `unsafe`; if you need it, keep it small and write a `SAFETY:` comment.",
+      "Treat Clippy warnings as errors.",
+      "Prefer borrowing to `clone`; clone only on purpose."
+    ],
+    "checks": [],
+    "format": [
+      {
+        "cmd": [
+          "rustfmt",
+          "--edition",
+          "2021",
+          "{file}"
+        ],
+        "when": [
+          "Cargo.toml"
+        ]
+      }
+    ],
+    "proof": [
+      "cargo clippy --all-targets -- -D warnings",
+      "cargo test"
+    ],
+    "sources": [
+      "https://doc.rust-lang.org/clippy/",
+      "https://doc.rust-lang.org/book/ch09-00-error-handling.html",
+      "https://doc.rust-lang.org/nomicon/"
+    ]
+  },
+  "java": {
+    "name": "Java",
+    "exts": [
+      ".java"
+    ],
+    "strengths": [
+      "Mature, stable, and backward compatible.",
+      "Strong static types and first-class tooling.",
+      "Fast, well-tuned run time."
+    ],
+    "weaknesses": [
+      "Verbose: boilerplate hides intent.",
+      "`null` is everywhere; NullPointerException is the classic failure.",
+      "Checked exceptions invite empty catch blocks.",
+      "Heavy frameworks hide control flow."
+    ],
+    "guardrails": [
+      "Use records, `final` fields, and immutable collections.",
+      "Return `Optional` instead of `null`; annotate nullness.",
+      "Never swallow an exception; handle it or rethrow with context.",
+      "Close resources with try-with-resources."
+    ],
+    "checks": [],
+    "format": [],
+    "proof": [
+      "./gradlew check",
+      "mvn -q verify"
+    ],
+    "sources": [
+      "https://errorprone.info/",
+      "https://checkstyle.org/",
+      "https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html"
+    ]
+  },
+  "kotlin": {
+    "name": "Kotlin",
+    "exts": [
+      ".kt",
+      ".kts"
+    ],
+    "strengths": [
+      "Null safety is in the type system.",
+      "Concise: data classes, sealed types, `when`.",
+      "Full Java interop."
+    ],
+    "weaknesses": [
+      "`!!` and platform types from Java bring null crashes back.",
+      "Coroutines leak or swallow errors without structured scope.",
+      "Slower builds than Java."
+    ],
+    "guardrails": [
+      "Never use `!!`; use `?.`, `?:`, or `requireNotNull` with a message.",
+      "Use sealed types and an exhaustive `when`.",
+      "Launch coroutines only in a structured scope.",
+      "Prefer `val` to `var`."
+    ],
+    "checks": [],
+    "format": [],
+    "proof": [
+      "./gradlew detekt",
+      "./gradlew test"
+    ],
+    "sources": [
+      "https://kotlinlang.org/docs/null-safety.html",
+      "https://detekt.dev/",
+      "https://kotlinlang.org/docs/coroutines-basics.html"
+    ]
+  },
+  "csharp": {
+    "name": "C#",
+    "exts": [
+      ".cs"
+    ],
+    "strengths": [
+      "Strong types with modern features: records, pattern matching, async.",
+      "Excellent tooling and analyzers.",
+      "Fast run time."
+    ],
+    "weaknesses": [
+      "Nullable reference checks are opt-in.",
+      "`async void` and `.Result` cause lost errors and deadlocks.",
+      "Undisposed resources leak."
+    ],
+    "guardrails": [
+      "Enable `<Nullable>enable</Nullable>` and treat warnings as errors.",
+      "Use `async Task`, never `async void`; never block on `.Result` or `.Wait()`.",
+      "Wrap every `IDisposable` in `using`."
+    ],
+    "checks": [],
+    "format": [],
+    "proof": [
+      "dotnet build -warnaserror",
+      "dotnet test"
+    ],
+    "sources": [
+      "https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references",
+      "https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview"
+    ]
+  },
+  "c": {
+    "name": "C",
+    "exts": [
+      ".c",
+      ".h"
+    ],
+    "strengths": [
+      "Small, fast, and portable to almost any hardware.",
+      "Direct control of memory and layout.",
+      "Stable ABI: the common language between systems."
+    ],
+    "weaknesses": [
+      "No memory safety: buffer overflows and use-after-free.",
+      "Undefined behavior is silent and compiler-dependent.",
+      "Manual memory management leaks.",
+      "Tiny standard library."
+    ],
+    "guardrails": [
+      "Compile with `-Wall -Wextra -Werror`.",
+      "Test under AddressSanitizer and UndefinedBehaviorSanitizer.",
+      "Bound every copy: `snprintf`, never `strcpy`, `sprintf`, or `gets`.",
+      "Check every allocation and every return code.",
+      "Free on one clear owner path."
+    ],
+    "checks": [],
+    "format": [
+      {
+        "cmd": [
+          "clang-format",
+          "-i",
+          "{file}"
+        ],
+        "when": [
+          ".clang-format"
+        ]
+      }
+    ],
+    "proof": [
+      "make",
+      "make test"
+    ],
+    "sources": [
+      "https://wiki.sei.cmu.edu/confluence/display/c/SEI+CERT+C+Coding+Standard",
+      "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html"
+    ]
+  },
+  "cpp": {
+    "name": "C++",
+    "exts": [
+      ".cpp",
+      ".cc",
+      ".cxx",
+      ".hpp",
+      ".hh",
+      ".hxx"
+    ],
+    "strengths": [
+      "Top performance with zero-cost abstractions.",
+      "RAII ties resource life to scope.",
+      "Vast library and platform reach."
+    ],
+    "weaknesses": [
+      "Inherits C's memory unsafety and undefined behavior.",
+      "Very large language: many ways to do one thing wrong.",
+      "Slow builds and hard-to-read template errors."
+    ],
+    "guardrails": [
+      "Own memory with `std::unique_ptr` and containers; no raw `new` or `delete`.",
+      "Follow the rule of zero.",
+      "Compile with `-Wall -Wextra -Werror` and run sanitizers.",
+      "Use `const` and references by default.",
+      "Run clang-tidy."
+    ],
+    "checks": [],
+    "format": [
+      {
+        "cmd": [
+          "clang-format",
+          "-i",
+          "{file}"
+        ],
+        "when": [
+          ".clang-format"
+        ]
+      }
+    ],
+    "proof": [
+      "cmake --build build",
+      "ctest --test-dir build"
+    ],
+    "sources": [
+      "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "https://clang.llvm.org/extra/clang-tidy/",
+      "https://clang.llvm.org/docs/AddressSanitizer.html"
+    ]
+  },
+  "swift": {
+    "name": "Swift",
+    "exts": [
+      ".swift"
+    ],
+    "strengths": [
+      "Optionals and value types prevent many crashes.",
+      "Clear, modern syntax.",
+      "Compile-time data-race checks with Swift concurrency."
+    ],
+    "weaknesses": [
+      "Force unwrap `!` and `try!` crash at run time.",
+      "Reference cycles leak memory under ARC.",
+      "Tooling is strongest only on Apple platforms."
+    ],
+    "guardrails": [
+      "No `!`, `try!`, or `as!`; use `guard let` and `do/catch`.",
+      "Use `[weak self]` in escaping closures that capture `self`.",
+      "Prefer structs and `let`."
+    ],
+    "checks": [],
+    "format": [],
+    "proof": [
+      "swift build",
+      "swift test",
+      "swiftlint"
+    ],
+    "sources": [
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/thebasics/",
+      "https://github.com/realm/SwiftLint",
+      "https://www.swift.org/documentation/api-design-guidelines/"
+    ]
+  },
+  "ruby": {
+    "name": "Ruby",
+    "exts": [
+      ".rb",
+      ".rake",
+      ".gemspec"
+    ],
+    "strengths": [
+      "Expressive and quick to write.",
+      "Rails gives a full web stack by convention.",
+      "Strong testing culture."
+    ],
+    "weaknesses": [
+      "No static types; errors appear at run time.",
+      "Monkey patching and metaprogramming hide where behavior comes from.",
+      "Slower than compiled languages."
+    ],
+    "guardrails": [
+      "Add `# frozen_string_literal: true`.",
+      "Avoid monkey patching and `method_missing`.",
+      "Rescue specific errors, never bare `rescue` or `Exception`.",
+      "Keep RuboCop clean."
+    ],
+    "checks": [
+      {
+        "kind": "syntax",
+        "cmd": [
+          "ruby",
+          "-c",
+          "{file}"
+        ]
+      }
+    ],
+    "format": [],
+    "proof": [
+      "bundle exec rubocop",
+      "bundle exec rspec"
+    ],
+    "sources": [
+      "https://docs.rubocop.org/rubocop/",
+      "https://rubystyle.guide/"
+    ]
+  },
+  "php": {
+    "name": "PHP",
+    "exts": [
+      ".php"
+    ],
+    "strengths": [
+      "Simple to deploy; runs on almost any host.",
+      "Mature frameworks: Laravel and Symfony.",
+      "Fast request-per-process model with no shared state."
+    ],
+    "weaknesses": [
+      "Loose comparisons and type juggling cause logic bugs.",
+      "Old APIs are inconsistent.",
+      "String-built SQL and unescaped output are common attack paths."
+    ],
+    "guardrails": [
+      "Start each file with `declare(strict_types=1);`.",
+      "Use `===`; type every parameter and return.",
+      "Use prepared statements; escape all output.",
+      "Run PHPStan at a high level."
+    ],
+    "checks": [
+      {
+        "kind": "syntax",
+        "cmd": [
+          "php",
+          "-l",
+          "{file}"
+        ]
+      }
+    ],
+    "format": [],
+    "proof": [
+      "vendor/bin/phpstan analyse",
+      "vendor/bin/phpunit"
+    ],
+    "sources": [
+      "https://phpstan.org/user-guide/getting-started",
+      "https://www.php.net/manual/en/language.types.declarations.php",
+      "https://www.php-fig.org/psr/psr-12/"
+    ]
+  },
+  "shell": {
+    "name": "Shell (Bash)",
+    "exts": [
+      ".sh",
+      ".bash"
+    ],
+    "strengths": [
+      "Already installed everywhere.",
+      "Best glue for running and piping other programs."
+    ],
+    "weaknesses": [
+      "Unquoted variables split on spaces and expand globs.",
+      "Errors are ignored by default; scripts run on after a failure.",
+      "No real data types; hard to test.",
+      "Behavior differs between shells."
+    ],
+    "guardrails": [
+      "Start with `set -euo pipefail`.",
+      "Quote every expansion: `\"$var\"`, `\"$@\"`.",
+      "Use `[[ ]]` and `$(...)`, never backticks.",
+      "Keep ShellCheck clean.",
+      "Past about 100 lines, move to a real language."
+    ],
+    "checks": [
+      {
+        "kind": "syntax",
+        "cmd": [
+          "bash",
+          "-n",
+          "{file}"
+        ]
+      },
+      {
+        "kind": "lint",
+        "cmd": [
+          "shellcheck",
+          "-f",
+          "gcc",
+          "{file}"
+        ]
+      }
+    ],
+    "format": [],
+    "proof": [
+      "shellcheck **/*.sh"
+    ],
+    "sources": [
+      "https://www.shellcheck.net/wiki/",
+      "https://google.github.io/styleguide/shellguide.html",
+      "https://www.gnu.org/software/bash/manual/bash.html#The-Set-Builtin"
+    ]
+  },
+  "powershell": {
+    "name": "PowerShell",
+    "exts": [
+      ".ps1",
+      ".psm1",
+      ".psd1"
+    ],
+    "strengths": [
+      "Pipes objects, not text.",
+      "Deep Windows and cloud administration reach."
+    ],
+    "weaknesses": [
+      "Errors do not stop the script by default.",
+      "Verbose syntax; behavior differs across versions."
+    ],
+    "guardrails": [
+      "Set `$ErrorActionPreference = 'Stop'` and `Set-StrictMode -Version Latest`.",
+      "Use full cmdlet names, not aliases.",
+      "Keep PSScriptAnalyzer clean."
+    ],
+    "checks": [],
+    "format": [],
+    "proof": [
+      "pwsh -c Invoke-ScriptAnalyzer -Recurse ."
+    ],
+    "sources": [
+      "https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/overview",
+      "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/set-strictmode"
+    ]
+  },
+  "sql": {
+    "name": "SQL",
+    "exts": [
+      ".sql"
+    ],
+    "strengths": [
+      "Declarative: say what you want, the engine plans how.",
+      "Constraints and transactions protect data integrity."
+    ],
+    "weaknesses": [
+      "Dialects differ between engines.",
+      "String-built queries allow injection.",
+      "NULL uses three-valued logic that surprises people.",
+      "A missing WHERE or index fails only at scale."
+    ],
+    "guardrails": [
+      "Bind parameters; never concatenate input into SQL.",
+      "Name columns; never `SELECT *` in application code.",
+      "Put integrity in constraints: NOT NULL, UNIQUE, FOREIGN KEY, CHECK.",
+      "Wrap multi-step changes in a transaction; write a rollback for each migration."
+    ],
+    "checks": [
+      {
+        "kind": "lint",
+        "cmd": [
+          "sqlfluff",
+          "lint",
+          "--format",
+          "github-annotation-native",
+          "{file}"
+        ],
+        "when": [
+          ".sqlfluff",
+          "pyproject.toml:[tool.sqlfluff"
+        ]
+      }
+    ],
+    "format": [],
+    "proof": [
+      "sqlfluff lint ."
+    ],
+    "sources": [
+      "https://docs.sqlfluff.com/en/stable/",
+      "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    ]
+  },
+  "html": {
+    "name": "HTML",
+    "exts": [
+      ".html",
+      ".htm"
+    ],
+    "strengths": [
+      "Universal and forgiving.",
+      "Semantic elements give accessibility for free."
+    ],
+    "weaknesses": [
+      "Browsers accept broken markup, so errors stay hidden.",
+      "Easy to ship inaccessible pages.",
+      "Unescaped user content leads to XSS."
+    ],
+    "guardrails": [
+      "Use semantic elements before `div`.",
+      "Give every image `alt` and every input a label.",
+      "Escape all dynamic content.",
+      "Set `lang` and the viewport meta tag."
+    ],
+    "checks": [],
+    "format": [
+      {
+        "cmd": [
+          "prettier",
+          "--write",
+          "--log-level",
+          "warn",
+          "{file}"
+        ],
+        "when": [
+          ".prettierrc",
+          ".prettierrc.json",
+          ".prettierrc.js",
+          ".prettierrc.yaml",
+          ".prettierrc.yml",
+          "prettier.config.js",
+          "prettier.config.mjs",
+          "package.json:\"prettier\""
+        ]
+      }
+    ],
+    "proof": [
+      "npx html-validate ."
+    ],
+    "sources": [
+      "https://html.spec.whatwg.org/multipage/",
+      "https://www.w3.org/WAI/WCAG22/quickref/",
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+    ]
+  },
+  "css": {
+    "name": "CSS",
+    "exts": [
+      ".css",
+      ".scss",
+      ".less"
+    ],
+    "strengths": [
+      "Declarative layout and style, tuned by the browser.",
+      "Custom properties, grid, and flexbox cover most needs."
+    ],
+    "weaknesses": [
+      "Everything is global; rules collide.",
+      "Specificity fights lead to `!important`.",
+      "Dead rules pile up because nothing flags them."
+    ],
+    "guardrails": [
+      "Scope styles: modules, a naming scheme, or `@layer`.",
+      "Do not use `!important`.",
+      "Use design tokens as custom properties.",
+      "Delete unused rules."
+    ],
+    "checks": [
+      {
+        "kind": "lint",
+        "cmd": [
+          "stylelint",
+          "--formatter",
+          "unix",
+          "{file}"
+        ],
+        "when": [
+          ".stylelintrc",
+          ".stylelintrc.json",
+          ".stylelintrc.js",
+          ".stylelintrc.cjs",
+          ".stylelintrc.yml",
+          "stylelint.config.js",
+          "stylelint.config.mjs",
+          "stylelint.config.cjs",
+          "package.json:\"stylelint\""
+        ]
+      }
+    ],
+    "format": [
+      {
+        "cmd": [
+          "prettier",
+          "--write",
+          "--log-level",
+          "warn",
+          "{file}"
+        ],
+        "when": [
+          ".prettierrc",
+          ".prettierrc.json",
+          ".prettierrc.js",
+          ".prettierrc.yaml",
+          ".prettierrc.yml",
+          "prettier.config.js",
+          "prettier.config.mjs",
+          "package.json:\"prettier\""
+        ]
+      }
+    ],
+    "proof": [
+      "npx stylelint \"**/*.css\""
+    ],
+    "sources": [
+      "https://stylelint.io/",
+      "https://developer.mozilla.org/en-US/docs/Web/CSS/Specificity"
+    ]
+  },
+  "json": {
+    "name": "JSON",
+    "exts": [
+      ".json"
+    ],
+    "strengths": [
+      "Simple and universal.",
+      "Strict grammar: a file is valid or it is not."
+    ],
+    "weaknesses": [
+      "No comments and no trailing commas.",
+      "No schema unless you add one.",
+      "Big numbers lose precision in some parsers."
+    ],
+    "guardrails": [
+      "Validate against a JSON Schema where one exists.",
+      "Never store secrets in committed JSON.",
+      "Send large integers as strings."
+    ],
+    "checks": [
+      {
+        "kind": "syntax",
+        "builtin": "json"
+      }
+    ],
+    "format": [],
+    "proof": [
+      "python3 -m json.tool FILE"
+    ],
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc8259",
+      "https://json-schema.org/"
+    ]
+  },
+  "yaml": {
+    "name": "YAML",
+    "exts": [
+      ".yaml",
+      ".yml"
+    ],
+    "strengths": [
+      "Easy to read; supports comments.",
+      "Standard for CI and Kubernetes."
+    ],
+    "weaknesses": [
+      "Indentation is syntax; one space breaks the file.",
+      "Implicit typing: `no`, `on`, and `1.10` turn into booleans or floats.",
+      "Anchors and merges hide what the final value is."
+    ],
+    "guardrails": [
+      "Quote strings that look like booleans, numbers, or dates.",
+      "Indent with two spaces; never tabs.",
+      "Validate against the tool's schema.",
+      "Keep yamllint clean."
+    ],
+    "checks": [
+      {
+        "kind": "syntax",
+        "builtin": "yaml"
+      },
+      {
+        "kind": "lint",
+        "cmd": [
+          "yamllint",
+          "-f",
+          "parsable",
+          "{file}"
+        ],
+        "when": [
+          ".yamllint",
+          ".yamllint.yaml",
+          ".yamllint.yml"
+        ]
+      }
+    ],
+    "format": [],
+    "proof": [
+      "yamllint ."
+    ],
+    "sources": [
+      "https://yaml.org/spec/1.2.2/",
+      "https://yamllint.readthedocs.io/en/stable/"
+    ]
+  },
+  "toml": {
+    "name": "TOML",
+    "exts": [
+      ".toml"
+    ],
+    "strengths": [
+      "Clear types and little ambiguity.",
+      "Standard for Rust and Python project config."
+    ],
+    "weaknesses": [
+      "Deep nesting gets awkward.",
+      "Table order rules trip people up."
+    ],
+    "guardrails": [
+      "Keep nesting shallow.",
+      "Define each table once."
+    ],
+    "checks": [
+      {
+        "kind": "syntax",
+        "builtin": "toml"
+      }
+    ],
+    "format": [],
+    "proof": [
+      "python3 -c \"import tomllib,sys;tomllib.load(open(sys.argv[1],'rb'))\" FILE"
+    ],
+    "sources": [
+      "https://toml.io/en/v1.0.0"
+    ]
+  },
+  "dockerfile": {
+    "name": "Dockerfile",
+    "exts": [
+      ".dockerfile"
+    ],
+    "names": [
+      "Dockerfile(\\..+)?",
+      "Containerfile"
+    ],
+    "strengths": [
+      "Repeatable builds and the same run time everywhere.",
+      "Layer cache speeds rebuilds."
+    ],
+    "weaknesses": [
+      "Unpinned base images and packages break builds later.",
+      "Runs as root by default.",
+      "Secrets in layers stay in the image forever.",
+      "Bad layer order makes images large and slow."
+    ],
+    "guardrails": [
+      "Pin the base image by version or digest; never `latest`.",
+      "Add a non-root `USER`.",
+      "Use multi-stage builds; copy only the artifacts.",
+      "Pass secrets with build secrets, never `ARG` or `ENV`.",
+      "Keep hadolint clean."
+    ],
+    "checks": [
+      {
+        "kind": "lint",
+        "cmd": [
+          "hadolint",
+          "{file}"
+        ]
+      }
+    ],
+    "format": [],
+    "proof": [
+      "hadolint Dockerfile"
+    ],
+    "sources": [
+      "https://docs.docker.com/build/building/best-practices/",
+      "https://github.com/hadolint/hadolint"
+    ]
+  },
+  "terraform": {
+    "name": "Terraform (HCL)",
+    "exts": [
+      ".tf",
+      ".tfvars"
+    ],
+    "strengths": [
+      "Infrastructure is declared, reviewed, and versioned.",
+      "`plan` shows the change before it happens."
+    ],
+    "weaknesses": [
+      "State drifts from reality and can hold secrets.",
+      "A small edit can destroy and recreate a resource.",
+      "Provider upgrades change behavior."
+    ],
+    "guardrails": [
+      "Pin provider and module versions.",
+      "Use remote state with locking.",
+      "Read the plan for `destroy` and `replace` before every apply.",
+      "Never commit state or secrets.",
+      "Run `terraform validate` and tflint."
+    ],
+    "checks": [],
+    "format": [
+      {
+        "cmd": [
+          "terraform",
+          "fmt",
+          "{file}"
+        ],
+        "when": []
+      }
+    ],
+    "proof": [
+      "terraform fmt -check -recursive",
+      "terraform validate"
+    ],
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/style",
+      "https://github.com/terraform-linters/tflint"
+    ]
+  },
+  "markdown": {
+    "name": "Markdown",
+    "exts": [
+      ".md",
+      ".mdx",
+      ".markdown"
+    ],
+    "strengths": [
+      "Plain text that reads well raw and rendered.",
+      "Diffs cleanly in git."
+    ],
+    "weaknesses": [
+      "Many dialects render differently.",
+      "Links and anchors rot without warning."
+    ],
+    "guardrails": [
+      "Use one H1 and do not skip heading levels.",
+      "Use relative links and check that they resolve.",
+      "Tag every code fence with a language."
+    ],
+    "checks": [],
+    "format": [],
+    "proof": [
+      "npx markdownlint-cli2 \"**/*.md\""
+    ],
+    "sources": [
+      "https://spec.commonmark.org/",
+      "https://github.com/DavidAnson/markdownlint"
+    ]
+  },
+  "r": {
+    "name": "R",
+    "exts": [
+      ".r",
+      ".R",
+      ".Rmd"
+    ],
+    "strengths": [
+      "Built for statistics and plotting.",
+      "CRAN packages cover most methods."
+    ],
+    "weaknesses": [
+      "Vector recycling and 1-based indexing cause silent errors.",
+      "Loose types; several object systems.",
+      "Slow loops."
+    ],
+    "guardrails": [
+      "Vectorize instead of looping.",
+      "Check input types and lengths at function entry.",
+      "Pin packages with renv.",
+      "Keep lintr clean."
+    ],
+    "checks": [],
+    "format": [],
+    "proof": [
+      "Rscript -e 'lintr::lint_dir()'",
+      "Rscript -e 'testthat::test_local()'"
+    ],
+    "sources": [
+      "https://lintr.r-lib.org/",
+      "https://style.tidyverse.org/",
+      "https://rstudio.github.io/renv/"
+    ]
+  },
+  "dart": {
+    "name": "Dart",
+    "exts": [
+      ".dart"
+    ],
+    "strengths": [
+      "Sound null safety.",
+      "One codebase for mobile, web, and desktop with Flutter.",
+      "Built-in formatter and analyzer."
+    ],
+    "weaknesses": [
+      "Small ecosystem outside Flutter.",
+      "Deep widget trees get hard to read.",
+      "`dynamic` and `!` switch safety off."
+    ],
+    "guardrails": [
+      "Avoid `dynamic` and the `!` operator.",
+      "Use `const` constructors where you can.",
+      "Keep `dart analyze` clean."
+    ],
+    "checks": [],
+    "format": [
+      {
+        "cmd": [
+          "dart",
+          "format",
+          "{file}"
+        ],
+        "when": [
+          "pubspec.yaml"
+        ]
+      }
+    ],
+    "proof": [
+      "dart analyze",
+      "dart test"
+    ],
+    "sources": [
+      "https://dart.dev/effective-dart",
+      "https://dart.dev/null-safety"
+    ]
+  },
+  "scala": {
+    "name": "Scala",
+    "exts": [
+      ".scala",
+      ".sc"
+    ],
+    "strengths": [
+      "Powerful type system; blends functional and object styles.",
+      "Runs on the JVM with full Java interop."
+    ],
+    "weaknesses": [
+      "Many styles in one language; codebases drift apart.",
+      "Implicits hide behavior.",
+      "Slow builds."
+    ],
+    "guardrails": [
+      "Prefer immutable values and total functions.",
+      "Use `Option` and `Either`, not `null` or exceptions.",
+      "Keep implicits rare and local.",
+      "Format with scalafmt."
+    ],
+    "checks": [],
+    "format": [],
+    "proof": [
+      "sbt scalafmtCheckAll",
+      "sbt test"
+    ],
+    "sources": [
+      "https://docs.scala-lang.org/style/",
+      "https://scalameta.org/scalafmt/"
+    ]
+  },
+  "elixir": {
+    "name": "Elixir",
+    "exts": [
+      ".ex",
+      ".exs"
+    ],
+    "strengths": [
+      "Fault tolerance through supervised processes.",
+      "Immutable data and pattern matching.",
+      "Built-in formatter and test framework."
+    ],
+    "weaknesses": [
+      "Dynamic types; errors show at run time.",
+      "Smaller ecosystem and talent pool.",
+      "Process design mistakes cause bottlenecks."
+    ],
+    "guardrails": [
+      "Pattern match on tagged tuples: `{:ok, v}` and `{:error, e}`.",
+      "Add `@spec` to public functions and run Dialyzer.",
+      "Supervise every long-lived process.",
+      "Keep Credo clean."
+    ],
+    "checks": [],
+    "format": [
+      {
+        "cmd": [
+          "mix",
+          "format",
+          "{file}"
+        ],
+        "when": [
+          ".formatter.exs"
+        ]
+      }
+    ],
+    "proof": [
+      "mix format --check-formatted",
+      "mix credo",
+      "mix test"
+    ],
+    "sources": [
+      "https://hexdocs.pm/elixir/naming-conventions.html",
+      "https://hexdocs.pm/credo/overview.html",
+      "https://hexdocs.pm/dialyxir/readme.html"
+    ]
+  },
+  "lua": {
+    "name": "Lua",
+    "exts": [
+      ".lua"
+    ],
+    "strengths": [
+      "Tiny, fast, and easy to embed.",
+      "Simple core: tables do everything."
+    ],
+    "weaknesses": [
+      "Variables are global unless you write `local`.",
+      "Arrays start at 1; `nil` in a table breaks length.",
+      "Very small standard library."
+    ],
+    "guardrails": [
+      "Declare every variable `local`.",
+      "Never store `nil` inside an array.",
+      "Keep luacheck clean."
+    ],
+    "checks": [
+      {
+        "kind": "syntax",
+        "cmd": [
+          "luac",
+          "-p",
+          "{file}"
+        ]
+      },
+      {
+        "kind": "lint",
+        "cmd": [
+          "luacheck",
+          "--formatter",
+          "plain",
+          "{file}"
+        ],
+        "when": [
+          ".luacheckrc"
+        ]
+      }
+    ],
+    "format": [],
+    "proof": [
+      "luacheck ."
+    ],
+    "sources": [
+      "https://www.lua.org/manual/5.4/",
+      "https://luacheck.readthedocs.io/en/stable/"
+    ]
+  }
+}

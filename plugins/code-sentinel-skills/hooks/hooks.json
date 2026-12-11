@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py\" hook session-start", "timeout": 10}]}
+    ],
+    "PreToolUse": [
+      {"matcher": "^(Write|Edit|MultiEdit)$", "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py\" hook pre-edit", "timeout": 15}]}
+    ],
+    "PostToolUse": [
+      {"matcher": "^(Write|Edit|MultiEdit)$", "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py\" hook post-edit", "timeout": 30}]},
+      {"matcher": "^Bash$", "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py\" hook post-bash", "timeout": 5}]}
+    ],
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py\" hook stop", "timeout": 600}]}
+    ]
+  }
+}

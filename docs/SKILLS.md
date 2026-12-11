@@ -1,6 +1,6 @@
 # Skills Library — trigger & capability catalog
 
-Auto-generated from every skill's `SKILL.md` frontmatter by `scripts/gen-catalog.py`. **80 skills across 14 plugins.** For the quick when-to-use router, see [INDEX.md](INDEX.md).
+Auto-generated from every skill's `SKILL.md` frontmatter by `scripts/gen-catalog.py`. **84 skills across 15 plugins.** For the quick when-to-use router, see [INDEX.md](INDEX.md).
 
 ## How to trigger a skill
 
@@ -28,6 +28,7 @@ Install only the plugins you want; each is independent. Skills are namespaced `<
 - [`continuous-improvement-skills`](#continuous-improvement-skills) (7) — The improvement methods with teeth: DMAIC with a fully worked control-chart project (provisional-limits discipline included), FMEA with the evidence-gated Action Priority table, measurement systems analysis extended to LLM-as-judge gauge studies, design of experiments, evolutionary operation (EVOP), root cause analysis, and the project command center doctrine.
 - [`full-stack-dev-skills`](#full-stack-dev-skills) (10) — Full-stack application development with a lean-code philosophy: architecture, FastAPI backends, databases/ORM, modern dynamic frontends, realtime features, ML in production, testing strategy, deployment, and evidence-based UI/UX inspection with severity-rated findings and human-factors instruments (Fitts, NASA-TLX).
 - [`coding-agent-skills`](#coding-agent-skills) (13) — Claude Code craft for working engineers: authoring Agent Skills (the library's own standard), prompt engineering with the injection-defense doctrine, git/code review with run-verified agent traps, the Board of Advisors multi-agent code review (board-review + five specialist subagents and a chair), defect-epidemiology (treat a confirmed bug as evidence about a population), rule-stress-testing, software-archaeology, Comrade Engineer's pencil pass, The Foreman's draw inspection, the Creative Workaround Genius (another route when the obvious one fails, never around a control), the project-manager subagent with its skill for multi-session and multi-agent work (requirement ledger, token budget, exhaustive QC sweep), Puppet Master (the whole job on the fewest tokens with no loss of quality: fewer turns, small new context, a transcript audit), and Chicken Little (Aether) — the multi-domain persona with forward-deployed advisor and compiler autopsy modes.
+- [`code-sentinel-skills`](#code-sentinel-skills) (4) — Real-time code audit for Claude Code. Hooks clean every edit before it lands (stray whitespace, invisible characters, secrets, placeholder code), check syntax and lint the moment it lands, and refuse to stop until the project's proof commands pass. Four skills: end-in-mind (goal contract), real-time-code-audit (the loop and the style bar), language-guardrails (29 languages with strengths, weaknesses, and guardrails), and project-atlas (mind map, living reference, and index of screenshots, citations, and footnotes).
 - [`metacognition-skills`](#metacognition-skills) (3) — Composed meta-cognition suite: hierarchical memory management, reflective learning, and knowledge crystallization for cumulative improvement across sessions.
 - [`deep-research-skills`](#deep-research-skills) (4) — True deep research skills that go beyond surface search: extensive multi-database literature investigation, cross-domain dot-connection, source-provenance control, evidence appraisal, and citation verification. Covers published medical literature (medical-research-detective), auditing video claims against the primary sources they cite with A+ to F grading (video-source-audit), and interpreting personal genome raw data against the literature with absolute-risk framing and hard clinical-confirmation rails (dna-raw-data-audit). Also turns the same genome into an evidenced ancestry story — open-tool haplogroup calls, proof-standard genealogy and lineage maps (dna-ancestry-research).
 - [`writing-skills`](#writing-skills) (4) — Writing registers and explanation craft: adams-smart-brevity (Adams + Axios Smart Brevity for professional, technical, legal, and clinical writing, with the risk-allocation carve-outs and the where-the-bar-disagrees register), adams-plain-grade (5th-8th grade accessible register with the discretion/obligation check), explanation-design (audience models, break-point-marked analogies, the Feynman loop, teach-back), and technical-documentation (Diataxis routing, ADRs, and the owner/cadence/last-verified discipline that keeps a page true).
@@ -448,6 +449,44 @@ Install: `/plugin install coding-agent-skills@treasury-analyst-skills`
 **What it does:** Authors and reviews Agent Skills (SKILL.md files) to this library's "do + teach" house standard and the open Agent Skills spec — correct frontmatter, discoverable descriptions, progressive disclosure, and privacy-safe tailoring. Use when creating a new skill, editing an existing one, reviewing a skill for quality, or setting up a new plugin in this repo.
 
 **Triggers:** `write a skill`, `new skill`, `SKILL.md`, `authoring standard`, `skill description`, `add a skill`, `review a skill`, `do and teach`
+
+## `code-sentinel-skills`
+
+Real-time code audit for Claude Code. Hooks clean every edit before it lands (stray whitespace, invisible characters, secrets, placeholder code), check syntax and lint the moment it lands, and refuse to stop until the project's proof commands pass. Four skills: end-in-mind (goal contract), real-time-code-audit (the loop and the style bar), language-guardrails (29 languages with strengths, weaknesses, and guardrails), and project-atlas (mind map, living reference, and index of screenshots, citations, and footnotes).
+
+Install: `/plugin install code-sentinel-skills@treasury-analyst-skills`
+
+### `code-sentinel-skills:end-in-mind`
+
+**Invoke:** `/code-sentinel-skills:end-in-mind` — or just describe the task.
+
+**What it does:** Writes the goal contract that the Code Sentinel hooks enforce: one sentence for the end state, the deliverable, done-when checks, runnable proof commands, what is out of scope, and how the piece fits the whole system. Use at the start of any coding task, when a task drifts, when the user says to begin with the end in mind, or when the session start note says no GOAL.md exists. Tests each planned action against the goal and drops the ones that do not serve it.
+
+**Triggers:** `begin with the end in mind`, `define the goal`, `what does done look like`, `definition of done`, `goal contract`, `write GOAL.md`, `keep the end state in view`, `forest not trees`, `are we on track`
+
+### `code-sentinel-skills:language-guardrails`
+
+**Invoke:** `/code-sentinel-skills:language-guardrails` — or just describe the task.
+
+**What it does:** Gives the strengths, weaknesses, and guardrails for 29 languages and file formats, and wires each one's checks into the project: Python, JavaScript, TypeScript, Go, Rust, Java, Kotlin, C#, C, C++, Swift, Ruby, PHP, Shell, PowerShell, SQL, HTML, CSS, JSON, YAML, TOML, Dockerfile, Terraform, Markdown, R, Dart, Scala, Elixir, and Lua. Use when choosing a language, starting work in one, setting up linters and type checkers, or asking what usually goes wrong in a language and how to prevent it.
+
+**Triggers:** `which language should I use`, `pros and cons of`, `language pitfalls`, `set up linting`, `strict mode`, `type checker`, `footguns`, `guardrails for`, `compare languages`
+
+### `code-sentinel-skills:project-atlas`
+
+**Invoke:** `/code-sentinel-skills:project-atlas` — or just describe the task.
+
+**What it does:** Builds and maintains three documents for a project in docs/atlas: a mind map of the goal, proof, languages, and structure; a living reference for architecture, decisions, and cited sources; and a generated index of every document, heading, screenshot, citation, and footnote. A script generates the map and index and fails on broken links, missing images, and footnotes without a match. Use at project start, when structure or a decision changes, when adding screenshots or sources, or before delivery.
+
+**Triggers:** `mind map`, `architecture doc`, `living reference`, `citation index`, `index of screenshots`, `footnotes`, `project documentation`, `document the architecture`, `record this decision`, `check the links`
+
+### `code-sentinel-skills:real-time-code-audit`
+
+**Invoke:** `/code-sentinel-skills:real-time-code-audit` — or just describe the task.
+
+**What it does:** Explains and tunes the Code Sentinel hook loop that audits code as it is written: a pre-write pass that strips stray whitespace and invisible characters and blocks secrets, placeholder code, and conflict markers; a post-write pass that checks syntax and lint and reports only new problems; and a Stop gate that formats, re-checks, and runs the proof commands. Also sets the style bar for code written under it. Use when a hook blocks an edit, when configuring or switching off the sentinel, or when the user wants defects caught as code is written instead of later.
+
+**Triggers:** `audit code in real time`, `fix as you go`, `hook blocked my edit`, `code sentinel`, `trailing whitespace`, `why can't Claude stop`, `sentinel config`, `self-audit`, `catch bugs while writing`
 
 ## `metacognition-skills`
 
