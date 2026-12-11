@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "code-sentinel-skills",
+  "description": "Real-time code audit for Claude Code. Hooks clean every edit before it lands (stray whitespace, invisible characters, secrets, placeholder code), check syntax and lint the moment it lands, and refuse to stop until the project's proof commands pass. Four skills: end-in-mind (goal contract), real-time-code-audit (the loop and the style bar), language-guardrails (29 languages with strengths, weaknesses, and guardrails), and project-atlas (mind map, living reference, and index of screenshots, citations, and footnotes).",
+  "version": "0.1.0"
+}

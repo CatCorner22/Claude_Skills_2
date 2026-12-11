@@ -6,7 +6,7 @@ and communication, working with people, data analytics and BI, machine learning,
 autonomous agents, learning science, math foundations, continuous improvement, and deep
 research**.
 
-**80 active skills across 14 plugins — consolidated 2026-08-23 from 121, with deep-research and legal additions since.** Every skill here
+**84 active skills across 15 plugins — consolidated 2026-08-23 from 121, with deep-research and legal additions since.** Every skill here
 survived a blank-slate review against one test: *does invoking it beat an unaided, competent
 frontier model?* The 50 that did not — competent summaries of canon a strong model reproduces
 unaided — are archived, restorable with one `git mv` (see `archive/README.md`). Every survivor
@@ -30,11 +30,11 @@ account-wide installation or measured ChatGPT token savings.
 **Working inside this repo? Run the bootstrap — nothing happens on its own.**
 
 ```
-bash scripts/bootstrap-plugins.sh                              # all 14
+bash scripts/bootstrap-plugins.sh                              # all 15
 bash scripts/bootstrap-plugins.sh deep-research-skills         # or just what you need
 ```
 
-`.claude/settings.json` declares the marketplace and marks all 14 plugins enabled, and **that
+`.claude/settings.json` declares the marketplace and marks all 15 plugins enabled, and **that
 configuration is inert until the marketplace is registered.** Verified against a clean HOME: a
 fresh clone with those settings in place reports `No plugins installed`, so every skill in the
 library is *absent* from that session — not trimmed to a bare name, absent. Registering the
@@ -49,7 +49,7 @@ what loads is the tree you are editing. The GitHub form below is for installing 
 not cloned.
 
 **Anywhere else**, install globally. Run `python3 scripts/measure-listing-cost.py` for what the
-full set currently costs — and read the subset section below before defaulting to all 14, because
+full set currently costs — and read the subset section below before defaulting to all 15, because
 the listing budget bites well before the context does:
 
 ```
@@ -75,7 +75,7 @@ Installed skills are namespaced, e.g. `decision-science-skills:pre-mortem`. Type
 
 ### Install a subset — and there are named profiles
 
-**Install the plugins you will actually use, not all fourteen.** Every installed skill's `name` and
+**Install the plugins you will actually use, not all fifteen.** Every installed skill's `name` and
 `description` sit in the system prompt for the whole session, whether or not you use it. Run
 `python3 scripts/measure-listing-cost.py` for the current figure rather than trusting one written
 down here — figures quoted in prose go stale silently, and this paragraph used to carry three that
@@ -97,17 +97,18 @@ survive — use it comparatively, not as a promise.
 | `decision-science-skills` | 10 | 2,614 | 1.31% |
 | `full-stack-dev-skills` | 10 | 2,147 | 1.07% |
 | `continuous-improvement-skills` | 7 | 1,746 | 0.87% |
-| `safety-and-reliability-skills` | 6 | 1,594 | 0.80% |
+| `safety-and-reliability-skills` | 6 | 1,596 | 0.80% |
 | `data-analytics-bi-skills` | 6 | 1,527 | 0.76% |
 | `machine-learning-skills` | 6 | 1,325 | 0.66% |
 | `data-tools-skills` | 5 | 1,043 | 0.52% |
 | `writing-skills` | 4 | 1,043 | 0.52% |
 | `deep-research-skills` | 4 | 1,009 | 0.50% |
 | `legal-skills` | 3 | 808 | 0.40% |
+| `code-sentinel-skills` | 4 | 764 | 0.38% |
 | `metacognition-skills` | 3 | 737 | 0.37% |
 | `collaboration-skills` | 2 | 539 | 0.27% |
 | `math-foundations-skills` | 1 | 267 | 0.13% |
-| **all 14** | **80** | **19,621** | **9.81%** |
+| **all 15** | **84** | **20,386** | **10.19%** |
 
 **Install profiles** — curated bundles matched to a working day, with their measured cost. Usage
 decay rewards a coherent working set: a profile keeps one warm cluster of skills defending its own
@@ -176,6 +177,7 @@ Practical guidance:
 | `decision-science-skills` | 10 | Structured judgment: pre-mortem (with the counsel rail), tabletop wargaming and no-win drills under full exercise control, weak-signal navigation, Bayesian updating via natural frequencies, reference-class forecasting, competing hypotheses analysis, minority-report dissent capture, the Rashomon protocol, The Challenger |
 | `coding-agent-skills` | 13 | Skill authoring (the house standard), prompt engineering with the injection-defense doctrine, git/code review with run-verified agent traps, the Board of Advisors review swarm (+6 subagents), defect epidemiology, rule stress-testing, software archaeology, Comrade Engineer's pencil pass, The Foreman, the Creative Workaround Genius (another route when the obvious one fails), the project manager and QC gate for multi-session and multi-agent work (requirement ledger and exhaustive sweep, with its own subagent), Puppet Master (the whole job on the fewest tokens, with a transcript audit), and Chicken Little (Aether) with its deploy-advisor / deploy-compiler autopsy modes |
 | `full-stack-dev-skills` | 10 | Lean full-stack development: architecture, FastAPI backends (+ the production Python toolchain standard), databases/ORM, dynamic frontends, realtime, ML in production, testing strategy, deploy and operate, evidence-based UI/UX inspection |
+| `code-sentinel-skills` | 4 | Real-time code audit with hooks (the only plugin here that ships hooks): cleans each edit before it lands, checks syntax and lint as it lands, and blocks stop until the goal's proof commands pass; plus the goal contract, guardrails for 29 languages, and the project atlas (mind map, living reference, index) |
 | `continuous-improvement-skills` | 7 | The improvement methods with teeth: DMAIC (worked control-chart project), FMEA (evidence-gated Action Priority), MSA extended to LLM-as-judge gauge studies, DOE, EVOP, root-cause analysis, project command center |
 | `safety-and-reliability-skills` | 6 | Split-tally evidence design (litigation-hold rail), detection-system tuning by disposition audit, reliability math incl. probability-of-failure-on-demand, rebuild rehearsal (irreversibility screen), break-glass playbooks, hash-rank sortition review |
 | `data-analytics-bi-skills` | 6 | Statistical inference, causal inference (DAGs, DiD/IV/RDD), A/B test design, survey & sampling design, spreadsheet modeling, assertion-evidence decks with a build-and-lint toolchain |
@@ -219,7 +221,7 @@ why.
 ## How it's built
 
 - One repo that is both a **plugin marketplace** (`.claude-plugin/marketplace.json`) and the home
-  for fourteen **plugins** under `plugins/`, mirroring Anthropic's own
+  for fifteen **plugins** under `plugins/`, mirroring Anthropic's own
   [`anthropics/skills`](https://github.com/anthropics/skills) layout.
 - One plugin ships **subagents**: `coding-agent-skills` carries seven in its `agents/` folder — six
   read-only specialist reviewers (performance, accuracy/correctness, structure/architecture,
