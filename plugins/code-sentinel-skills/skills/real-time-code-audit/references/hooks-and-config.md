@@ -65,7 +65,7 @@ the file before the session's first edit to it. Lines are compared with line and
 
 Built in: Python, JSON, TOML, and YAML (YAML needs PyYAML). Other checks run when the tool is on
 PATH. A tool in the project's `node_modules/.bin`, and a linter that loads code from the project's
-configuration (`eslint`, `stylelint`, `luacheck`), runs only in a trusted project. See the language reference in `code-sentinel-skills:language-guardrails`.
+configuration (`eslint`, `stylelint`, `luacheck`, `sqlfluff`), runs only in a trusted project. See the language reference in `code-sentinel-skills:language-guardrails`.
 
 ## Stop gate
 

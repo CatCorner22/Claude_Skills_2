@@ -813,7 +813,8 @@
         "when": [
           ".sqlfluff",
           "pyproject.toml:[tool.sqlfluff"
-        ]
+        ],
+        "trust": true
       }
     ],
     "format": [],

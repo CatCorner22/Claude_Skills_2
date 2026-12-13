@@ -489,6 +489,10 @@ class Engine(Project):
         (self.cwd / "pyproject.toml").write_text("[tool.ruff]\n")
         self.assertTrue(sentinel.applies(["ruff.toml", "pyproject.toml:[tool.ruff"], self.cwd))
         self.assertTrue(sentinel.applies([], self.cwd))
+        loads_project_code = {"eslint", "stylelint", "luacheck", "sqlfluff"}
+        for lang in sentinel.LANGS.values():  # such a linter runs only in a trusted project
+            for check in lang["checks"]:
+                self.assertEqual(bool(check.get("trust")), check.get("cmd", [""])[0] in loads_project_code)
         for lang in sentinel.LANGS.values():  # no formatter runs without a marker file
             self.assertTrue(all(fmt["when"] for fmt in lang["format"]), lang["name"])
 
