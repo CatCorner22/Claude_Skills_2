@@ -653,11 +653,11 @@ def post_edit(ev, cwd, state, cfg):
 def post_bash(ev, cwd, state, cfg):
     """Claude Code sends this event only for a command that exited 0."""
     ti, response = ev.get("tool_input") or {}, ev.get("tool_response")
-    cmd = " ".join(str(ti.get("command", "")).split())
+    cmd = str(ti.get("command", "")).strip()  # exact text: spaces inside an argument matter
     finished = (not ti.get("run_in_background") and isinstance(response, dict)
                 and not response.get("interrupted") and not response.get("backgroundTaskId"))
-    proved = [verify for verify in goal(cwd)[1] if " ".join(verify.split()) == cmd]
-    if not proved:
+    proved = [verify for verify in goal(cwd)[1] if verify.strip() == cmd]
+    if not proved or not state["edits"]:
         state["edits"] += 1  # any other command may have changed files: earlier proof is stale
     for verify in proved if finished else []:
         state["verified"][verify] = state["edits"]

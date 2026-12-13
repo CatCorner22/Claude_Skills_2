@@ -301,7 +301,11 @@ class Stop(Project):
     def test_fresh_passing_bash_run_is_trusted_until_next_edit(self):
         self.goal("python3 check.py")
         self.write("check.py", "raise SystemExit(0)\n")
-        self.bash("python3  check.py")
+        self.bash("python3  check.py")  # not the exact text: no proof
+        (self.cwd / "check.py").write_text("raise SystemExit(1)\n")
+        self.assertEqual(self.hook("stop")["decision"], "block")
+        (self.cwd / "check.py").write_text("raise SystemExit(0)\n")
+        self.bash(" python3 check.py\n")
         (self.cwd / "check.py").write_text("raise SystemExit(1)\n")  # would fail if re-run
         self.assertIsNone(self.hook("stop"))
         self.write("other.py", "x = 1\n")
@@ -321,6 +325,20 @@ class Stop(Project):
     def test_bash_only_session_needs_proof(self):
         self.goal("false")
         self.bash("sed -i s/1/2/ a.py")
+        self.assertEqual(self.hook("stop")["decision"], "block")
+
+    def test_a_proof_run_alone_still_needs_the_other_proofs(self):
+        self.goal("true", "false")
+        self.bash("true")
+        out = self.hook("stop")
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("`false`", out["reason"])
+        self.assertNotIn("`true`", out["reason"])
+
+    def test_spaces_inside_an_argument_matter(self):
+        self.goal('grep "a  b" f.txt', trust=False)
+        self.write("f.txt", "a b\n")
+        self.bash('grep "a b" f.txt')
         self.assertEqual(self.hook("stop")["decision"], "block")
 
     def test_claude_may_pause_to_ask_the_user(self):
