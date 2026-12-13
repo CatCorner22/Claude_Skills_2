@@ -237,3 +237,9 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Skill read: `/opt/.devin/plugins_cache/cache/account-upload_user-hinshitsu-c1ff27d2/9d4cbe73a691fdaa8a8958dbfbf8d51742c2be63fd0679b5315429be49141784/skills/hinshitsu-challenge/SKILL.md`, 8654 bytes, SHA-256 48369af037a95b914cf5cdee9b7185c58ea0754a76a92ab60aa7160af3c3e444
 - Conductor: SHA-256 7df73e003a007bf200541911c42a518e8747708e793e387ed120df4c4ebcd260
 - Glossary: SHA-256 92b526977fb5d1fc507f934ddba2a5c43144cfbe477c75adba9b7219bb46d599
+
+### E-21 · 2026-12-13T13:49:53Z · ROLLBACK · orchestrator
+
+- Action: each push of this run to the branch `devin/1797007985-first-pass-plugin` of PR #69 (a feature branch that this session created; not a default branch). Written late for the first push, which carried commit 32eac7f before E-1
+- Undo: `git revert <commit>` and push, for each commit of the run; the branch is not merged — tested: no
+- Backup: none needed: the remote tip before the run was cd832f662afae35f60ed1631d1f41f6a0dcb5caf
