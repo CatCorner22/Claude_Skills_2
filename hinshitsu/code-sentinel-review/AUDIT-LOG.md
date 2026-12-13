@@ -70,3 +70,64 @@ Written late: the first attempt to write this entry was refused for a malformed 
 - Stage: S2
 - Event: end
 - Artifacts: `FRAMEWORK.md`, `CONNECTIONS.md`, `MINDMAP.md`, `SESSION-STATE.md`, `COVERAGE-LEDGER.md`
+
+### E-9 · 2026-12-13T13:47:45Z · STAGE · orchestrator
+
+- Stage: S3
+- Event: start
+- Skill read: `/opt/.devin/plugins_cache/cache/account-upload_user-hinshitsu-c1ff27d2/9d4cbe73a691fdaa8a8958dbfbf8d51742c2be63fd0679b5315429be49141784/skills/hinshitsu-baby-bird-plan/SKILL.md`, 10810 bytes, SHA-256 a78531ae274b8f69e947ce88e41a213c84c58983ae2907006a2b4b355092319c
+- Conductor: SHA-256 7df73e003a007bf200541911c42a518e8747708e793e387ed120df4c4ebcd260
+- Glossary: SHA-256 92b526977fb5d1fc507f934ddba2a5c43144cfbe477c75adba9b7219bb46d599
+
+### E-10 · 2026-12-13T13:47:45Z · VOC · orchestrator
+
+**RECIPIENTS**
+1. The USER (blakereaganlaw): installs the plugin `code-sentinel-skills` from the private marketplace repository CatCorner22/Claude_Skills_2 and uses it in Claude Code on the USER's own computer; reads the 4 skills in Claude.ai, where hooks do not run; reads PR #69 and decides whether to merge it.
+2. Claude (the model, inside Claude Code): receives each hook's output and each `SKILL.md`, and acts on them.
+3. The hook runtime of Claude Code: runs `lib/sentinel.py` on each event and reads its exit code and its JSON.
+
+**Verbatim needs**
+- V1. "audit its own code character-by-character and fix issues in real-time" (first message, 2026-12-11)
+- V2. "maintain focus not only on the line of code being written or evaluated, but also the \"forest\" and the \"end state\" or \"goal\" or \"deliverable,\"" (first message)
+- V3. "I absolutely hate it when I have to waste time waiting on Claude to fix issues it created by its own code!!!" (first message)
+- V4. "\"begin with the end in mind,\" and ensure that every action on the codebase and knowledge base contributes to overall success" (first message)
+- V5. "solid, consistently high-quality coding skills: well ordered, organized, written, etc.; be ruthless and eliminate even an unnecessary space or other character" (first message)
+- V6. "add to the plugin all relevant code languages and the pros and cons of each language (and, proactively setup guardrails to help offset or mitigate weaknesses and boost strengths of the code language)" (first message)
+- V7. "you must do deep research before you finalize the plugin. Please be sure to find examples online for similar plugins." (first message)
+- V8. "design, with each project, a powerful mind map, living citation and architecture reference MD document, and an index with all screenshots, cites, footnotes, etc." (first message)
+- V9. "please debug and review from scratch" (message of 2026-12-13 08:41 EST)
+- V10. "Please run all Hinshitsu steps." (message of 2026-12-13 08:44 EST)
+
+**Observed-workflow needs**
+- O1. The repository requires `bash scripts/validate.sh`, `python3 scripts/gen-catalog.py` and `claude plugin validate` after a plugin change (`CLAUDE.md`, section that names the authoring standard).
+- O2. The USER's stored preference: user-facing text uses simple words, short sentences and active voice (the ORCHESTRATOR's memory file for this USER).
+- O3. The USER's stored preference: before finalizing a document, check the index, the table of contents and every hyperlink as the last step (same file).
+- O4. The USER's stored preference: packaging covers Claude Code plugin packaging and Claude.ai skill packages where relevant (same file).
+- O5. The USER was asked 3 times in this session whether the Stop hook is to ask before it runs a new or changed `verify:` command, and has not answered (the ORCHESTRATOR's 3 messages after the Devin Review rounds on PR #69).
+- O6. The PR is not to be merged without the USER's instruction (the session's standing instruction; PR #69 is open).
+
+**Translation**
+
+| Customer language | Technical requirement | CRITERION |
+|---|---|---|
+| V1 "character-by-character and fix issues in real-time" | the pre-edit hook cleans characters before the write lands and returns the whole tool input | C1 |
+| V1, V5 "eliminate even an unnecessary space or other character" | same hook; string data keeps its characters | C1 |
+| V5 "high-quality coding skills" | the pre-edit hook refuses secrets, bidirectional controls, conflict markers and placeholders; the post-edit hook reports syntax errors and new lint findings at once | C2, C3 |
+| V3 "waste time waiting on Claude to fix issues it created" | the post-edit hook reports only what the edit added, in the same turn; a hook fault never stops the session | C3, C5 |
+| V2, V4 "forest", "end state", "begin with the end in mind" | the goal file and the Stop gate that runs the proof commands | C4 |
+| V6 languages, pros and cons, guardrails | 29 profiles, each with strengths, weaknesses, guardrails and sources; the Markdown copy matches the data | C6 |
+| V8 mind map, living reference, index | `atlas.py init`, `refresh`, `check` | C7 |
+| V7 deep research, similar plugins | `docs/atlas/REFERENCE.md` names the comparable plugins and sources; every link resolves | C8 |
+| V9 "debug and review from scratch" | every confirmed fault is fixed with a test that fails before the fix; the repository checks pass | C9, and C1 to C8 |
+| V10 "all Hinshitsu steps" | this run, at TIER FULL | the run itself |
+| O1 repository checks | validate, catalog, plugin validate | C9 |
+| O2 simple words | the words a RECIPIENT reads state what the code does, in plain words | C8 |
+| O3 links and index last | every relative link resolves, every URL answers, the index is current | C8, C7 |
+| O4 Claude.ai packaging | the 4 skills load without the hooks; README states what works where | C10 |
+| O5 unanswered question on `verify:` commands | the Stop hook does not run a command the USER has not approved | C11 (USER decides on the card) |
+| O6 no merge | the run pushes only to the PR branch | constraint, not a CRITERION |
+
+**VOC-ASSUMED**
+- VA1. The USER runs Claude Code on a computer with `python3` 3.8 or later on the PATH — guess: yes.
+- VA2. The USER installs the plugin from this repository's marketplace file and not from a ZIP — guess: yes (README and `scripts/bootstrap-plugins.sh` use the marketplace).
+- VA3. The USER opens untrusted repositories with this plugin enabled at least sometimes — guess: yes; this is why C11 exists.
