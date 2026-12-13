@@ -382,3 +382,123 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Corrects: E-26
 - What was wrong: the saved report `audits/redcell-plan-E-26.md` quoted, under P10, a home-folder path from the RED CELL's memory file that shows the USER's account name; Devin Review flagged it as private data in Git
 - What is true: the path is replaced in the saved file by the words "[path redacted by the ORCHESTRATOR, E-35]"; no other character of the report is changed (`git diff` of the commit that holds this entry). The earlier commit ce89f0e on the private branch still holds the path
+
+### E-36 · 2026-12-13T14:09:42Z · STAGE · orchestrator
+
+- Stage: S5
+- Event: end
+- Artifacts: `memos/lens-recipient-experience-E-22.md`, `memos/lens-minimal-viable-sequence-E-23.md`, `memos/lens-structural-integrity-E-24.md`, `memos/lens-trust-controls-E-25.md`, `audits/redcell-plan-E-26.md` (verdict: "PLAN SURVIVES WITH CHANGES"), `audits/redcell-plan-unflagged-premise-ruling.md` (8 of 8 count), F-1 to F-8 (E-27 to E-34)
+
+### E-37 · 2026-12-13T14:09:42Z · STAGE · orchestrator
+
+- Stage: S6
+- Event: start
+- Skill read: skipped: the SHA-256 of `skills/hinshitsu-baby-bird-plan/SKILL.md` equals the one in E-9
+- Conductor: SHA-256 7df73e003a007bf200541911c42a518e8747708e793e387ed120df4c4ebcd260
+- Glossary: SHA-256 92b526977fb5d1fc507f934ddba2a5c43144cfbe477c75adba9b7219bb46d599
+
+### E-38 · 2026-12-13T14:09:42Z · ASSUMPTION · orchestrator
+
+New PREMISES from the RED CELL's report `audits/redcell-plan-E-26.md` (rule 6.6). Each was taken as true without being written.
+
+| ID | PREMISE | Decision that rests on it | EVIDENCE | If false |
+|---|---|---|---|---|
+| A-12 | A Stop event means Claude says the work is done (P5) | D-1 | false: the hook reference says Stop runs each time Claude finishes a response; `audits/redcell-plan-E-26.md` P5 | Claude is pushed to keep coding when it stopped to ask the USER a question |
+| A-13 | A refusal by the pre-edit hook is always a real fault (P9) | D-1 | false: `audits/redcell-plan-E-26.md` T6, a docstring heading underlined with 7 equals signs is refused | Claude loses turns on a write that was sound |
+| A-14 | The RECIPIENT's Claude Code has a Bash tool and sends paths with forward slashes (P10) | D-1 | not verified; the USER's machine and shell are not on record | on Windows with PowerShell the Bash hook never runs and paths do not match |
+| A-15 | The tools Claude Code uses to write files are Write, Edit and MultiEdit, and a changed input with no permission decision is accepted in every permission mode (P12) | D-1 | not verified: the RED CELL's copy of the reference has 0 lines with MultiEdit, names NotebookEdit, and says auto mode can deny a changed call | a notebook edit is not checked; in auto mode a cleaned write is denied |
+| A-16 | CRITERIA written by the BUILDER from the built code state what the USER asked for (P14) | D-2 | false for C1 and C4 as proposed in E-18: `audits/redcell-plan-E-26.md` P3, P8 | an AUDITOR passes code that fails V1 to V5 |
+| A-17 | Hooks of 1 session run 1 at a time (P6) | D-1 | false: `audits/redcell-plan-E-26.md` T11; `memos/lens-structural-integrity-E-24.md` point 4 | edits and files are lost from the session state |
+
+Sent to: the USER on the S6 card (A-12, A-14, A-15); each AUDITOR of the swarm in its scope.
+
+### E-39 · 2026-12-13T14:10:34Z · RECONCILIATION · orchestrator
+
+Memo names: RX = `memos/lens-recipient-experience-E-22.md`; MVS = `memos/lens-minimal-viable-sequence-E-23.md`; SI = `memos/lens-structural-integrity-E-24.md`; TC = `memos/lens-trust-controls-E-25.md`; RC = `audits/redcell-plan-E-26.md`. "breaks n", "cut n", "add n" give the heading and the point's number under it. The CRITERIA named are those of the next `CRITERIA` entry.
+
+| Point | LENS | Result | CRITERION or decision changed | Reason |
+|---|---|---|---|---|
+| RX breaks 1: README installs from the default branch, which lacks the plugin | recipient experience | ACCEPTED | C10a | README names the branch to install from before merge |
+| RX breaks 2: under C11 an exact-text match makes a passing proof look unproven | recipient experience | ACCEPTED | C11, C13 | the block quotes the exact command and says to run it alone, unchanged |
+| RX breaks 3: no list of approved commands, no way to revoke | recipient experience | ACCEPTED | C11 | `sentinel.py status` lists the trust record; `sentinel.py untrust` removes it |
+| RX breaks 4: silent unproven stop on timeout | recipient experience | ACCEPTED | C5 | F-7 |
+| RX breaks 5: no `python3`, and nothing says so | recipient experience | ACCEPTED | C10a; card question 5 | README states the limit; the USER's machine is asked on the card |
+| RX breaks 6: README does not say where to set `SENTINEL_OFF` | recipient experience | ACCEPTED | C10a | 1 README line |
+| RX breaks 7: skill steps fail when a folder is uploaded alone to Claude.ai | recipient experience | ACCEPTED | C10a | each such step says "Claude Code only" |
+| RX cut 1: G11's "5 minutes" | recipient experience | ACCEPTED | C10b | the steps become a file the USER can follow |
+| RX cut 2: C10 "performs each step" for the 3 live steps | recipient experience | ACCEPTED | C10a, C10b | split |
+| RX add 1: a CRITERION for messages (G9) | recipient experience | ACCEPTED | C13 | new |
+| RX add 2: C11 block text, status, revoke | recipient experience | ACCEPTED | C11, C13 | same as breaks 2 and 3 |
+| RX add 3: stop ends before its timeout and says `NOT DONE` | recipient experience | ACCEPTED | C5 | F-7 |
+| RX add 4: README lines for python3, Windows, `SENTINEL_OFF`, branch | recipient experience | ACCEPTED | C10a | — |
+| RX add 5: each SKILL.md step works alone or says "Claude Code only" | recipient experience | ACCEPTED | C10a | — |
+| RX insists: split C10 into a part proven with no login and the USER's live check | recipient experience | ACCEPTED | C10a, C10b | — |
+| MVS breaks 1: C11 has no WORK UNIT | minimal viable sequence | ACCEPTED | D-4 | WU-0 holds the build |
+| MVS breaks 2: 3 faults the plan can name today (README Bash line, Windows line, autoformat default against G6) | minimal viable sequence | ACCEPTED | D-4, C10a, C8 | built in WU-0 |
+| MVS breaks 3: `ruff` and PyYAML are absent on a fresh child machine | minimal viable sequence | ACCEPTED | D-4 | each AUDITOR's scope holds a setup line and asks for the versions |
+| MVS breaks 4: A-11 is false; edges cross WU-1 and WU-2 | minimal viable sequence | ACCEPTED | D-4 | the 2 code units become 1 |
+| MVS cut 1: 3 audit rounds | minimal viable sequence | ACCEPTED | D-4; card question 7 | 2 rounds: code, then words |
+| MVS cut 2: C8's URL status as pass or fail | minimal viable sequence | ACCEPTED | C8 | a URL fails only on status 404 or 410 or a name that does not resolve; every status is recorded |
+| MVS cut 3: C9 "2 times" for the 5 commands that are not the test suite | minimal viable sequence | REJECTED | none | the audit skill's stability check runs every check of a CRITERION 2 times; the cost is 5 more commands of under 1 minute in all |
+| MVS add 1: WU-0, a build unit, first | minimal viable sequence | ACCEPTED | D-4 | — |
+| MVS add 2: build the recommended answer of G4 now as the default for O5 | minimal viable sequence | ACCEPTED | D-4; card question 2 | built under PROPOSED CRITERIA; the USER may reverse it on the card |
+| MVS add 3: a setup line in each AUDITOR's scope | minimal viable sequence | ACCEPTED | D-4 | — |
+| MVS add 4: the order stated in FRAMEWORK part 6 | minimal viable sequence | ACCEPTED | D-4 | — |
+| MVS insists: add WU-0 and place it first | minimal viable sequence | ACCEPTED | D-4 | — |
+| SI breaks 1: C6 names the wrong command | structural integrity | ACCEPTED | C6 | `langs --markdown` |
+| SI breaks 2: "code file" has 2 meanings; Markdown is cleaned | structural integrity | ACCEPTED | C1 | C1 now names the 2 groups of files and what each gets |
+| SI breaks 3: the 2 `goal()` functions read different commands | structural integrity | ACCEPTED | C7 | C7 tests that both return the same list |
+| SI breaks 4: state loses writes when hooks overlap | structural integrity | ACCEPTED | C14 | F-6 |
+| SI breaks 5: the Stop timeout does not cover its own work | structural integrity | ACCEPTED | C5 | F-7 |
+| SI breaks 6: C11 creates state with no name, place or edge | structural integrity | ACCEPTED | C11; D-5 | D-5 defines the trust record |
+| SI breaks 7: "a pass there approves it" rests on A-4 | structural integrity | ACCEPTED | C4 | the post-bash hook counts a run only when it was in the foreground and the response shows no error |
+| SI cut 1: `names` from the `languages.json` contract row | structural integrity | REJECTED | none | the Dockerfile profile is found only by `names` (`lib/languages.json`, key `dockerfile`); test: `test_named_dockerfile_variant` fails without it |
+| SI cut 2: C5's "larger than 5 megabytes" | structural integrity | REJECTED | none | the hook reads the whole file on each edit, so its time on a large file is a fact to measure; the test costs 1 command |
+| SI add 1: CONNECTIONS nodes for the state file and the 4 environment variables | structural integrity | ACCEPTED | `CONNECTIONS.md` | — |
+| SI add 2: contract row fields `name`, `proof`, `sources`, `when` | structural integrity | ACCEPTED | `FRAMEWORK.md` part 4 | — |
+| SI add 3: a map from CRITERION to WORK UNIT, and an owner for crossing edges | structural integrity | ACCEPTED | D-4; `MINDMAP.md` | 1 code unit owns every crossing edge |
+| SI add 4: a CRITERION line for edge rows 7 and 8 | structural integrity | ACCEPTED | C7 | — |
+| SI insists: define the approval record before C11 is approved; read the exit status in post-bash; give the change a WORK UNIT | structural integrity | ACCEPTED | D-5, C4, D-4 | — |
+| TC breaks 1: a cloned repository runs its own `node_modules/.bin` program on the first edit | trust and controls | ACCEPTED | C11 | C11 now covers every file of the project that a hook executes |
+| TC breaks 2: Claude alone passes the Stop gate 5 ways | trust and controls | ACCEPTED | C4, C12, C14 | F-1, F-2, F-4; a missing state file after an edit is covered by C4's "any Bash command or edit" only while the state exists: the delete case is listed in the delivery report as a limit, because the hook cannot tell a deleted state from a new session |
+| TC breaks 3: C11's approval can be given by Claude | trust and controls | ACCEPTED | C11 | trust is given by the USER's own command; a Bash pass proves, and does not grant trust |
+| TC breaks 4: slow proofs drop the gate | trust and controls | ACCEPTED | C5 | F-7 |
+| TC breaks 5: GOAL.md text enters Claude's context unmarked | trust and controls | ACCEPTED | C12 | the session-start text marks the goal as project data; an untrusted project's goal text is not injected |
+| TC cut 1: G6's claim as a control | trust and controls | ACCEPTED | C11, C8 | formatters fall under the trust record |
+| TC cut 2: G13's sentence | trust and controls | ACCEPTED | C4 | F-2 |
+| TC add 1: a session with 1 Bash command and no edit runs the proofs; post-bash reads the exit status | trust and controls | ACCEPTED | C4 | — |
+| TC add 2: `max_blocks` below 1 and edits to the 2 gate files are reported | trust and controls | ACCEPTED | C12 | — |
+| TC add 3: the sum of proof time stays under the Stop timeout | trust and controls | ACCEPTED | C5 | — |
+| TC add 4: name who checks "a test that fails without the repair" | trust and controls | ACCEPTED | C9 | the correctness auditor |
+| TC add 5: how an AUDITOR detects a rewritten log entry | trust and controls | ACCEPTED | `FRAMEWORK.md` part 5 | the log is committed after each STAGE; `git log -p` of `AUDIT-LOG.md` shows any change to an old entry; the final AUDITOR runs it |
+| TC insists: no hook executes a project file, and no project file loosens the gate, without the USER's approval outside the project | trust and controls | ACCEPTED | C11, C12 | — |
+| RC demand 1: proof counts only on exit 0 seen; gate on any edit or any Bash command | red cell | ACCEPTED | C4 | F-1, F-2 |
+| RC demand 2: make C4 and C10 agree; put `max_blocks` on the card | red cell | ACCEPTED | C4, C10b; card question 3 | F-3 |
+| RC demand 3: a change by Claude to the gate files does not weaken the gate without the USER; reword C11 | red cell | ACCEPTED | C12, C11 | F-4 |
+| RC demand 4: rewrite C1 from V1 and V5 | red cell | ACCEPTED | C1 | F-5 |
+| RC demand 5: a CRITERION for false refusals and false blocks, with a corpus | red cell | ACCEPTED | C2 | A-13 |
+| RC demand 6: a CRITERION for hooks that run at the same time | red cell | ACCEPTED | C14 | F-6 |
+| RC demand 7: C5 for stop | red cell | ACCEPTED | C5 | F-7 |
+| RC demand 8: what Stop does when Claude ends a turn to ask a question | red cell | ACCEPTED | C4; card question 4 | A-12 |
+| RC demand 9: ask which machine and shell runs Claude Code | red cell | ACCEPTED | card question 5 | A-14 |
+| RC demand 10: ask for 1 live session | red cell | ACCEPTED | C10b; card question 6 | A-8 |
+| RC demand 11: fix the tool list and refresh the excerpts | red cell | ACCEPTED | C2; `evidence/` | NotebookEdit is checked for refusals; MultiEdit stays in the matcher because a matcher that names an absent tool does nothing; the excerpts are fetched again in WU-0 |
+| RC demand 12: an AUDITOR runs each new test against the parent commit | red cell | ACCEPTED | C9 | — |
+| RC demand 13: make G6 true | red cell | ACCEPTED | C11, C8 | F-8 |
+| RC demand 14: 1 AUDITOR pass over the whole plugin for crossing edges | red cell | ACCEPTED | D-4 | the code unit holds both programs; the framework-drift auditor of the words unit reads every edge of `CONNECTIONS.md` |
+
+### E-40 · 2026-12-13T14:10:34Z · DECISION · orchestrator
+
+- ID: D-4
+- Decision: Supersedes D-2. The order is: WU-0 build (the repairs for F-1 to F-8 and the CRITERIA below) → WU-1 code audit (`lib/`, `hooks/`, `.claude-plugin/`, `skills/project-atlas/scripts/atlas.py`, `tests/`) → WU-2 words audit (skills, README, `docs/atlas/`, evals, catalog lines) → C9 and the link check at the final commit. WU-0 is a build step with no swarm of its own: WU-1 and WU-2 audit what it built. Each AUDITOR's scope tells it to install `ruff` and PyYAML and to report the versions
+- Rests on: A-6, A-9, A-16, A-17
+- Reason: 4 memos and the RED CELL ask for it (E-39)
+- Alternatives rejected: 3 units — edges cross the 2 code units; 1 unit — needs the USER's word, asked on the card
+
+### E-41 · 2026-12-13T14:10:34Z · DECISION · orchestrator
+
+- ID: D-5
+- Decision: The trust record. Path: `<CLAUDE_PLUGIN_DATA or ~/.cache/code-sentinel>/trust.json`, outside every project. Key: the project's absolute path. Value: the SHA-256 of the project's `verify:` commands, in order. Writer: `sentinel.py trust [project_dir]`, which the USER runs through the plugin's command `/code-sentinel-skills:trust` (a command only the USER can start) or in a terminal; `sentinel.py untrust` removes it. Reader: every hook. A project is trusted when its key exists and the value equals the hash of the commands now in `.sentinel/GOAL.md`. In a project that is not trusted, a hook executes no file or command that the project supplies: no `verify:` command, no tool under `node_modules/.bin`, no formatter; it uses linters found on the PATH, and the stop hook blocks and tells Claude to run each proof command through the Bash tool, in the foreground, unchanged
+- Rests on: A-4, A-15
+- Reason: SI insists, TC insists, RC demand 3 (E-39); built under PROPOSED CRITERIA and reversible by the USER on the card
+- Alternatives rejected: approval by a Bash pass — Claude can give it alone (TC breaks 3); run as now — F-4 and the open security finding of Devin Review
