@@ -213,6 +213,25 @@ EXOTIC = {
 }
 
 
+def template_end(text, i):
+    """Index just past the JavaScript template literal that opens at text[i], nested ones included."""
+    i += 1
+    while i < len(text) and text[i] != "`":
+        if text[i] == "\\":
+            i += 2
+        elif text.startswith("${", i):
+            depth, i = 1, i + 2
+            while i < len(text) and depth:
+                if text[i] == "`":
+                    i = template_end(text, i)
+                    continue
+                depth += {"{": 1, "}": -1}.get(text[i], 0)
+                i += 1
+        else:
+            i += 1
+    return min(i + 1, len(text))
+
+
 def protected(text, key):
     """Return a mask: 1 for each character that is, or may be, inside a string literal."""
     size = len(text)
@@ -248,9 +267,14 @@ def protected(text, key):
         if char == "'" and key in CHARS:
             hit = CHAR.match(text, i)
             i = guard(i, hit.end()) if hit else i + 1  # no match: a Rust lifetime or a stray mark
-        elif key == "yaml" and char in "\"'" and text[text.rfind("\n", 0, i) + 1:i].rstrip()[-1:] not in (
-                "", ":", "-", "[", "{", ","):
-            i += 1  # an apostrophe inside a plain value, as in `title: don't stop`
+        elif key == "yaml" and char in "\"'":
+            # YAML quoting depends on context (plain values, anchors, tags), so take no risk: a line
+            # with a quote is data, and a quote left open makes the rest of the file data.
+            line_end = text.find("\n", i) % (size + 1)
+            closed = text.count(char, i, line_end) % 2 == 0
+            i = guard(text.rfind("\n", 0, i) + 1, line_end if closed else size)
+        elif char == "`" and key in ("javascript", "typescript"):
+            i = guard(i, template_end(text, i))
         elif char in "\"'`" and not (key == "powershell" and char == "`"):
             quote = char * 3 if char != "`" and text.startswith(char * 3, i) else char
             spans = len(quote) == 3 or char == "`" or key in SPANS

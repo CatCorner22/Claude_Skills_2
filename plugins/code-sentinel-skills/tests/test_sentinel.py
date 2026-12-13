@@ -162,6 +162,9 @@ class Strings(Project):
             "elixir": "x = ~s(a  \n b)\ny = 1\n",
             "php": "<?php $a = 1; ?>\n<p>don't</p>\n<?php $s = 'a  \n b'; ?>\n",
             "yaml": "title: don't stop\ntext: 'a\u00a0b\n  c'\n",
+            "yaml-anchor": "a: &x \"p\u00a0q\"\nb: !!str 'r\u200bs'\nc: rock 'n roll\nd: 'u\u00a0v'\n",
+            "javascript-nested": "const s = `a ${f(`b\u200b  \n ${x}`)} c\u00a0`;\n",
+            "typescript": "const s = `a ${ {k: `b\u200b`}.k } c`;\n",
         }
         for key, text in cases.items():
             self.assertEqual(whole(text, key.split("-")[0]), text, key)
