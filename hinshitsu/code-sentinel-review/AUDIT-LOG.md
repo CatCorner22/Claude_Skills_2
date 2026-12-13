@@ -41,3 +41,18 @@ Late note: the user's task began before this run. The plugin under review was bu
 - Stage: S1
 - Event: end
 - Artifacts: `evidence/capability-probe.md`, `evidence/tier-diffstat-1.txt`, E-1, E-2, E-4
+
+### E-5 · 2026-12-13T13:45:56Z · TIER · orchestrator
+
+- Change measured: estimate — the plugin under review is 36 files changed, 4533 insertions, 15 deletions against origin/main (`evidence/tier-diffstat-1.txt`); the repairs are estimated at up to 6 files and 300 lines
+- Section-18 action in the change: yes — pushes to the PR branch
+- TIER: FULL
+- Planned SUB-AGENT runs: 30
+
+Written late: the first attempt to write this entry was refused for a malformed field, and the S1 end entry E-4 was written before it.
+
+### E-6 · 2026-12-13T13:45:56Z · CORRECTION · orchestrator
+
+- Corrects: E-4
+- What was wrong: E-4 lists E-4 as the TIER entry among the artifacts of S1, and S1 ended before the TIER entry existed
+- What is true: the TIER entry is E-5, written 1 entry after the S1 end entry (`AUDIT-LOG.md`, headings E-4 and E-5)
