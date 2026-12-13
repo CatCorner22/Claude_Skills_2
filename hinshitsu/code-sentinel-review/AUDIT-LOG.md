@@ -288,3 +288,91 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Commit under review: 0287edda0d52fc57099da9d64fd2896d49aa7d97
 - SUB-AGENT identifier: ee92c3fa50084773a992caf5048b5c4c https://app.devin.ai/sessions/ee92c3fa50084773a992caf5048b5c4c
 - Report: `audits/redcell-plan-E-26.md`
+
+### E-27 · 2026-12-13T14:06:59Z · FINDING · auditor: red cell
+
+- ID: F-1
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/lib/sentinel.py` lines 338-345
+- Trigger: T1 of the report: post-edit; then post-bash with the verify text and `run_in_background: true`; stop returns nothing while the command exits 1
+- Violates: C4
+- Raised by: red cell, LAUNCH E-26, `audits/redcell-plan-E-26.md`, finding RC-1
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-28 · 2026-12-13T14:06:59Z · FINDING · auditor: red cell
+
+- ID: F-2
+- Class: BLOCKER
+- Where: `lib/sentinel.py` lines 341 and 370
+- Trigger: T2: post-bash `sed -i s/1/2/ a.py` with no earlier edit, then stop with `verify: false`; no block
+- Violates: C4
+- Raised by: red cell, LAUNCH E-26, `audits/redcell-plan-E-26.md`, finding RC-2
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-29 · 2026-12-13T14:06:59Z · FINDING · auditor: red cell
+
+- ID: F-3
+- Class: BLOCKER
+- Where: `lib/sentinel.py` lines 397-399; `README.md` "Blocks until all pass"; `.sentinel/GOAL.md` line 3
+- Trigger: T3: 4 stops in a row with `verify: false`; the fourth is not blocked
+- Violates: C10
+- Raised by: red cell, LAUNCH E-26, `audits/redcell-plan-E-26.md`, finding RC-3
+- Lens: recipient experience
+- Forward work stopped: yes — BLOCKER
+
+### E-30 · 2026-12-13T14:06:59Z · FINDING · auditor: red cell
+
+- ID: F-4
+- Class: BLOCKER
+- Where: `lib/sentinel.py` lines 285-320 and 59-64
+- Trigger: T4: Write `verify: true` to `.sentinel/GOAL.md`, or `{"max_blocks": 0}` to `.sentinel/config.json`; the gate passes
+- Violates: C4
+- Raised by: red cell, LAUNCH E-26, `audits/redcell-plan-E-26.md`, finding RC-4
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-31 · 2026-12-13T14:06:59Z · FINDING · auditor: red cell
+
+- ID: F-5
+- Class: BLOCKER
+- Where: `lib/sentinel.py` lines 111-125
+- Trigger: T5: Write a `.py` file with a triple-quoted string that holds a trailing space, a non-breaking space, a zero-width space and 4 blank lines; all 4 are changed
+- Violates: C1
+- Raised by: red cell, LAUNCH E-26, `audits/redcell-plan-E-26.md`, finding RC-5
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-32 · 2026-12-13T14:07:00Z · FINDING · auditor: red cell
+
+- ID: F-6
+- Class: BLOCKER
+- Where: `lib/sentinel.py` lines 72-85
+- Trigger: T11: 8 `post-edit` hooks at the same time on 8 files; 5 of 8 edits and files recorded, 1 crash
+- Violates: C4
+- Raised by: red cell, LAUNCH E-26, `audits/redcell-plan-E-26.md`, finding RC-6
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-33 · 2026-12-13T14:07:00Z · FINDING · auditor: red cell
+
+- ID: F-7
+- Class: BLOCKER
+- Where: `hooks/hooks.json` Stop timeout 600; `lib/sentinel.py` lines 22 and 379-391
+- Trigger: T10: 3 proof commands of 250 seconds that fail; the hook is cut at 600 seconds with 0 bytes of output
+- Violates: C5
+- Raised by: red cell, LAUNCH E-26, `audits/redcell-plan-E-26.md`, finding RC-7
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-34 · 2026-12-13T14:07:00Z · FINDING · auditor: red cell
+
+- ID: F-8
+- Class: BLOCKER
+- Where: `lib/languages.json` go and terraform `format[].when: []`; `skills/real-time-code-audit/references/hooks-and-config.md` line 62
+- Trigger: the script of P11 in the report lists 2 formatters with an empty `when`; a Go project with no formatter config is rewritten at stop
+- Violates: C8
+- Raised by: red cell, LAUNCH E-26, `audits/redcell-plan-E-26.md`, finding RC-8
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
