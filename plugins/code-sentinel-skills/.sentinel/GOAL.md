@@ -1,6 +1,6 @@
 # Goal
 
-Claude Code catches and fixes its own code defects while it writes, keeps the project's end state in view, and never stops until proof commands pass.
+Claude Code catches and fixes its own code defects while it writes, keeps the project's end state in view, and is sent back to work until proof commands pass.
 
 ## Deliverable
 
@@ -20,7 +20,7 @@ The `code-sentinel-skills` plugin: hooks, four skills, 29 language profiles, the
 ## Out of scope
 
 - Rewriting logic for Claude. The hooks report logic problems; Claude fixes them.
-- Notebook edits and edits made through Bash.
+- Cleaning notebook edits, and checking edits made through Bash one by one.
 
 ## Forest
 

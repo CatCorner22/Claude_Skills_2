@@ -592,3 +592,18 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - While I wait I build the repairs under my recommended answers (trust, release, allow). I undo whatever you reverse.
 
 Working assumption while the card is open: 1 approve, 2 trust, 3 release, 4 allow, 5 WSL, 6 self, 7 two. No act that the card asks leave for is performed. Full text of the 15 tests: E-42.
+
+### E-44 · 2026-12-13T14:13:51Z · TRACE · builder
+
+- Change: WU-0: `lib/sentinel.py` (string-aware cleanup; conflict-marker rule; NotebookEdit refusals; gate after any Bash command; proof from a foreground Bash run only; shared time budget; configuration type checks; trust record of D-5; `ask` on edits to the 2 gate files; state lock; session-id check), `lib/languages.json` (a `trust` mark on the 3 linters that load project code; `when` for gofmt and terraform), `hooks/hooks.json` (NotebookEdit; a pre-Bash hook), `skills/project-atlas/scripts/atlas.py` (`goal()` reads the same commands as the engine), a new `commands/trust.md`, `tests/test_sentinel.py`, and the words that describe these
+- Forward: Claude Code hook runtime: does not break — the output keeps the forms of the hook reference (`permissionDecision` gains the value `ask`, which the reference lists). tests: break until rewritten in the same change — 4 tests assert the old proof rule. Words (4 SKILL.md, README, REFERENCE): break — rewritten in WU-0 and audited in WU-2. `languages.md`: breaks if the `when` text shows — regenerated. `docs/atlas` generated blocks: break — refreshed. marketplace and catalog lines: does not break — name and version unchanged
+- Backward: A-1: not violated — the new fields read (`tool_response`, `run_in_background`, `last_assistant_message`, `notebook_path`, `new_source`) are in the reference fetched 2026-12-13. A-2: not violated — the whole input is still returned. A-3: not violated. A-4: no longer relied on — the response is read. A-10: replaced by the string scanner. A-17: answered by the lock. D-1: not violated — the design is kept. D-5: implemented
+- Lateral: WU-1 (code): not invalidated — its audit has not started. WU-2 (words): not invalidated — its audit has not started and follows WU-1
+
+### E-45 · 2026-12-13T14:27:01Z · DECISION · orchestrator
+
+- ID: D-6
+- Decision: Changes 1 part of D-5: the trust record's path is `~/.config/code-sentinel/trust.json`, a fixed place under the USER's home folder, and no longer `<CLAUDE_PLUGIN_DATA>/trust.json`. The rest of D-5 stands. 2 additions built with it: the 3 linters that load code from the project's configuration (`eslint`, `stylelint`, `luacheck`) carry a `trust` mark in `lib/languages.json` and run only in a trusted project; a new `pre-bash` hook returns `ask` for a Bash command that names the trust command or the trust record
+- Rests on: A-15
+- Reason: the hook reference (fetched 2026-12-13, `hooks.md` line 517) says Claude Code exports `CLAUDE_PLUGIN_DATA` to a hook's process; it does not say the same for a command that a slash command injects, so the writer and the reader of the record could look in 2 places
+- Alternatives rejected: an environment variable for the path — a project's settings file can set environment variables, so the project could point the hooks at its own record

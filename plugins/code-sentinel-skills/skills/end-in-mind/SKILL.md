@@ -46,15 +46,17 @@ metadata:
 A model writes one token at a time. It sees the line in front of it well and the end state poorly.
 A written goal with runnable proof gives the end state the same weight as the current line, on
 every turn. The hooks reload GOAL.md at session start and after each context compaction, so the
-goal survives a long session. The Stop hook runs the proof commands itself. It does not take
-Claude's word that the tests pass.
+goal survives a long session. The Stop hook does not take Claude's word that the tests pass. In
+a project the user trusted (`/code-sentinel-skills:trust`), it runs the proof commands itself.
+In any other project it counts only a Bash run of the exact command that exited 0.
 
 A proof command beats a prose rule. "Tests pass" is a claim. `pytest -q` exiting 0 is a fact.
 
 ## Common mistakes
 - A goal that describes activity ("refactor auth") → state the end state ("login works with SSO").
 - A done-when line nobody can run → turn it into a command or delete it.
-- A proof command that is slow → keep proof under a few minutes; the Stop hook waits for it.
+- A proof command that is slow → keep all proof under 5 minutes in total. The Stop hook has 560
+  seconds for everything, and blocks with "ran out of time" past that.
 - Editing a proof command to make it pass → fix the code; tell the user if the check is wrong.
 - Leaving GOAL.md stale after the request changes → update it first.
 

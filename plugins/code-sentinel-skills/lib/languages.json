@@ -137,7 +137,8 @@
           ".eslintrc.yml",
           ".eslintrc.yaml",
           "package.json:\"eslintConfig\""
-        ]
+        ],
+        "trust": true
       }
     ],
     "format": [
@@ -230,7 +231,8 @@
           ".eslintrc.yml",
           ".eslintrc.yaml",
           "package.json:\"eslintConfig\""
-        ]
+        ],
+        "trust": true
       }
     ],
     "format": [
@@ -318,7 +320,9 @@
           "-w",
           "{file}"
         ],
-        "when": []
+        "when": [
+          "go.mod"
+        ]
       }
     ],
     "proof": [
@@ -915,7 +919,8 @@
           "stylelint.config.mjs",
           "stylelint.config.cjs",
           "package.json:\"stylelint\""
-        ]
+        ],
+        "trust": true
       }
     ],
     "format": [
@@ -1136,7 +1141,10 @@
           "fmt",
           "{file}"
         ],
-        "when": []
+        "when": [
+          ".terraform.lock.hcl",
+          ".terraform-version"
+        ]
       }
     ],
     "proof": [
@@ -1370,7 +1378,8 @@
         ],
         "when": [
           ".luacheckrc"
-        ]
+        ],
+        "trust": true
       }
     ],
     "format": [],

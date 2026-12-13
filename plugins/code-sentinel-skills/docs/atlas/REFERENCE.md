@@ -17,7 +17,7 @@ The single source of truth for how Code Sentinel is built and why. Update it in 
 
 ## Goal and deliverable
 
-Claude Code catches and fixes its own code defects while it writes, keeps the end state in view, and does not stop until proof commands pass. The checks are in [`.sentinel/GOAL.md`](../../.sentinel/GOAL.md).
+Claude Code catches and fixes its own code defects while it writes, keeps the end state in view, and is sent back to work until proof commands pass. The checks are in [`.sentinel/GOAL.md`](../../.sentinel/GOAL.md).
 
 ## What the user asked for, and where it lives
 
@@ -51,10 +51,14 @@ flowchart TD
   P -->|clean text as updatedInput| D[(file on disk)]
   D --> Q[post-edit: syntax and lint, new problems only]
   Q -->|block with findings| C
-  C -->|Bash proof command passes| B[post-bash: record proof]
-  C -->|tries to finish| T[stop: format, re-check, run proof, refresh atlas]
+  C -->|Bash proof command passes in the foreground| B[post-bash: record proof]
+  C -->|any other Bash command| X[post-bash: proof is stale]
+  C -->|tries to finish| T[stop: re-check, prove, refresh atlas]
   T -->|block with failures| C
   T -->|all pass| E([done])
+  T -->|3 identical blocks, or WAITING ON USER| N([NOT DONE shown to the user])
+  U((User)) -->|/code-sentinel-skills:trust| R[(trust record outside the project)]
+  R -->|trusted: stop runs proofs and formatters itself| T
 ```
 
 ## Research: what the evidence says
@@ -101,6 +105,11 @@ What none of them combine: character cleaning before the write, a new-problems-o
 | 2026-12-11 | Lint baseline per file; report new problems only | Legacy files must stay editable | [^swe-560] |
 | 2026-12-11 | Formatters run at stop, and only where the project has that formatter's config | A formatter run mid-task changes the file under Claude; a formatter on an unformatted codebase makes a huge diff | [^loupe] |
 | 2026-12-11 | The Stop hook runs the proof commands itself | A claim that tests pass is not proof | [^goal] |
+| 2026-12-13 | The hooks execute a project's commands, formatters, and own linters only after the user trusts the project; the record lives outside the project and ends when a proof command changes | A file in a cloned repository is not the user's consent to run it | [^hooks] |
+| 2026-12-13 | Any Bash command, not only an edit, makes proof stale; a Bash proof run counts only in the foreground with exit 0 | A session that edits through Bash must still prove the result | [^hooks] |
+| 2026-12-13 | A scanner marks string literals, and cleanup skips them | A character inside a string is data | |
+| 2026-12-13 | Claude Code asks the user before Claude edits the goal or config file | The gate's own settings must not be loosened unseen | [^hooks] |
+| 2026-12-13 | A line that starts `WAITING ON USER:` lets a turn end with a `NOT DONE` notice | Claude must be able to ask a question | [^hooks] |
 | 2026-12-11 | Give up after 3 identical stop blocks, loudly | An endless loop costs more than the defect | [^hooks] |
 | 2026-12-11 | Hooks fail open | A bug in the sentinel must not block work | [^hooks] |
 | 2026-12-11 | One data file for languages | Hooks, docs, and tests cannot drift | |
@@ -108,11 +117,12 @@ What none of them combine: character cleaning before the write, a new-problems-o
 
 ## Constraints and risks
 
-- Hooks do not see edits made through Bash. Any Bash command makes earlier proof stale, so the proof commands still judge the result.
-- Invisible characters on a line that has a quote are kept. They may be string data.
-- The Stop hook runs the `verify:` commands in `.sentinel/GOAL.md` without a permission prompt. Read that file before you work in a repository you do not trust.
+- Edits made through Bash are not checked one by one. Any Bash command makes earlier proof stale, so the proof commands still judge the result.
+- Where the string scanner cannot follow a string form, cleanup changes nothing in that file.
+- In a trusted project the Stop hook runs the `verify:` commands without a permission prompt. Trust is the user's act, per project, and ends when a `verify:` line changes.
+- The hooks need `python3` and the Bash tool: macOS, Linux, or WSL.
+- Not yet proven in a real Claude Code session. [LIVE-CHECK.md](../LIVE-CHECK.md) lists the steps.
 - A check runs only if its tool is installed. No tool, no finding.
-- Trailing whitespace inside a multi-line string is stripped. `fix_chars: false` turns that off.
 - Claude.ai has no hooks. The skills work there as guidance only.
 - The placeholder and secret patterns are narrow by design. They can miss new forms.
 

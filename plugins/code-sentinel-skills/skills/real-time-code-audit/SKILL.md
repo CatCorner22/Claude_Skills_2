@@ -29,16 +29,21 @@ metadata:
    | When | What runs | What you see |
    |---|---|---|
    | Session start, and after compaction | Loads GOAL.md, open findings, atlas pointer | A context note |
-   | Before Write or Edit | Cleans characters; blocks secrets, placeholders, conflict markers, bidi controls | A cleaned write, or a deny with the reason |
+   | Before Write or Edit | Cleans characters outside strings; blocks secrets, placeholders, conflict markers, bidi controls | A cleaned write, or a deny with the reason |
    | After Write or Edit | Syntax check and linter on that file; new problems only | Nothing, or a block listing the problems |
-   | After Bash | Records a proof command that passed | Nothing |
-   | Stop | Formats touched files, re-checks them, runs unproven proof commands, refreshes the atlas | Nothing, or a block listing what failed |
+   | After Bash | Records a proof command that passed in the foreground; any other command makes proof stale | Nothing |
+   | Stop | Re-checks touched files, proves the proof commands, refreshes the atlas. In a trusted project it also formats and runs the proofs itself | Nothing, or a block listing what failed |
 
 2. **When a write is denied,** write the real, complete content and retry. Do not split a secret
    or reword a placeholder to slip past the check. Load a secret from the environment instead.
 3. **When an edit is blocked,** fix the listed problems in that file first. Then go on.
 4. **When Stop is blocked,** read the failing output, fix the cause, and finish again. Do not
    edit the proof command to pass. If the check itself is wrong, tell the user.
+   - "proof not run" means the project is not trusted. Run each named command with the Bash
+     tool, alone, unchanged, in the foreground. Only the user can trust a project, with
+     `/code-sentinel-skills:trust`. Do not run the trust command yourself.
+   - If you cannot go on without the user's answer, end your message with a line that starts
+     `WAITING ON USER:` and the question. The gate lets that turn end and tells the user `NOT DONE`.
 5. **Hold the style bar** while you write, so the hooks have nothing to say:
    - Every character earns its place. No trailing spaces, no doubled blank lines, no dead code.
    - No comment that restates the code. No commented-out code. No debug prints.
@@ -48,7 +53,7 @@ metadata:
    - Write the whole thing. Never leave "rest of code here".
 6. **Tune it** with `.sentinel/config.json` in the project. `references/hooks-and-config.md` lists
    every key, each check, and the off switch.
-7. **Check state** at any time:
+7. **Check state** at any time (Claude Code only):
    ```
    python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" status
    ```
@@ -82,7 +87,9 @@ loops forever wastes more time than the defect it guards.
   tools named in `code-sentinel-skills:language-guardrails`.
 - Trailing spaces "missing" from Markdown fixes → Markdown is exempt: two trailing spaces mean a line break.
 - Proof takes minutes at every stop → narrow the proof command, or run it by Bash once after
-  the last edit: a fresh pass is trusted until the next edit.
+  the last edit: a fresh pass counts until the next edit or other Bash command.
+- Running a proof command in the background, or with extra flags → it does not count. Run the
+  exact `verify:` text in the foreground.
 
 ## Tailor to your environment
 Record your team's config and house style in `references/your-environment.md`.

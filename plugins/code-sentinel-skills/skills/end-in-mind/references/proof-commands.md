@@ -6,7 +6,8 @@ Put these in `.sentinel/GOAL.md` as `- verify: \`command\`` lines. Each must exi
 
 - Run the narrowest test target that covers the change.
 - Put the full suite in CI and name it in the delivery note.
-- Set `verify_timeout` in `.sentinel/config.json` if a command needs more than 300 seconds.
+- `verify_timeout` in `.sentinel/config.json` sets the seconds allowed per command (default 300).
+  All commands together must fit in the Stop hook's 560 seconds.
 
 ## Commands
 

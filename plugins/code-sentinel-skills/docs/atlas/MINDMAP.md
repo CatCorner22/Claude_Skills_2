@@ -12,11 +12,12 @@ mindmap
       python3 tests/test_sentinel.py
       python3 skills/project-atlas/scripts/atlas.py check .
     Languages
-      Markdown: 18 files
+      Markdown: 21 files
       JSON: 3 files
       Python: 3 files
     Structure
       .claude-plugin/
+      commands/
       docs/
         atlas/: 3 files
       hooks/

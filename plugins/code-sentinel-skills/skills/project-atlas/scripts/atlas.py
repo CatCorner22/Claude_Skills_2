@@ -20,13 +20,13 @@ except OSError:  # the skill was copied out of the plugin: fall back to file suf
     LANGS = {}
 SKIP = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", "target", ".next", ".sentinel"}
 IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
-FENCE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.M | re.S)
+FENCE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.MULTILINE | re.DOTALL)
 URL = re.compile(r"https?://[^\s<>)\]\"'`]+")
 LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
-FOOT_DEF = re.compile(r"^\[\^([^\]]+)\]:\s*(.*)$", re.M)
+FOOT_DEF = re.compile(r"^\[\^([^\]]+)\]:\s*(.*)$", re.MULTILINE)
 FOOT_REF = re.compile(r"\[\^([^\]]+)\](?!:)")
-BLOCK = re.compile(r"<!-- atlas:begin (\w+) -->.*?<!-- atlas:end \1 -->", re.S)
-HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.M)
+BLOCK = re.compile(r"<!-- atlas:begin (\w+) -->.*?<!-- atlas:end \1 -->", re.DOTALL)
+HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
 
 MINDMAP = """# Mind map
 
@@ -102,8 +102,8 @@ def goal(root):
     except OSError:
         return "No goal yet: run the end-in-mind skill", []
     lines = [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.startswith(("#", "<!--"))]
-    return (lines[0] if lines else "Goal file is empty"), re.findall(
-        r"^\s*[-*]?\s*verify:\s*`?([^`\n]+?)`?\s*$", text, re.M)
+    cmds = re.findall(r"^\s*[-*]?\s*verify:\s*`?([^`\n]+?)`?\s*$", text, re.MULTILINE)
+    return (lines[0] if lines else "Goal file is empty"), [c for c in cmds if not c.startswith("<")]
 
 
 def mindmap(root, files):
@@ -185,7 +185,7 @@ def index(atlas):
 
 
 def put(text, name, body):
-    block = re.compile(rf"(<!-- atlas:begin {name} -->\n).*?(<!-- atlas:end {name} -->)", re.S)
+    block = re.compile(rf"(<!-- atlas:begin {name} -->\n).*?(<!-- atlas:end {name} -->)", re.DOTALL)
     if not block.search(text):
         raise SystemExit(f"missing `<!-- atlas:begin {name} -->` block; restore it or re-run init")
     return block.sub(lambda m: f"{m.group(1)}{body}\n{m.group(2)}", text)
