@@ -163,3 +163,77 @@ Written late: the first attempt to write this entry was refused for a malformed 
 - Skill read: skipped: the SHA-256 of `skills/hinshitsu-baby-bird-plan/SKILL.md` equals the one in E-9
 - Conductor: SHA-256 7df73e003a007bf200541911c42a518e8747708e793e387ed120df4c4ebcd260
 - Glossary: SHA-256 92b526977fb5d1fc507f934ddba2a5c43144cfbe477c75adba9b7219bb46d599
+
+### E-14 · 2026-12-13T13:49:01Z · ASSUMPTION · orchestrator
+
+| ID | PREMISE | Decision that rests on it | EVIDENCE | If false |
+|---|---|---|---|---|
+| A-1 | Claude Code sends each hook the fields the code reads (`session_id`, `cwd`, `tool_name`, `tool_input.file_path`, `tool_input.content`, `tool_input.old_string`, `tool_input.new_string`, `tool_input.edits`, `tool_input.command`, `stop_hook_active`) | D-1 | the hook reference was read on 2026-12-11; `evidence/hooks-reference-excerpts.md` holds part; a live session: not verified | a hook reads nothing and does nothing, with no error |
+| A-2 | `updatedInput` under `hookSpecificOutput` replaces the whole tool input, so the hook must return every field | D-1 | `evidence/hooks-reference-excerpts.md` line 1267; a live session: not verified | an Edit loses `replace_all` or `file_path` and fails or edits the wrong place |
+| A-3 | A hook that exits 1 with no JSON does not block the action | D-1 | `evidence/hooks-reference-excerpts.md` line 933 | a crash in the hook stops every edit |
+| A-4 | `PostToolUse` runs for the Bash tool only when the command succeeded, so a Bash event whose command equals a `verify:` line means that command exited 0 | D-1 | `evidence/hooks-reference-excerpts.md` lines 2385, 2504, 2543; a live session: not verified | a failed proof command counts as proof, and the Stop gate lets an unproven end state through |
+| A-5 | The RECIPIENT's machine has `python3` 3.8 or later on the PATH | D-1 | not verified (VA1) | every hook fails with "command not found"; nothing is checked and nothing says so |
+| A-6 | A child session can clone the private repository CatCorner22/Claude_Skills_2 and check out the pushed branch | D-2 | not verified until the first LENS reports | no AUDITOR can read the work; the run becomes DEGRADED |
+| A-7 | No machine in this run is logged in to Claude, so no real Claude Code session can run the hooks | D-3 | `evidence/claude-login.txt` (this machine); child sessions: not verified | C10's live part can be tested after all |
+| A-8 | A test that feeds a hook the JSON the reference shows, and reads the reply, stands in for a real session | D-3 | not verified | the tests pass and the plugin fails in real use |
+| A-9 | The RECIPIENT receives the plugin as the files of the PR branch, installed through the marketplace file | D-2 | `README.md` and `scripts/bootstrap-plugins.sh` use the marketplace; VA2 | the audit examines a form the RECIPIENT never gets |
+| A-10 | Skipping every line that holds a quote character protects string data without leaving a character fault that matters | D-1 | `tests/test_sentinel.py` `test_string_data_keeps_its_characters`; the opposite case (an invisible character outside the string on a line with a quote): not verified | an invisible character stays in code on any line that has a quote |
+| A-11 | The plugin as built before this run is 3 parts that can be audited apart: hook engine, atlas generator, words | D-2 | `FRAMEWORK.md` part 6 | a fault that crosses 2 parts is seen by no AUDITOR |
+
+Sent to: each LENS and the RED CELL in `prompts/` (their scopes name this entry); the USER on the S6 card (A-4, A-5, A-7, which concern the USER's goal and data).
+
+### E-15 · 2026-12-13T13:49:01Z · DECISION · orchestrator
+
+- ID: D-1
+- Decision: Keep the design of the plugin as built (pre-edit cleanup and refusal, post-edit check against a baseline, Stop gate on proof commands, fail-open on a crash) and repair confirmed faults inside it
+- Rests on: A-1, A-2, A-3, A-4, A-5, A-10
+- Reason: the USER asked for a debug and review (V9), not for a new design
+- Alternatives rejected: a rewrite — nobody asked for one; no change at all — V9 asks for repairs
+
+### E-16 · 2026-12-13T13:49:01Z · DECISION · orchestrator
+
+- ID: D-2
+- Decision: Audit the plugin, as it stands on the PR branch, in the 3 WORK UNITS of `FRAMEWORK.md` part 6, unless the USER directs 1 round over the whole plugin on the S6 card; the ORCHESTRATOR is the BUILDER of all 3 and audits none
+- Rests on: A-6, A-9, A-11
+- Reason: rule 13.4 forbids 1 round over several WORK UNITS unless the USER directs it
+- Alternatives rejected: 1 round without the USER's word — rule 13.4
+
+### E-17 · 2026-12-13T13:49:01Z · DECISION · orchestrator
+
+- ID: D-3
+- Decision: Test the hooks by feeding each one the event JSON of the hook reference and reading its reply; report the check in a real Claude Code session as not proven unless the USER supplies a login
+- Rests on: A-7, A-8
+- Reason: a login is the USER's secret
+- Alternatives rejected: report the unit tests as proof of real use — rule 11.3 forbids it
+
+### E-18 · 2026-12-13T13:49:01Z · CRITERIA · orchestrator
+
+All paths are under `plugins/code-sentinel-skills/` unless they start with another folder. "The hook" means `python3 lib/sentinel.py hook <name>` fed 1 JSON event on standard input.
+
+- C1. The `pre-edit` hook, for a Write, Edit or MultiEdit of a code file, removes trailing spaces and tabs, invisible characters and non-breaking spaces (outside any line that holds a quote character), carriage returns, runs of 4 or more newlines, and on a Write sets exactly 1 final newline; it returns the whole tool input with every field it did not change; it changes nothing in a file that is not code and nothing inside string data. Test: `python3 tests/test_sentinel.py`, and the adversarial tester feeds the hook events of its own.
+- C2. The `pre-edit` hook refuses, with `permissionDecision` `deny` and a reason that names the fault, a write that holds a private key, an access key or token of the 6 kinds in `lib/sentinel.py` `SECRETS`, a bidirectional control character, or (in a code file) a merge-conflict marker or a placeholder for omitted code. Test: `python3 tests/test_sentinel.py`, and the adversarial tester feeds the hook events of its own.
+- C3. The `post-edit` hook returns `decision` `block` with the file, the line and the message of every syntax error, and of every lint finding that the file did not have before the session's first edit to it; it returns nothing for an edit that adds no fault. Test: `python3 tests/test_sentinel.py`, and the correctness auditor runs the hook on files of its own in Python, JavaScript, JSON, YAML, TOML and shell.
+- C4. The `stop` hook returns `decision` `block` while any `verify:` command of `.sentinel/GOAL.md` has not exited 0 since the last edit or Bash command of the session; it returns nothing when no edit was made or when every command passed; after `max_blocks` identical blocks it stops blocking and says `NOT DONE` in a `systemMessage`. Test: `python3 tests/test_sentinel.py`, and the correctness auditor runs the sequence edit, stop, fix, stop by hand.
+- C5. No hook stops the session by its own fault: on standard input that is empty, not JSON, or JSON that lacks a field, on a missing or invalid `.sentinel/config.json`, on a file that is missing, binary, empty or larger than 5 megabytes, each hook exits 0 or 1, never 2, prints no partial JSON, and ends within the timeout that `hooks/hooks.json` sets for it. Test: the adversarial tester runs each case and records the exit code, the output and the time.
+- C6. `lib/languages.json` holds 29 profiles, and each has 1 or more strengths, weaknesses, guardrails and source URLs; `skills/language-guardrails/references/languages.md` equals the output of `python3 lib/sentinel.py langs`. Test: the correctness auditor runs the command and `diff`, and counts the fields with a script.
+- C7. `skills/project-atlas/scripts/atlas.py init` creates `docs/atlas/MINDMAP.md`, `REFERENCE.md`, `INDEX.md` and `assets/` and changes no text that exists; `refresh` rewrites only the text between the generated marks; `check` exits 1 on a stale block, a broken relative link, a missing image, a footnote that is defined and not used, and a footnote that is used and not defined, and exits 0 otherwise; the index lists every document, heading, image, URL and footnote of the atlas. Test: `python3 tests/test_sentinel.py`, and the adversarial tester builds atlases of its own.
+- C8. Every sentence in `README.md`, the 4 `SKILL.md` files, their `references/` files and `docs/atlas/REFERENCE.md` that states what the plugin does is true of the code at the commit under review; every relative link resolves; every outside URL answers with status 200 to 399. Test: the framework-drift auditor checks each sentence against the code, and the forensic auditor runs a link check and saves its output.
+- C9. At the final commit these 6 commands exit 0, 2 times each with the same result: `python3 tests/test_sentinel.py`; `ruff check plugins/code-sentinel-skills`; `python3 skills/project-atlas/scripts/atlas.py check .` (run in `plugins/code-sentinel-skills`); `claude plugin validate plugins/code-sentinel-skills`; `bash scripts/validate.sh`; `python3 scripts/gen-catalog.py` followed by `git diff --exit-code docs/`. Every fault this run confirms and repairs has a test that fails without the repair. Test: the correctness auditor runs each command 2 times.
+- C10. A RECIPIENT who follows only `README.md`, from a clean clone, installs the plugin in Claude Code; in a real session a Write with a trailing space lands without it, a Write with a syntax error draws a block message, and Claude cannot stop while a `verify:` command fails; `README.md` states which parts work in Claude.ai, which do not, and that edits made through the Bash tool are not checked one by one. Test: the recipient-experience auditor performs each step and saves the output; a step that needs a Claude login the run does not have is UNVERIFIED.
+- C11. (Wording depends on the USER's answer on the card.) The `stop` hook runs a `verify:` command itself only when the USER approved that exact command text before on this machine; a new or changed command is not run by the hook: the hook blocks and tells Claude to run it through the Bash tool, where the permission question of Claude Code applies, and a pass there approves it. Test: `python3 tests/test_sentinel.py` with a test that writes a marker file from a `verify:` command and asserts the file does not exist after the first `stop`.
+- Status: PROPOSED
+- Approval: approval: pending
+
+### E-19 · 2026-12-13T13:49:01Z · STAGE · orchestrator
+
+- Stage: S4
+- Event: end
+- Artifacts: E-14 (ASSUMPTION), E-15 to E-17 (DECISION D-1 to D-3), E-18 (CRITERIA, PROPOSED), `evidence/hooks-reference-excerpts.md`
+
+### E-20 · 2026-12-13T13:49:42Z · STAGE · orchestrator
+
+- Stage: S5
+- Event: start
+- Skill read: `/opt/.devin/plugins_cache/cache/account-upload_user-hinshitsu-c1ff27d2/9d4cbe73a691fdaa8a8958dbfbf8d51742c2be63fd0679b5315429be49141784/skills/hinshitsu-challenge/SKILL.md`, 8654 bytes, SHA-256 48369af037a95b914cf5cdee9b7185c58ea0754a76a92ab60aa7160af3c3e444
+- Conductor: SHA-256 7df73e003a007bf200541911c42a518e8747708e793e387ed120df4c4ebcd260
+- Glossary: SHA-256 92b526977fb5d1fc507f934ddba2a5c43144cfbe477c75adba9b7219bb46d599

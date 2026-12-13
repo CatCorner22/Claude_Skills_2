@@ -4,13 +4,15 @@ Form of section 7. A superseded line is marked `(superseded <date> → <ID>)` an
 
 ## 1. CRITERIA
 
-No `CRITERIA` entry exists yet (S4 writes it). When it exists, that entry and each later `CRITERIA-CHANGE` entry control.
+See `AUDIT-LOG.md` entry E-18 (`CRITERIA`, PROPOSED) and each later `CRITERIA` and `CRITERIA-CHANGE` entry. Those entries control.
 
 ## 2. Architecture decisions
 
 | ID | Decision | Log entry |
 |---|---|---|
-| — | none logged yet | — |
+| D-1 | Keep the design as built; repair confirmed faults inside it | E-15 |
+| D-2 | Audit the plugin in 3 WORK UNITS unless the USER directs 1 round; the ORCHESTRATOR builds and audits none | E-16 |
+| D-3 | Test hooks by event JSON; a real-session check is not proven without a login | E-17 |
 
 ## 3. Naming conventions
 
@@ -56,5 +58,5 @@ No `CRITERIA` entry exists yet (S4 writes it). When it exists, that entry and ea
 
 <!-- from the log: start -->
 Rebuilt by `scripts/hinshitsu_log.py state`. Do not edit between the marks.
-- Newest CRITERIA entry: none
+- Newest CRITERIA entry: E-18 (PROPOSED)
 <!-- from the log: end -->
