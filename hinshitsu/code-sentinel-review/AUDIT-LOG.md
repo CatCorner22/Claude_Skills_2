@@ -502,3 +502,93 @@ Memo names: RX = `memos/lens-recipient-experience-E-22.md`; MVS = `memos/lens-mi
 - Rests on: A-4, A-15
 - Reason: SI insists, TC insists, RC demand 3 (E-39); built under PROPOSED CRITERIA and reversible by the USER on the card
 - Alternatives rejected: approval by a Bash pass — Claude can give it alone (TC breaks 3); run as now — F-4 and the open security finding of Devin Review
+
+### E-42 · 2026-12-13T14:11:11Z · CRITERIA · orchestrator
+
+All paths are under `plugins/code-sentinel-skills/` unless they start with another folder. "The hook" means `python3 lib/sentinel.py hook <name>` fed 1 JSON event on standard input. "Trusted" has the meaning of D-5 (E-41). This entry replaces the text of E-18.
+
+- C1. The `pre-edit` hook cleans a Write, Edit or MultiEdit before it lands. In a file with a language profile other than Markdown it removes trailing spaces and tabs, invisible characters and non-breaking spaces, carriage returns (unless the file on disk uses them) and, on a Write, runs of 4 or more newlines, and it sets exactly 1 final newline. In Markdown it does the same except that it keeps trailing spaces. It changes no character inside a string literal, whether the string is on 1 line or spans lines; where it cannot tell whether a character is inside a string, it changes nothing on that line. An invisible character outside a string, on a line that also holds a string, is removed. It returns the whole tool input with every field it did not change. It changes nothing in a file with no language profile. Test: `python3 tests/test_sentinel.py`, and the adversarial tester feeds the hook events of its own, among them the RED CELL's T5 and T7.
+- C2. The `pre-edit` hook refuses, with `permissionDecision` `deny`, a Write, Edit, MultiEdit or NotebookEdit that holds a private key, an access key or token of the 6 kinds in `lib/sentinel.py` `SECRETS`, a bidirectional control character, or (in a file with a language profile other than Markdown) a merge-conflict marker or a placeholder for omitted code. It does not refuse sound text: on a corpus of 20 or more sound files that the adversarial tester builds (docstring headings underlined with equals signs, test fixtures, this plugin's own source and tests), it refuses 0. Test: `python3 tests/test_sentinel.py`, and the adversarial tester's corpus.
+- C3. The `post-edit` hook returns `decision` `block` with the file, the line and the message of every syntax error, and of every lint finding that the file did not have before the session's first edit to it; it returns nothing for an edit that adds no fault. Test: `python3 tests/test_sentinel.py`, and the correctness auditor runs the hook on files of its own in Python, JavaScript, JSON, YAML, TOML and shell.
+- C4. After any Write, Edit, MultiEdit or Bash command in the session, the `stop` hook returns `decision` `block` until every `verify:` command of `.sentinel/GOAL.md` has exited 0 after the last such event. A run counts only when the hook ran the command itself (trusted project), or when the `post-bash` event shows the same command text, run in the foreground, with a response that reports no error and no interruption. The hook returns nothing when the session made no edit and ran no Bash command. (The next 2 sentences depend on the USER's answers to questions 3 and 4.) After `max_blocks` identical blocks in a row, 3 unless the USER's own configuration says otherwise and never less than 1, the hook stops blocking and returns a `systemMessage` that starts `[code-sentinel] NOT DONE`. When Claude's last message holds a line that starts `WAITING ON USER:`, the hook does not block and returns a `systemMessage` that starts `[code-sentinel] NOT DONE`. Test: `python3 tests/test_sentinel.py`, with tests for the RED CELL's T1, T2 and T3; the correctness auditor runs the sequence edit, stop, fix, stop by hand.
+- C5. No hook stops the session by its own fault, and none fails silently. On standard input that is empty, not JSON, or JSON that lacks a field, on a `.sentinel/config.json` that is missing, not JSON, not an object or holds a value of the wrong type, on a file that is missing, binary, empty or larger than 5 megabytes, each hook exits 0 or 1, never 2, and prints no partial JSON. Each hook ends before the timeout that `hooks/hooks.json` sets for it: the `stop` hook gives all its proof commands, formatters and the atlas refresh 1 shared budget that is 30 seconds or more below its timeout, and when the budget runs out it returns `decision` `block` with the words `ran out of time` and the commands not run. Test: `python3 tests/test_sentinel.py` with a test for the RED CELL's T10 at a small scale; the adversarial tester runs each input case and records the exit code, the output and the time.
+- C6. `lib/languages.json` holds 29 profiles, and each has 1 or more strengths, weaknesses, guardrails and source URLs; `skills/language-guardrails/references/languages.md` equals the output of `python3 lib/sentinel.py langs --markdown`. Test: the correctness auditor runs the command and `diff`, and counts the fields with a script.
+- C7. `skills/project-atlas/scripts/atlas.py init` creates `docs/atlas/MINDMAP.md`, `REFERENCE.md`, `INDEX.md` and `assets/` and changes no text that exists; `refresh` rewrites only the text between the generated marks; `check` exits 1 on a stale block, a broken relative link, a missing image, a footnote that is defined and not used, and a footnote that is used and not defined, and exits 0 otherwise; the index lists every document, heading, image, URL and footnote of the atlas; `atlas.py` and `lib/sentinel.py` read the same `verify:` commands from 1 `.sentinel/GOAL.md`. Test: `python3 tests/test_sentinel.py`, with a test that feeds both readers `skills/end-in-mind/assets/GOAL.template.md`; the adversarial tester builds atlases of its own.
+- C8. Every sentence in `README.md`, the 4 `SKILL.md` files, their `references/` files, `.sentinel/GOAL.md` and `docs/atlas/REFERENCE.md` that states what the plugin does is true of the code at the commit under review; every relative link resolves; no outside URL answers with status 404 or 410 or names a host that does not resolve, and the status of each URL is recorded. Test: the framework-drift auditor checks each sentence against the code, and the forensic auditor runs a link check and saves its output.
+- C9. At the final commit these 6 commands exit 0, 2 times each with the same result: `python3 tests/test_sentinel.py`; `ruff check plugins/code-sentinel-skills`; `python3 skills/project-atlas/scripts/atlas.py check .` (run in `plugins/code-sentinel-skills`); `claude plugin validate plugins/code-sentinel-skills`; `bash scripts/validate.sh`; `python3 scripts/gen-catalog.py` followed by `git diff --exit-code docs/`. Every fault this run confirms and repairs has a test that fails at the parent commit of the repair. Test: the correctness auditor runs each command 2 times, and runs each new test against the parent commit of its repair and saves the failing output.
+- C10a. With an empty home folder and no Claude login, a RECIPIENT who follows only `README.md` adds the marketplace from a clone of the branch, installs `code-sentinel-skills`, and the installed copy's hooks answer the 3 events (a Write with a trailing space, a Write with a syntax error, a stop with a failing proof) as C1, C3 and C4 state. `README.md` states: the branch to install from before the merge; that the hooks need `python3` 3.8 or later on the PATH and what happens without it; where to set `SENTINEL_OFF=1`; that edits made through the Bash tool are not checked one by one; how to trust and untrust a project; which parts work in Claude.ai. Each step of a `SKILL.md` that needs the plugin's files says "Claude Code only". Test: the recipient-experience auditor performs each step and saves the output.
+- C10b. `docs/LIVE-CHECK.md` lists the steps of a check in a real Claude Code session: the text to type and what the USER must see, for cleanup, a syntax block, the stop gate, the trust step, and a proof run in the background. Test: a run of the steps in a logged-in session with the output saved; without a login in the run, C10b is UNVERIFIED and the delivery report says so.
+- C11. In a project that is not trusted, no hook executes a file or command that the project supplies: no `verify:` command, no tool under the project's `node_modules/.bin`, no formatter. The `stop` hook then blocks, quotes each proof command, and tells Claude to run it through the Bash tool. Trust is given only by `sentinel.py trust`, is stored outside the project, and ends when a `verify:` line is added, removed or changed. `sentinel.py status` shows whether the project is trusted and for which commands; `sentinel.py untrust` removes the trust. (This CRITERION depends on the USER's answer to question 2.) Test: `python3 tests/test_sentinel.py`, with tests in which a `verify:` command, a `node_modules/.bin/ruff` and a formatter each write a marker file, and the file does not exist after `pre-edit`, `post-edit` and `stop` in a project that is not trusted.
+- C12. No file in the project loosens the gate without the USER seeing it. For a Write, Edit or MultiEdit to `.sentinel/GOAL.md` or `.sentinel/config.json` the `pre-edit` hook returns `permissionDecision` `ask`, so that Claude Code asks the USER. A `max_blocks` below 1 is read as 1. When the `verify:` commands differ from those at the session's start, the `stop` hook's next output holds a `systemMessage` that names the change. The `session-start` hook presents the goal text as data from a project file, and does not inject it for a project that is not trusted. Test: `python3 tests/test_sentinel.py`, with tests for the RED CELL's T4.
+- C13. Every deny, block and give-up message starts with `[code-sentinel]`, names the file or the command and the fault, and states the next action. Test: the recipient-experience auditor reads each message that the tests and its own runs produce.
+- C14. Hooks of 1 session that run at the same time lose no edit, lose no file from the session state and do not crash: 40 `post-edit` hooks started together on 40 files record 40 edits and 40 files, and each exits 0. Test: `python3 tests/test_sentinel.py`, and the adversarial tester repeats it.
+- Status: PROPOSED
+- Approval: approval: pending
+
+### E-43 · 2026-12-13T14:11:41Z · CARD · orchestrator
+
+**Decision card: code-sentinel-skills review.** Five independent checkers attacked the plan. They found 8 real faults in the plugin, each reproduced. The worst: Claude can get past the stop gate with no proof. I need 7 answers before I repair and audit. Reply with the words in bold, for example: `1 approve, 2 trust, 3 release, 4 allow, 5 WSL, 6 token, 7 two`.
+
+**1. Do you approve the 15 pass-or-fail tests below as the definition of done?**
+- I recommend yes: they are rebuilt from your words and from the checkers' attacks.
+- **1 approve**: I repair and audit against them. You give up nothing; you can still change one later.
+- **1 change: …**: tell me what to change; I rewrite and ask again.
+
+**2. May the plugin run a project's own commands with no step from you?**
+- I recommend a trust step: a file in a cloned project is not your consent.
+- **2 trust**: you type `/code-sentinel-skills:trust` once per project, and again if its proof commands change. Until then the plugin runs none of the project's commands, and Claude runs the proofs through its normal Bash tool. You give up zero-setup use.
+- **2 open**: works with no setup. A project you cloned can run any command on your machine when Claude stops.
+
+**3. When the same proof fails 3 times in a row, does the gate let Claude stop?**
+- I recommend yes, with a loud "NOT DONE" notice to you: a gate that never opens can loop and burn usage while you are away.
+- **3 release**: Claude stops after 3 identical failures, and you see NOT DONE with the failing output. You give up the promise "never stops until proof passes".
+- **3 never**: Claude cannot stop until proof passes. You risk an endless loop.
+
+**4. May Claude pause to ask you a question while proof is failing?**
+- I recommend yes: today the gate pushes Claude to keep coding when it needs your answer.
+- **4 allow**: Claude writes a line starting `WAITING ON USER:`, the gate lets that turn end, and you see NOT DONE. You give up a gate Claude cannot step around; every use is visible to you.
+- **4 block**: Claude must keep working and guess.
+
+**5. Where do you run Claude Code?**
+- I recommend you tell me, because the hooks need `python3` and the Bash tool; on plain Windows they do nothing, silently.
+- **5 WSL**, **5 Mac**, or **5 Linux**: no extra work.
+- **5 Windows**: I add Windows support (`python` launcher, PowerShell tool, backslash paths) and tests. That costs about 1 more build pass.
+
+**6. How do I prove the plugin in a real Claude Code session?**
+- I recommend a token: no machine in this review is logged in to Claude, so the main promise is untested in real use.
+- **6 token**: you run `claude setup-token` and save the result as a session secret; I run the live check and save the output. You share a credential you can revoke.
+- **6 self**: I write a 5-minute checklist; you run it. Until you do, the report says "not proven in real use".
+
+**7. How deep is the independent audit?**
+- I recommend two rounds: code first, then the words, so the words are checked against repaired code.
+- **7 two**: about 35 more checker sessions (6 used so far).
+- **7 one**: about 22 more; faults that sit between code and words are more likely to be missed.
+
+**The 15 tests (full text attached)**
+- C1 Cleanup removes stray characters before a write lands and never changes text inside a string.
+- C2 Secrets, hidden direction-control characters, conflict markers and "rest of code here" stubs are refused; sound text is not.
+- C3 A syntax error or a new lint finding is reported right after the edit.
+- C4 After any edit or Bash command, Claude cannot stop until every proof command passes (subject to 3 and 4).
+- C5 No hook crashes the session, hangs, or fails silently.
+- C6 29 language profiles, each with strengths, weaknesses, guardrails and sources.
+- C7 The mind map, reference and index are generated and checked.
+- C8 Every sentence about the plugin is true; every link works.
+- C9 The 6 repository checks pass twice; every repair has a test that fails without it.
+- C10a A fresh install from the README works.
+- C10b A live-session checklist exists and is run (subject to 6).
+- C11 An untrusted project's commands are never run by the plugin (subject to 2).
+- C12 Claude cannot quietly weaken the gate by editing the goal or config file: you are asked.
+- C13 Every message says what is wrong and what to do next.
+- C14 Hooks that run at the same time lose nothing.
+
+**Choices I made for you (say so to reverse any)**
+- A hook that crashes never blocks your work.
+- Hook state stays outside the project; no secret is written.
+- Formatting at stop runs only where the project has that formatter's config file.
+- Edits made through the Bash tool are not checked one by one; the stop gate still covers them.
+- No paid service; standard-library Python only.
+- The review's own record is committed to the PR branch so checkers can read it; I can remove it before merge.
+- The repairs are built first, then audited, so no checker reads code that is about to change.
+- While I wait I build the repairs under my recommended answers (trust, release, allow). I undo whatever you reverse.
+
+Working assumption while the card is open: 1 approve, 2 trust, 3 release, 4 allow, 5 WSL, 6 self, 7 two. No act that the card asks leave for is performed. Full text of the 15 tests: E-42.

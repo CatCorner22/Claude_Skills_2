@@ -56,5 +56,12 @@ graph TD
 
 <!-- from the log: start -->
 Rebuilt by `scripts/hinshitsu_log.py state`. Do not edit between the marks.
-- no FINDING is logged
+- F-1 `plugins/code-sentinel-skills/lib/sentinel.py` lines 338-345 (BLOCKER, open)
+- F-2 `lib/sentinel.py` lines 341 and 370 (BLOCKER, open)
+- F-3 `lib/sentinel.py` lines 397-399; `README.md` "Blocks until all pass"; `.sentinel/GOAL.md` line 3 (BLOCKER, open)
+- F-4 `lib/sentinel.py` lines 285-320 and 59-64 (BLOCKER, open)
+- F-5 `lib/sentinel.py` lines 111-125 (BLOCKER, open)
+- F-6 `lib/sentinel.py` lines 72-85 (BLOCKER, open)
+- F-7 `hooks/hooks.json` Stop timeout 600; `lib/sentinel.py` lines 22 and 379-391 (BLOCKER, open)
+- F-8 `lib/languages.json` go and terraform `format[].when: []`; `skills/real-time-code-audit/references/hooks-and-config.md` line 62 (BLOCKER, open)
 <!-- from the log: end -->

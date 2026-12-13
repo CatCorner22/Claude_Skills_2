@@ -58,5 +58,5 @@ See `AUDIT-LOG.md` entry E-18 (`CRITERIA`, PROPOSED) and each later `CRITERIA` a
 
 <!-- from the log: start -->
 Rebuilt by `scripts/hinshitsu_log.py state`. Do not edit between the marks.
-- Newest CRITERIA entry: E-18 (PROPOSED)
+- Newest CRITERIA entry: E-42 (PROPOSED)
 <!-- from the log: end -->
