@@ -129,7 +129,7 @@ landed: 'BANNER = """\nname: value\nwidthjoiner\n\n\nend\n"""\nprint(BANNER)\n'
 
 - Listed: A-5 lists `python3`, "not verified". The Bash tool is not listed.
 - Failure: the USER installs the plugin on a Windows PC. `python3` is absent, every hook fails as a non-blocking error, and nothing is checked. Where the PowerShell tool is the main shell, the reference says "A hook that matches only `Bash` never fires there" (line 1991); the matcher is `^Bash$`. File paths arrive with backslashes (line 1923).
-- EVIDENCE: my memory file for this USER, written by earlier sessions, records "HOME_OFFICE local_exec shell is Git Bash (`/c/Users/Blake Reagan/...` paths); no Python there" and "the user's Windows 11 PC in WSL distro Ubuntu-24.04". So VA1's guess "yes" is contradicted for native Windows and open for WSL. `README.md` has no Windows line, though G3 promises one.
+- EVIDENCE: my memory file for this USER, written by earlier sessions, records "HOME_OFFICE local_exec shell is Git Bash (`[path redacted by the ORCHESTRATOR, E-35]` paths); no Python there" and "the user's Windows 11 PC in WSL distro Ubuntu-24.04". So VA1's guess "yes" is contradicted for native Windows and open for WSL. `README.md` has no Windows line, though G3 promises one.
 - Not run: I have no Windows machine. Test that settles it: ask the USER which machine and shell runs Claude Code, then run `python3 --version` there.
 
 ### P11. "Formatting stays off unless the project opts in" (G6; `hooks-and-config.md` line 62)

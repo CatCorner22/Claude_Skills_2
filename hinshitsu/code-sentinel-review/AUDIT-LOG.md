@@ -376,3 +376,9 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Raised by: red cell, LAUNCH E-26, `audits/redcell-plan-E-26.md`, finding RC-8
 - Lens: trust and controls
 - Forward work stopped: yes — BLOCKER
+
+### E-35 · 2026-12-13T14:08:34Z · CORRECTION · orchestrator
+
+- Corrects: E-26
+- What was wrong: the saved report `audits/redcell-plan-E-26.md` quoted, under P10, a home-folder path from the RED CELL's memory file that shows the USER's account name; Devin Review flagged it as private data in Git
+- What is true: the path is replaced in the saved file by the words "[path redacted by the ORCHESTRATOR, E-35]"; no other character of the report is changed (`git diff` of the commit that holds this entry). The earlier commit ce89f0e on the private branch still holds the path
