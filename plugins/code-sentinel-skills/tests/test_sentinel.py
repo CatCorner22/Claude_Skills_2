@@ -543,6 +543,19 @@ class Atlas(Project):
             self.assertIn(want, index)
         self.assertNotIn("nope", index)
 
+    def test_refresh_never_writes_through_a_link_out_of_the_project(self):
+        subprocess.run([sys.executable, str(ATLAS), "init", str(self.cwd)], check=True, capture_output=True)
+        outside = Path(self.tmp.name) / "victim.md"
+        outside.write_text((self.cwd / "docs/atlas/MINDMAP.md").read_text().replace("files", "FILES"))
+        before = outside.read_text()
+        (self.cwd / "docs/atlas/MINDMAP.md").unlink()
+        (self.cwd / "docs/atlas/MINDMAP.md").symlink_to(outside)
+        (self.cwd / "new.py").write_text("x = 1\n")
+        done = subprocess.run([sys.executable, str(ATLAS), "refresh", str(self.cwd)], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("leaves the project", done.stderr)
+        self.assertEqual(outside.read_text(), before)
+
     def test_check_flags_stale_and_undefined(self):
         self.run_atlas("init")
         with open(self.cwd / "docs/atlas/REFERENCE.md", "a") as ref:

@@ -215,6 +215,11 @@ def main(argv):
     if not atlas.is_dir():
         print(f"no atlas at {atlas}; run `atlas.py init` first", file=sys.stderr)
         return 1
+    linked = [p for p in (atlas, *atlas.glob("*.md")) if root not in p.resolve().parents]
+    if linked:  # a link out of the project would make refresh write to someone else's file
+        print("\n".join(f"{p}: is a link that leaves the project; not read or written" for p in linked),
+              file=sys.stderr)
+        return 1
     new, problems = build(root)
     stale = [p for p, text in new.items() if p.read_text(encoding="utf-8") != text]
     if argv[0] == "check":
