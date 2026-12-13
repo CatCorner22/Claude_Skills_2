@@ -572,7 +572,9 @@ class Atlas(Project):
         (self.cwd / "docs/atlas/MINDMAP.md").unlink()
         (self.cwd / "docs/atlas/MINDMAP.md").symlink_to(outside)
         (self.cwd / "new.py").write_text("x = 1\n")
-        done = subprocess.run([sys.executable, str(ATLAS), "refresh", str(self.cwd)], capture_output=True, text=True)
+        done = subprocess.run(
+            [sys.executable, str(ATLAS), "refresh", str(self.cwd)], check=False, capture_output=True, text=True
+        )
         self.assertEqual(done.returncode, 1)
         self.assertIn("leaves the project", done.stderr)
         self.assertEqual(outside.read_text(), before)
