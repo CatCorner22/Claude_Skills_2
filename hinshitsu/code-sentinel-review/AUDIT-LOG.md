@@ -131,3 +131,35 @@ Written late: the first attempt to write this entry was refused for a malformed 
 - VA1. The USER runs Claude Code on a computer with `python3` 3.8 or later on the PATH — guess: yes.
 - VA2. The USER installs the plugin from this repository's marketplace file and not from a ZIP — guess: yes (README and `scripts/bootstrap-plugins.sh` use the marketplace).
 - VA3. The USER opens untrusted repositories with this plugin enabled at least sometimes — guess: yes; this is why C11 exists.
+
+### E-11 · 2026-12-13T13:48:10Z · GAP · orchestrator
+
+| ID | Gap | Recommended answer | Reason in plain words | Cost | Who decides | Status |
+|---|---|---|---|---|---|---|
+| G1 | What happens on error: a hook that crashes | The hook exits 1 with a message on standard error and never blocks the session | A broken checker must not stop the USER's work | none: already built; C5 tests it | AGENT | Assumed |
+| G2 | Empty, huge and invalid input: an empty file, a file of several megabytes, a binary file, standard input that is not JSON | The hooks pass each through without a crash and within the hook timeout | The hook runs on every edit | 1 adversarial auditor | AGENT | Assumed |
+| G3 | Small screens and other devices | no gap: the plugin has no screen; it runs in a terminal. Windows is a gap: the hooks call `python3`, which Windows installs as `python` | The USER's machine type is not on record | README states the limit; no code | AGENT | Assumed |
+| G4 | Who may use it and who must not: a repository the USER does not trust can put any command on a `verify:` line, and the Stop hook runs it with no question | The Stop hook runs a `verify:` command itself only after the USER approved that exact command once; a new or changed one is handed to Claude to run through the Bash tool, where Claude Code's own permission question applies | A file in a cloned repository is not the USER's consent | 1 small change and tests | USER | Asked |
+| G5 | Secrets and private data: the hook's state file holds file paths and lint text; the repository is private | State stays under the plugin's data folder outside the repository; no secret value is written | Nothing private leaves the machine | none: already built | AGENT | Assumed |
+| G6 | Backup and undo: the pre-edit hook rewrites what Claude writes, and the Stop hook formats files | Cleanup is limited to characters; formatting stays off unless the project opts in; git undoes both | A silent rewrite must be small and visible | none | AGENT | Assumed |
+| G7 | Cost to run | no gap for the plugin: it calls no paid service. This run costs child sessions | The USER pays for each child session | about 30 child sessions for 1 audit round over the whole plugin; about 55 for 3 rounds, 1 per part | USER | Asked |
+| G8 | Upkeep: the hook reference of Claude Code changes | `docs/atlas/REFERENCE.md` records the date the reference was read; the tests pin the event shapes | A later release can rename a field | none | AGENT | Assumed |
+| G9 | What the RECIPIENT sees when it breaks | Each block message starts with `[code-sentinel]`, names the file and the fault, and says what to do | The USER must know which plugin spoke | checked by the recipient-experience auditor | AGENT | Assumed |
+| G10 | Licenses and legal terms | no gap: the plugin uses the Python standard library; PyYAML is optional and MIT-licensed; the repository is private | Nothing is redistributed | none | AGENT | Assumed |
+| G11 | How the RECIPIENT gets it and opens it: no real Claude Code session has run the hooks, because no machine in this run is logged in to Claude | Test the install with `claude plugin validate` and a clean clone; report the live-session check as not proven, with steps the USER can run in 5 minutes | A login is the USER's secret; the run cannot have it without the USER | none; or the USER supplies a login and 1 more child session | USER | Asked |
+| G12 | Where this run's record lives: the RUN FOLDER `hinshitsu/code-sentinel-review/` is committed to the PR branch, so PR #69 shows it | Keep it in the branch during the run, because each child session sees only what is pushed; the USER may ask to drop it before merge | The checkers work on other machines | none | AGENT | Assumed |
+| G13 | Edits that Claude makes through the Bash tool are not seen by the per-edit hooks | Leave as is and say so in the README; the Stop gate still runs the proof after any Bash command | The hook runtime sends no file content for a Bash edit | none | AGENT | Assumed |
+
+### E-12 · 2026-12-13T13:48:10Z · STAGE · orchestrator
+
+- Stage: S3
+- Event: end
+- Artifacts: E-10 (VOC), E-11 (GAP), `evidence/claude-login.txt`
+
+### E-13 · 2026-12-13T13:48:10Z · STAGE · orchestrator
+
+- Stage: S4
+- Event: start
+- Skill read: skipped: the SHA-256 of `skills/hinshitsu-baby-bird-plan/SKILL.md` equals the one in E-9
+- Conductor: SHA-256 7df73e003a007bf200541911c42a518e8747708e793e387ed120df4c4ebcd260
+- Glossary: SHA-256 92b526977fb5d1fc507f934ddba2a5c43144cfbe477c75adba9b7219bb46d599
