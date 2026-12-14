@@ -33,6 +33,16 @@ Until the plugin is merged into `main`, add the branch that holds it:
 /plugin marketplace add CatCorner22/Claude_Skills_2#devin/1797007985-first-pass-plugin
 ```
 
+Those lines are typed inside Claude Code. From a shell, with no Claude session open, the same
+install is:
+
+```
+claude plugin marketplace add CatCorner22/Claude_Skills_2
+claude plugin install code-sentinel-skills@treasury-analyst-skills
+```
+
+Check it: `claude plugin list` must show `code-sentinel-skills` as enabled.
+
 The hooks need `python3`, version 3.8 or later, on PATH (3.11 for TOML checks), and Claude Code's
 Bash tool. They run on macOS, Linux, and WSL. On Windows without WSL there is no `python3`
 command, so the hooks fail and Claude Code goes on without them: nothing is checked. No packages

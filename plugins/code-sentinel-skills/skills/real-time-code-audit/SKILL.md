@@ -82,7 +82,8 @@ loops forever wastes more time than the defect it guards.
 ## Common mistakes
 - Treating a block as noise and moving on → the next edit builds on a broken file. Fix first.
 - Expecting the formatter to run in a project with no formatter config → it will not. The hook
-  formats only where the project opted in.
+  formats only where the project opted in: the formatter's config file, or for Go, Rust, and Dart
+  the project file (`go.mod`, `Cargo.toml`, `pubspec.yaml`), because those toolchains have one format.
 - Expecting lint findings with no linter installed → the hook uses what is on PATH. Install the
   tools named in `code-sentinel-skills:language-guardrails`.
 - Trailing spaces "missing" from Markdown fixes → Markdown is exempt: two trailing spaces mean a line break.

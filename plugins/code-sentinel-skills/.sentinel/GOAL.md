@@ -1,6 +1,6 @@
 # Goal
 
-Claude Code catches and fixes its own code defects while it writes, keeps the project's end state in view, and is sent back to work until proof commands pass.
+Claude Code catches and fixes its own code defects while it writes, keeps the project's end state in view, and is sent back to work until proof commands pass, or until the same failure repeats 3 times and the user is told NOT DONE.
 
 ## Deliverable
 

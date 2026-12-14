@@ -777,7 +777,7 @@ Files: `.md`, `.mdx`, `.markdown`
 
 ## R
 
-Files: `.r`, `.R`, `.Rmd`
+Files: `.r`
 
 **Strengths**
 

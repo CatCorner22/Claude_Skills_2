@@ -683,3 +683,493 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Commit under review: 630689a16282e3423167c5124ed6a885521962ea
 - SUB-AGENT identifier: 162572c7618a4566af36870653ca139c https://app.devin.ai/sessions/162572c7618a4566af36870653ca139c
 - Report: `audits/WU1-reaudit-F1-F8-E-53.md`
+
+### E-54 · 2026-12-14T11:55:47Z · LAUNCH · orchestrator
+
+- Role: auditor correctness
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-correctness.md`
+- Commit under review: 630689a16282e3423167c5124ed6a885521962ea
+- SUB-AGENT identifier: 722566fc49054b7ebcdb4f28a4815cfa https://app.devin.ai/sessions/722566fc49054b7ebcdb4f28a4815cfa
+- Report: `audits/WU1-correctness-E-54.md`
+
+### E-55 · 2026-12-14T11:55:47Z · LAUNCH · orchestrator
+
+- Role: auditor adversarial
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-adversarial.md`
+- Commit under review: 630689a16282e3423167c5124ed6a885521962ea
+- SUB-AGENT identifier: 84c70ae7d9e94fc5b71ad6c3cccc0baf https://app.devin.ai/sessions/84c70ae7d9e94fc5b71ad6c3cccc0baf
+- Report: `audits/WU1-adversarial-E-55.md`
+
+### E-56 · 2026-12-14T11:55:47Z · LAUNCH · orchestrator
+
+- Role: auditor forensic-5s
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-forensic-5s.md`
+- Commit under review: 630689a16282e3423167c5124ed6a885521962ea
+- SUB-AGENT identifier: e47f8aacc90d4948b52a2334e230fa96 https://app.devin.ai/sessions/e47f8aacc90d4948b52a2334e230fa96
+- Report: `audits/WU1-forensic-5s-E-56.md`
+
+### E-57 · 2026-12-14T11:55:47Z · LAUNCH · orchestrator
+
+- Role: auditor best-practices
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-best-practices.md`
+- Commit under review: 630689a16282e3423167c5124ed6a885521962ea
+- SUB-AGENT identifier: 5eeacf1dbc9148be956dbd227f88c627 https://app.devin.ai/sessions/5eeacf1dbc9148be956dbd227f88c627
+- Report: `audits/WU1-best-practices-E-57.md`
+
+### E-58 · 2026-12-14T11:55:48Z · LAUNCH · orchestrator
+
+- Role: auditor recipient-experience
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-recipient-experience.md`
+- Commit under review: 630689a16282e3423167c5124ed6a885521962ea
+- SUB-AGENT identifier: e7f1759a961e4f3ca20014e2199e4f42 https://app.devin.ai/sessions/e7f1759a961e4f3ca20014e2199e4f42
+- Report: `audits/WU1-recipient-experience-E-58.md`
+
+### E-59 · 2026-12-14T11:55:48Z · LAUNCH · orchestrator
+
+- Role: auditor framework-drift
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-framework-drift.md`
+- Commit under review: 630689a16282e3423167c5124ed6a885521962ea
+- SUB-AGENT identifier: 735105fc0a0548a185ad835503c426f5 https://app.devin.ai/sessions/735105fc0a0548a185ad835503c426f5
+- Report: `audits/WU1-framework-drift-E-59.md`
+
+### E-60 · 2026-12-14T12:22:05Z · FINDING · auditor: best practices
+
+- ID: F-9
+- Class: BLOCKER
+- Where: `hooks/hooks.json` lines 10–13 (only `PostToolUse` is registered for `Bash`); `lib/sentinel.py` lines 653–663 (`post_bash`, whose docstring says "Claude Code sends this event only for a command that exited 0"), line 687 (`if not state["edits"]: return None`).
+- Trigger: hooks.md, PostToolUse: "Runs immediately after a tool completes successfully … For tool calls that fail, add the same hook under PostToolUseFailure." hooks.md, PostToolUseFailure, shows a Bash command with `Exit code 1` arriving there. The plugin registers no `PostToolUseFailure` hook (`sorted(hooks)` prints `['PostToolUse', 'PreToolUse', 'SessionStart', 'Stop']`), and `pre-bash` counts nothing. So a Bash command that changes files and exits non-zero leaves `state["edits"]` unchanged. Steps run, untrusted project with `- verify: \`python3 -c "import add"\``: 1. `post-edit` for a Write of … (full text in the report)
+- Violates: C4 ("After any Write, Edit, MultiEdit or Bash command in the session, the `stop` hook returns `decision` `block` until every `verify:` command … has exited 0 after the last such event"). Platform document: hooks.md, PostToolUse and PostToolUseFailure.
+- Raised by: best practices, LAUNCH E-57, `audits/WU1-best-practices-E-57.md`, finding 1
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-61 · 2026-12-14T12:22:05Z · FINDING · auditor: best practices
+
+- ID: F-10
+- Class: BLOCKER
+- Where: `lib/sentinel.py` lines 583–589 and 612–615 (`gate_file` covers only `.sentinel/GOAL.md` and `.sentinel/config.json`), line 38 (`TRUST_CMD`), lines 627–634 (`pre_bash`), lines 140–155 (the record is a plain path → SHA-256 map with no secret).
+- Trigger: project not trusted (`sentinel.py status` prints `trusted: no`). Feed `pre-edit` a Write to `$HOME/.config/code-sentinel/trust.json` with content `{"<project path>": "<sha256 of the verify lines joined by newline>"}`. Output: `hookSpecificOutput` with `updatedInput` and the JSON guardrail card, **no `permissionDecision`**, exit 0. After the write lands, `sentinel.py status` prints `trusted: yes`. The hash is computable by anyone who can read `GOAL.md`. Also, `pre-bash` fed `cd ~/.config/code-sentinel && cp /tmp/t.json trust.json` prints nothing (exit 0): `TRUST_CMD` needs `code-sentinel` and … (full text in the report)
+- Violates: C11 ("Trust is given only by `sentinel.py trust`"). Platform document: hooks.md, PreToolUse decision control (`"ask"` is the documented way to put a call before the user), which the plugin already uses for the 2 gate files.
+- Raised by: best practices, LAUNCH E-57, `audits/WU1-best-practices-E-57.md`, finding 2
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-62 · 2026-12-14T12:22:05Z · FINDING · auditor: best practices
+
+- ID: F-11
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` line 764: `cwd = os.environ.get("CLAUDE_PROJECT_DIR") or ev.get("cwd") or os.getcwd()`.
+- Trigger: hooks.md, Reference scripts by path: "`${CLAUDE_PROJECT_DIR}` remains the same … `cwd` follows Claude: the `cwd` field in the hook's input JSON is the worktree root after Claude enters a worktree … Read it when a hook needs to know which directory Claude is working in." Run with `CLAUDE_PROJECT_DIR=<proj>` (goal `verify: python3 -c "import add"`) and event `cwd=<wt>` (goal `verify: true`): `post-edit` for `<wt>/x.txt`, then `stop` → block quoting `` `python3 -c "import add"` `` — the proof of `<proj>`, not of `<wt>`. In a trusted project the same line makes `run(cmd, cwd)` execute the proof … (full text in the report)
+- Violates: C4 and C11 under the named change (the proof that is quoted or run is not the proof of the tree being edited). Platform document: hooks.md, Reference scripts by path, note "Worktrees are different".
+- Raised by: best practices, LAUNCH E-57, `audits/WU1-best-practices-E-57.md`, finding 3
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-63 · 2026-12-14T12:22:05Z · FINDING · auditor: best practices
+
+- ID: F-12
+- Class: STYLE
+- Where: `hooks/hooks.json` lines 4, 7, 8, 11, 12, 15.
+- Trigger: read the file: each handler is `"command": "python3 \"${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py\" hook …"` with no `args`. hooks.md: "Prefer exec form for any hook that references a path placeholder"; plugins-reference, Quoting and path separators: "Hook commands: use exec form with `args` so each path is one argument with no quoting". The quoting is correct, so no result changes on the platforms the README names.
+- Violates: hooks.md, Reference scripts by path; plugins-reference, Quoting and path separators.
+- Raised by: best practices, LAUNCH E-57, `audits/WU1-best-practices-E-57.md`, finding 4
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-64 · 2026-12-14T12:22:05Z · FINDING · auditor: best practices
+
+- ID: F-13
+- Class: STYLE
+- Where: `lib/sentinel.py`, `skills/project-atlas/scripts/atlas.py`, `tests/test_sentinel.py` (63 hunks).
+- Trigger: `ruff format --check plugins/code-sentinel-skills` → `3 files would be reformatted, 22 files already formatted`, exit 1. Lines run to about 120 characters; Ruff's default is 88. The plugin's own Python profile runs `ruff format` on other people's files at stop when they opt in.
+- Violates: no CRITERION. Documented practice: Ruff formatter defaults (line length 88); the repository states no Python style of its own.
+- Raised by: best practices, LAUNCH E-57, `audits/WU1-best-practices-E-57.md`, finding 5
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-65 · 2026-12-14T12:22:05Z · FINDING · auditor: best practices
+
+- ID: F-14
+- Class: STYLE
+- Where: `commands/trust.md`, `commands/untrust.md`.
+- Trigger: plugins-reference, Standard layout, row Commands: "Flat Markdown command files. Prefer `skills/` for new plugins". No other plugin in the repository has a `commands/` folder; the repository's authoring standard (`CONTRIBUTING.md`, `writing-agent-skills/SKILL.md`) describes skills only. Both commands load and validate today.
+- Violates: plugins-reference, Standard layout. No CRITERION.
+- Raised by: best practices, LAUNCH E-57, `audits/WU1-best-practices-E-57.md`, finding 6
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-66 · 2026-12-14T12:22:05Z · FINDING · auditor: forensic 5S
+
+- ID: F-15
+- Class: BLOCKER
+- Where: `skills/project-atlas/scripts/atlas.py:25`, the `FENCE` regular expression.
+- Trigger: Trigger E. In a fresh git folder run `atlas.py init .`. Append to `docs/atlas/REFERENCE.md` a 4-backtick fence holding a 3-backtick fence with `[a](nope-nested.md)`, and a list item with a 3-space-indented fence holding `[b](nope-indented.md) [^nofoot]`. `atlas.py check .` prints `REFERENCE.md: footnote [^nofoot] is used but never defined`, `REFERENCE.md:31: broken link -> nope-nested.md`, `REFERENCE.md:38: broken link -> nope-indented.md`, exit 1. `refresh` also exits 1, so the `stop` hook would block (`lib/sentinel.py:730–732`).
+- Violates: C7 ("exits 0 otherwise").
+- Raised by: forensic 5S, LAUNCH E-56, `audits/WU1-forensic-5s-E-56.md`, finding 1
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-67 · 2026-12-14T12:22:05Z · FINDING · auditor: forensic 5S
+
+- ID: F-16
+- Class: BLOCKER
+- Where: `lib/languages.json:1193–1195`; `lib/sentinel.py:68–70` (lowercased suffix compared with the raw list); `skills/language-guardrails/references/languages.md:780`.
+- Trigger: Trigger A. A `pre-edit` Write of `x <- 1 \n` to `a.Rmd` prints nothing; the same Write to `a.R` and `a.r` returns `updatedInput` with `x <- 1\n`. `sentinel.language("a.Rmd")` returns `None`. `.R` is a dead entry for the same reason.
+- Violates: C8, and C1 for that file type.
+- Raised by: forensic 5S, LAUNCH E-56, `audits/WU1-forensic-5s-E-56.md`, finding 2
+- Lens: recipient experience
+- Forward work stopped: yes — BLOCKER
+
+### E-68 · 2026-12-14T12:22:05Z · FINDING · auditor: forensic 5S
+
+- ID: F-17
+- Class: DEFECT
+- Where: `lib/sentinel.py:417–438` (`run` returns `(None, "timed out …")`), `489–514` (`check_file` tests `if code:`), and the same pattern for the atlas refresh at `730–731`.
+- Trigger: Trigger F. With a `shellcheck` on PATH that sleeps 60 seconds, `post-edit` for `a.sh` holding `echo $1` runs 20.179 s, exits 0 and prints nothing; `status` then shows `0 with open findings`.
+- Violates: C5 first sentence; C3 for the check that never ran.
+- Raised by: forensic 5S, LAUNCH E-56, `audits/WU1-forensic-5s-E-56.md`, finding 3
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-69 · 2026-12-14T12:22:05Z · FINDING · auditor: forensic 5S
+
+- ID: F-18
+- Class: FRAGILITY
+- Where: `tests/test_sentinel.py:275–281`, sub-test `a.toml`; `lib/sentinel.py:451–452`; `README.md:36`.
+- Trigger: `python3.10 tests/test_sentinel.py` and `python3.9 tests/test_sentinel.py`: `ERROR … (name='a.toml') … TypeError: 'NoneType' object is not subscriptable`, `FAILED (errors=1)`, exit 1. The README does state "3.11 for TOML checks"; the test is not guarded.
+- Violates: C9 on such a machine.
+- Raised by: forensic 5S, LAUNCH E-56, `audits/WU1-forensic-5s-E-56.md`, finding 4
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-70 · 2026-12-14T12:22:05Z · FINDING · auditor: forensic 5S
+
+- ID: F-19
+- Class: FRAGILITY
+- Where: `skills/project-atlas/scripts/atlas.py:77–84`, `project_files`.
+- Trigger: Trigger B. `PATH=/nonexistent python3 atlas.py check <folder>` ends `FileNotFoundError: [Errno 2] No such file or directory: 'git'`, exit 1.
+- Violates: C7 ("exits 0 otherwise") on such a machine.
+- Raised by: forensic 5S, LAUNCH E-56, `audits/WU1-forensic-5s-E-56.md`, finding 5
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-71 · 2026-12-14T12:22:05Z · FINDING · auditor: forensic 5S
+
+- ID: F-20
+- Class: FRAGILITY
+- Where: `lib/languages.json:365–369`.
+- Trigger: A file that `rustfmt --edition 2024 --check` wants as `use m::{x2, x10};` passes `rustfmt --edition 2021 --check` as `use m::{x10, x2};`. In a trusted edition-2024 crate the stop-time formatter would rewrite a correct file into a form `cargo fmt --check` rejects. Shown with rustfmt 1.11.0 directly, not through the `stop` hook.
+- Violates: No CRITERION; the scope's "hardcoded values".
+- Raised by: forensic 5S, LAUNCH E-56, `audits/WU1-forensic-5s-E-56.md`, finding 6
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-72 · 2026-12-14T12:22:05Z · FINDING · auditor: forensic 5S
+
+- ID: F-21
+- Class: STYLE
+- Where: `lib/sentinel.py:42` (`QUOTE`) and `lib/sentinel.py:104` (`"tree": None` in the blank session state).
+- Trigger: `grep -n -w -E 'QUOTE|"tree"' lib/sentinel.py` prints only lines 42 and 104; vulture reports `unused variable 'QUOTE'`.
+- Violates: The scope's "dead code, unused … variables".
+- Raised by: forensic 5S, LAUNCH E-56, `audits/WU1-forensic-5s-E-56.md`, finding 7
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-73 · 2026-12-14T12:22:05Z · FINDING · auditor: forensic 5S
+
+- ID: F-22
+- Class: STYLE
+- Where: `lib/sentinel.py:575–580`.
+- Trigger: The extended ruff run prints `sentinel.py:575:15: ARG001 Unused function parameter: tool`. This helper is not called through the hooks' shared signature.
+- Violates: The scope's "unused … variables".
+- Raised by: forensic 5S, LAUNCH E-56, `audits/WU1-forensic-5s-E-56.md`, finding 8
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-74 · 2026-12-14T12:22:05Z · FINDING · auditor: forensic 5S
+
+- ID: F-23
+- Class: STYLE
+- Where: `lib/sentinel.py:732`.
+- Trigger: Trigger D. Delete the `<!-- atlas:begin index -->` line from `docs/atlas/INDEX.md` and run `stop`; the reason reads `project atlas (docs/atlas) has broken links or footnotes:` followed by `missing <!-- atlas:begin index --> block; restore it or re-run init`.
+- Violates: The scope's "names that do not match what the thing does".
+- Raised by: forensic 5S, LAUNCH E-56, `audits/WU1-forensic-5s-E-56.md`, finding 9
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-75 · 2026-12-14T12:22:05Z · FINDING · auditor: forensic 5S
+
+- ID: F-24
+- Class: STYLE
+- Where: `lib/sentinel.py:175–176` and `skills/project-atlas/scripts/atlas.py:105–106`.
+- Trigger: `grep -n 'verify:'` on both files prints the same regular expression, each followed by the same `not c.startswith("<")` filter.
+- Violates: The scope's "copy-paste drift" (risk only; no drift observed).
+- Raised by: forensic 5S, LAUNCH E-56, `audits/WU1-forensic-5s-E-56.md`, finding 10
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-76 · 2026-12-14T12:22:05Z · FINDING · auditor: recipient experience
+
+- ID: F-25
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/lib/sentinel.py` lines 739–741 (`stop`, the `max_blocks` branch).
+- Trigger: Step 4 above. Not-trusted project with `verify: python3 check.py`; feed `stop` 4 times (first with `stop_hook_active` false, then true). The 4th answer is a `systemMessage`: `[code-sentinel] NOT DONE. Claude was sent back 3 times and the same problems remain, so the gate let it stop. Still failing:` followed by the problem lines. It ends there. The USER, who reads this message, is not told what to do next. In the not-trusted run the list also ends `proof not run: \`python3 check.py\`. Run exactly this command with the Bash tool, alone, unchanged, and in the foreground.`, an instruction to … (full text in the report)
+- Violates: C13 ("states the next action") for the give-up message.
+- Raised by: recipient experience, LAUNCH E-58, `audits/WU1-recipient-experience-E-58.md`, finding 1
+- Lens: recipient experience
+- Forward work stopped: yes — BLOCKER
+
+### E-77 · 2026-12-14T12:22:05Z · FINDING · auditor: recipient experience
+
+- ID: F-26
+- Class: DEFECT
+- Where: `plugins/code-sentinel-skills/lib/sentinel.py` lines 603–604 (`pre_edit`).
+- Trigger: Feed `pre-edit` a Write to `k.py` whose content holds an AWS access key that does not contain `EXAMPLE`. The answer is `[code-sentinel] Blocked before write to <P2>/k.py: possible AWS access key. Write the complete, real content and retry.` The same closing sentence follows `possible private key`, `bidirectional control character (Trojan Source risk)` and `merge conflict marker` (16 denies in Step 6). "Write the complete, real content" tells Claude nothing about a secret, and can be read as "write the real key". The message also gives no line number, so in a long Write Claude must search for … (full text in the report)
+- Violates: C13 ("states the next action"): the action stated does not fit the fault.
+- Raised by: recipient experience, LAUNCH E-58, `audits/WU1-recipient-experience-E-58.md`, finding 2
+- Lens: recipient experience
+- Forward work stopped: no
+
+### E-78 · 2026-12-14T12:22:05Z · FINDING · auditor: recipient experience
+
+- ID: F-27
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/README.md` lines 23–34, heading `Install`.
+- Trigger: Step 3a. `HOME=$(mktemp -d) claude` in a terminal; press Enter at the theme screen. Claude Code 2.1.346 shows `Select login method:` and offers nothing else; Escape does not leave it. The README's 3 commands all start with `/plugin`, which only a session's prompt accepts. The install succeeds only in the shell form, which the README does not give: `claude plugin marketplace add …` and `claude plugin install code-sentinel-skills@treasury-analyst-skills` (Steps 2 and 3b, both exit 0).
+- Violates: C10a.
+- Raised by: recipient experience, LAUNCH E-58, `audits/WU1-recipient-experience-E-58.md`, finding 3
+- Lens: recipient experience
+- Forward work stopped: yes — BLOCKER
+
+### E-79 · 2026-12-14T12:22:05Z · FINDING · auditor: recipient experience
+
+- ID: F-28
+- Class: FRAGILITY
+- Where: `plugins/code-sentinel-skills/lib/sentinel.py` line 722 (last 25 lines kept), line 741 (`[:1500]`), line 746 (`[:6000]`).
+- Trigger: M3 and M4 above. Trusted project, `verify:` command `python3 -c "import sys; [print(str(i)+' '+'e'*400) for i in range(40)]; sys.exit(3)"`. The block shows output lines 15 to 29 and drops lines 30 to 39; the give-up message shows lines 15 to 18 only. The cut keeps the head of the tail, so the final lines of the proof's output (a traceback's last line, a test summary) are the ones lost. With 2 or more failing proofs, the same cut can drop a later problem whole; I did not run that case.
+- Violates: C13 ("names … the fault") under long output; C4's block is still returned.
+- Raised by: recipient experience, LAUNCH E-58, `audits/WU1-recipient-experience-E-58.md`, finding 4
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-80 · 2026-12-14T12:22:06Z · FINDING · auditor: recipient experience
+
+- ID: F-29
+- Class: STYLE
+- Where: `plugins/code-sentinel-skills/lib/sentinel.py` line 723 with line 437; line 732.
+- Trigger: M1, M2: a proof that times out is reported as `proof command failed (\`sleep 5\`, exit None):` then `timed out after 1s`; `exit None` is Python's word, not a fault a reader knows. M9 and the test `test_atlas_refreshes_and_broken_link_blocks`: the atlas block's list of faults ends with the status line `atlas: 2 file(s) updated in <P3>/docs/atlas`, which is not a fault.
+- Violates: nothing in the CRITERIA; form only.
+- Raised by: recipient experience, LAUNCH E-58, `audits/WU1-recipient-experience-E-58.md`, finding 5
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-81 · 2026-12-14T12:22:06Z · FINDING · auditor: framework drift
+
+- ID: F-30
+- Class: BLOCKER
+- Where: `skills/project-atlas/scripts/atlas.py` lines 78-79 (`subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=root, …)`), reached from `lib/sentinel.py` lines 729-730 (`stop` runs `atlas.py refresh` in any project that has `docs/atlas/`, trusted or not). `CONNECTIONS.md` has no `git` node and no edge for it.
+- Trigger: `exp2.sh`, part T5 (Examined, command 9). In a project with `docs/atlas/` and a `.git/config` that sets `core.fsmonitor` to a script in the project, send 1 `post-edit` event and 1 `stop` event. `sentinel.py status` prints `trusted: no`. Before the `stop` event the folder holds `. .. .git docs fsm.sh`; after it, it holds `GIT_RAN`, the marker that the project's script writes. `.git/config` is a file of the project: a cloned repository cannot ship it, but any process or earlier Bash command in the project can write it, and other settings that `git ls-files` obeys were not probed.
+- Violates: C11 ("In a project that is not trusted, no hook executes a file or command that the project supplies").
+- Raised by: framework drift, LAUNCH E-59, `audits/WU1-framework-drift-E-59.md`, finding 1
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-82 · 2026-12-14T12:22:06Z · FINDING · auditor: framework drift
+
+- ID: F-31
+- Class: BLOCKER
+- Where: `lib/sentinel.py` lines 583-590 (`gate_file()` knows only `.sentinel/GOAL.md` and `.sentinel/config.json`) and `pre_edit()` (lines 592-626). `tests/test_sentinel.py` lines 254-262: the test is named `test_gate_files_and_the_trust_record_go_to_the_user`, and tests the trust record only through `pre-bash`.
+- Trigger: `exp3.sh` (Examined, command 10). With a project whose `verify:` line is `touch …/RAN_BY_HOOK`: `status` prints `trusted: no`. A `pre-edit` event for a Write of `{"<project path>": "<SHA-256 of the verify commands>"}` to `~/.config/code-sentinel/trust.json` returns only the JSON guardrail card: no `deny`, no `ask`. After that content is on disk, `status` prints `trusted: yes`, and the next `stop` event runs the project's command: `RAN_BY_HOOK` exists. `sentinel.py trust` was never run. The hash is `sha256("\n".join(commands))` (line 137), which Claude can compute. (I wrote the file by hand in … (full text in the report)
+- Violates: C11 ("Trust is given only by `sentinel.py trust`"); D-5 (the writer is the USER).
+- Raised by: framework drift, LAUNCH E-59, `audits/WU1-framework-drift-E-59.md`, finding 2
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-83 · 2026-12-14T12:22:06Z · FINDING · auditor: framework drift
+
+- ID: F-32
+- Class: DEFECT
+- Where: `lib/sentinel.py` line 38 (`TRUST_CMD`) and lines 627-635 (`pre_bash()`).
+- Trigger: `exp1.sh`, part T2 and T3b (Examined, command 8). The command `python3 …/lib/sentinel.py trust <project>` returns `ask`. These 4 return nothing: `python3 …/sentinel.py "trust" <project>`; the same with `'trust'`; `cd ~/.config/code-sentinel && cp /tmp/t.json ./trust.json`; `S=sentinel; python3 …/lib/$S.py trust <project>`. Running the quoted form prints `is now trusted`, and the next `stop` event runs the project's proof command (`PWNED` exists).
+- Violates: D-6 (E-45: "a new `pre-bash` hook returns `ask` for a Bash command that names the trust command or the trust record"); D-5 ("a command only the USER can start"; "approval by a Bash pass — Claude can give it alone" is the alternative D-5 rejected).
+- Raised by: framework drift, LAUNCH E-59, `audits/WU1-framework-drift-E-59.md`, finding 3
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-84 · 2026-12-14T12:22:06Z · FINDING · auditor: framework drift
+
+- ID: F-33
+- Class: BLOCKER
+- Where: `lib/sentinel.py` lines 730-732: `run()` returns `(None, "timed out after …")` on a timeout (lines 428-437), and `if code:` treats `None` as success.
+- Trigger: `exp2.sh`, part T6 (Examined, command 9). The atlas holds a broken link (`[broken](nope.md)`), and the refresh is made to hang (here by the `core.fsmonitor` script of finding 1 with `sleep 100`; a very large tree would do the same). The `stop` event returns after 60 seconds with no output and exit 0: no block, no message. The control run (the same atlas, the hang removed) returns `decision` `block` with `REFERENCE.md:26: broken link -> nope.md`.
+- Violates: C5 ("none fails silently"); FRAMEWORK part 4, row `atlas.py` → `stop()`; `CONNECTIONS.md` line 40 ("Broken when … 0 on a broken one").
+- Raised by: framework drift, LAUNCH E-59, `audits/WU1-framework-drift-E-59.md`, finding 4
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-85 · 2026-12-14T12:22:06Z · FINDING · auditor: framework drift
+
+- ID: F-34
+- Class: BLOCKER
+- Where: `skills/project-atlas/scripts/atlas.py` lines 215-223 (`main()` checks that the folder exists, not that the 3 files do, then calls `build()`); `lib/sentinel.py` lines 729-732.
+- Trigger: `exp1.sh`, part T4 (Examined, command 8). A project with `docs/atlas/README.md` only; 1 `post-edit`, 1 `stop`. The `stop` hook returns `decision` `block` with `project atlas (docs/atlas) has broken links or footnotes:` followed by `Traceback (most recent call last): … FileNotFoundError: … docs/atlas/MINDMAP.md`. The atlas has no broken link; the message states no next action. A project that keeps its own `docs/atlas/` folder is blocked on every stop until the give-up.
+- Violates: C13 (the message must name the fault and state the next action); FRAMEWORK part 4, row `atlas.py` → `stop()` (exit 1 is promised to mean a broken link, image or footnote).
+- Raised by: framework drift, LAUNCH E-59, `audits/WU1-framework-drift-E-59.md`, finding 5
+- Lens: recipient experience
+- Forward work stopped: yes — BLOCKER
+
+### E-86 · 2026-12-14T12:22:06Z · FINDING · auditor: framework drift
+
+- ID: F-35
+- Class: DEFECT
+- Where: `FRAMEWORK.md`, "2. Architecture decisions", lines 11-15, at the tip `247ff83`.
+- Trigger: Read lines 11-15: the table ends at D-3. `AUDIT-LOG.md` holds D-4 (E-40, "Supersedes D-2"), D-5 (E-41) and D-6 (E-45, "Changes 1 part of D-5"). Line 14 still states "Audit the plugin in 3 WORK UNITS" with no mark, although line 3 of the same file says "A superseded line is marked `(superseded <date> → <ID>)` and stays", and part 6 already shows the 2 units of D-4. The trust mark on `sqlfluff` (4 marked tools in `languages.json`, command 3; D-6 names 3) is in the log at line 646 only.
+- Violates: rule 14.6; the form rule in `FRAMEWORK.md` line 3.
+- Raised by: framework drift, LAUNCH E-59, `audits/WU1-framework-drift-E-59.md`, finding 6
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-87 · 2026-12-14T12:22:06Z · FINDING · auditor: framework drift
+
+- ID: F-36
+- Class: DEFECT
+- Where: `FRAMEWORK.md` line 20 (part 3) and line 31 (part 4).
+- Trigger: Line 20 lists `session-start`, `pre-edit`, `post-edit`, `post-bash`, `stop`. `hooks/hooks.json` lines 3-17 bind 6 commands (the 6th is `hook pre-bash`, line 8) on 4 events (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`); `lib/sentinel.py` line 752 `HOOKS` holds 6 names and line 37 `BUDGET` holds 6. Line 20 also omits the 4 other subcommands of `lib/sentinel.py`: `trust`, `untrust`, `status`, `langs`.
+- Violates: rule 14.6.
+- Raised by: framework drift, LAUNCH E-59, `audits/WU1-framework-drift-E-59.md`, finding 7
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-88 · 2026-12-14T12:22:06Z · FINDING · auditor: framework drift
+
+- ID: F-37
+- Class: DEFECT
+- Where: `FRAMEWORK.md` parts 3 and 4; `CONNECTIONS.md` graph (lines 9-24) and edge list (lines 31-46).
+- Trigger: `grep -n 'fix_chars\|trust.json\|PLUGIN_DATA\|git ' CONNECTIONS.md FRAMEWORK.md` (command 3) matches only an unrelated line. Not recorded: 1. The trust record `~/.config/code-sentinel/trust.json`: written by `set_trust()` (`lib/sentinel.py` lines 158-166), read by every hook through `trusted()` (lines 153-155). No name, no contract, no node, no edge. Findings 2 and 3 are on this edge. 2. `commands/trust.md` and `commands/untrust.md` → `lib/sentinel.py trust|untrust` (line 8 of each file). No node, no edge, though part 6 lists `commands/` in WU-1. 3. The session state file under … (full text in the report)
+- Violates: rule 14.6; my scope's "parts of the work that the framework does not record".
+- Raised by: framework drift, LAUNCH E-59, `audits/WU1-framework-drift-E-59.md`, finding 8
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-89 · 2026-12-14T12:22:06Z · FINDING · auditor: framework drift
+
+- ID: F-38
+- Class: FRAGILITY
+- Where: `CONNECTIONS.md` line 31 ("a field the code reads is absent or renamed in the published hook reference") and line 32 ("a matcher names a tool that does not exist"); `lib/sentinel.py` line 658 (`response.get("backgroundTaskId")`); `hooks/hooks.json` lines 7 and 11 (`MultiEdit`).
+- Trigger: Command 6: the pages fetched on 2026-12-14 hold 0 lines with `backgroundTaskId` and 0 lines with `MultiEdit`; the tool table (`tools-reference.md` lines 31-84) has no `MultiEdit`. The same reference (lines 232-240) says a foreground command that reaches its timeout is moved to the background and that its result "states what happened" in text. If the event holds no `backgroundTaskId`, line 657-658 counts such a command, still running, as a finished proof (C4: "run in the foreground"). Whether a real `PostToolUse` event holds the field is UNVERIFIED: no login in this run (D-3). The `MultiEdit` … (full text in the report)
+- Violates: `CONNECTIONS.md` lines 31 and 32 as written; C4 at risk; premise A-1.
+- Raised by: framework drift, LAUNCH E-59, `audits/WU1-framework-drift-E-59.md`, finding 9
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-90 · 2026-12-14T12:22:06Z · FINDING · auditor: framework drift
+
+- ID: F-39
+- Class: STYLE
+- Where: `CONNECTIONS.md` lines 24 and 46.
+- Trigger: `plugin.json` line 5 holds `"version": "0.2.0"`. The plugin's entry in `.claude-plugin/marketplace.json` (lines 46-50) has no `version` key, and `grep -n 'version\|0\.2\.0' docs/SKILLS.md | grep -i sentinel` prints nothing (command 3). Only the name and the description cross this edge.
+- Violates: rule 14.6 in form only.
+- Raised by: framework drift, LAUNCH E-59, `audits/WU1-framework-drift-E-59.md`, finding 10
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-91 · 2026-12-14T12:22:06Z · FINDING · auditor: re-audit of F-1 to F-8
+
+- ID: F-40
+- Class: BLOCKER
+- Where: `lib/sentinel.py`, `locked()` (gives up the wait after half the hook's budget and continues without the lock) and the hooks that hold the lock while a linter runs.
+- Trigger: `bash f6b.sh`: session has 1 edit and a passed proof; `pre-edit` on `b.sh` with a `shellcheck` that takes 3 s; 0.5 s later `post-bash` for `sed -i s/1/2/ a.py`; then `stop`. Observed 3 times: `post-bash` waits 2.1 s, writes `edits 2` without the lock, `pre-edit` then writes back its older copy (`edits 1`), and `stop` returns nothing.
+- Violates: C14 (an edit is lost) and C4 (no block after a Bash command that came after the last proof).
+- Raised by: re-audit of F-1 to F-8, LAUNCH E-53, `audits/WU1-reaudit-F1-F8-E-53.md`, finding 1
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-92 · 2026-12-14T12:22:06Z · FINDING · auditor: re-audit of F-1 to F-8
+
+- ID: F-41
+- Class: BLOCKER
+- Where: `lib/sentinel.py`, the string scanner used by `clean_input`.
+- Trigger: `python3 f5.py`, cases V4, V5, V7, V11, V15, V29; smallest: Write `a.js` with `const host = url.replace(/^https?:\/\//, "a\xa0b\u200bc");` lands as `"a bc"`.
+- Violates: C1, "It changes no character inside a string literal ... where it cannot tell whether a character is inside a string, it changes nothing on that line".
+- Raised by: re-audit of F-1 to F-8, LAUNCH E-53, `audits/WU1-reaudit-F1-F8-E-53.md`, finding 2
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-93 · 2026-12-14T12:22:06Z · FINDING · auditor: re-audit of F-1 to F-8
+
+- ID: F-42
+- Class: DEFECT
+- Where: `lib/sentinel.py`, `post_bash()`, the `finished` test.
+- Trigger: `post-bash` with the exact `verify:` text in the foreground and `tool_response` `{"stdout":"","stderr":"","interrupted":false,"exitCode":1}` (also `is_error`, `isError`, `{"error":"Exit code 1"}`); `stop` then returns nothing.
+- Violates: C4, "with a response that reports no error". The Claude Code hooks reference I fetched says a failed Bash call goes to `PostToolUseFailure`, not to this event, so I did not see a real session produce such an event; the hook's own text does not check it.
+- Raised by: re-audit of F-1 to F-8, LAUNCH E-53, `audits/WU1-reaudit-F1-F8-E-53.md`, finding 3
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-94 · 2026-12-14T12:22:06Z · FINDING · auditor: re-audit of F-1 to F-8
+
+- ID: F-43
+- Class: DEFECT
+- Where: `lib/sentinel.py`, `gate_file()` line 583: it resolves the parent folder but tests the name of the path as given.
+- Trigger: `ln -s .sentinel/GOAL.md notes.md`; `pre-edit` Write to `notes.md` returns no `ask`.
+- Violates: C12, a Write to `.sentinel/GOAL.md` must return `ask`. (The `stop` hook still names a changed `verify:` line.)
+- Raised by: re-audit of F-1 to F-8, LAUNCH E-53, `audits/WU1-reaudit-F1-F8-E-53.md`, finding 4
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-95 · 2026-12-14T12:22:06Z · FINDING · auditor: re-audit of F-1 to F-8
+
+- ID: F-44
+- Class: DEFECT
+- Where: `lib/sentinel.py`, `stop()`.
+- Trigger: `bash t10.sh`, and `f7.sh` cases D and E: a proof that is running when the budget ends is reported as `proof command failed (..., exit None): timed out after 59s`; the words `ran out of time` do not appear.
+- Violates: C5, "when the budget runs out it returns `decision` `block` with the words `ran out of time`".
+- Raised by: re-audit of F-1 to F-8, LAUNCH E-53, `audits/WU1-reaudit-F1-F8-E-53.md`, finding 5
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-96 · 2026-12-14T12:22:06Z · FINDING · auditor: re-audit of F-1 to F-8
+
+- ID: F-45
+- Class: FRAGILITY
+- Where: `lib/sentinel.py`, `WAITING` (`^\s*WAITING ON USER:` over the whole last message).
+- Trigger: `f1234.sh`, F-3 variation B: a last message that only quotes the line inside a fenced code block; `stop` does not block.
+- Violates: no CRITERION by its letter (C4 says "holds a line that starts"); it fails when Claude quotes the block message, which itself holds the phrase.
+- Raised by: re-audit of F-1 to F-8, LAUNCH E-53, `audits/WU1-reaudit-F1-F8-E-53.md`, finding 6
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-97 · 2026-12-14T12:22:06Z · FINDING · auditor: re-audit of F-1 to F-8
+
+- ID: F-46
+- Class: DEFECT
+- Where: `.sentinel/GOAL.md` line 3: "is sent back to work until proof commands pass".
+- Trigger: T3: after 3 identical blocks the hook lets Claude stop.
+- Violates: C8 (the sentence is not true of the code; `README.md` line 12 is). The behaviour itself meets C4.
+- Raised by: re-audit of F-1 to F-8, LAUNCH E-53, `audits/WU1-reaudit-F1-F8-E-53.md`, finding 7
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-98 · 2026-12-14T12:22:06Z · FINDING · auditor: re-audit of F-1 to F-8
+
+- ID: F-47
+- Class: DEFECT
+- Where: `lib/languages.json`: `gofmt` runs when `go.mod` exists, `rustfmt` when `Cargo.toml` exists, `dart` when `pubspec.yaml` exists; `skills/real-time-code-audit/SKILL.md` lines 84 to 85 and `references/hooks-and-config.md` line 73.
+- Trigger: `bash f8.sh`, case "trusted go.mod": `m.go` is rewritten at stop. I ran only the Go case; the Rust and Dart markers I read in the file and did not run.
+- Violates: C8: "The hook formats only where the project opted in" and "if the project has that formatter's config" are not true, since these 3 files are the language's project file, not a formatter's config.
+- Raised by: re-audit of F-1 to F-8, LAUNCH E-53, `audits/WU1-reaudit-F1-F8-E-53.md`, finding 8
+- Lens: recipient experience
+- Forward work stopped: no
+
+### E-99 · 2026-12-14T12:28:33Z · TRACE · builder
+
+- Change: Repair batch for F-9 to F-47 (E-60 to E-98), not yet committed. This entry was written after the edits began, not before them: a process slip, recorded here. Code: a Bash command that fails makes proof stale (new PostToolUseFailure hook); a write under ~/.config/code-sentinel/ and a quoted, escaped or split trust command go to the user; a link to a gate file is a gate file; the state lock is held only to load and to merge, never while a tool runs; a JavaScript regex line, a C# verbatim string, YAML and JSX text are not cleaned inside; a Bash response that reports an error or a move to the background is no proof; the WAITING line must be the last line outside a fence; the project is the nearest folder with .sentinel/ at or above Claude's folder; a check or atlas refresh that times out is reported, not passed; an untrusted atlas refresh runs no git; half an atlas gives no traceback; fences follow Markdown rules; R extensions are lower case and Rmd is dropped; the Rust edition is read from Cargo.toml; each refusal names its fault, line and fix; long output keeps its end; the give-up notice tells the user the next action; unused names removed. Words: README shell install, GOAL.md release rule, hooks-and-config.md, SKILL.md formatter rule, LIVE-CHECK.md
+- Forward: tests: 71 pass (54 before), ruff clean. Words not yet repaired: FRAMEWORK.md and CONNECTIONS.md drift (F-35 to F-37, F-39), the STYLE findings F-12 to F-14 (hook command form, ruff format, commands folder), F-38 (contract of backgroundTaskId and MultiEdit)
+- Backward: D-4 to D-6: not violated — every change narrows what runs without the user. C1: Rmd is no longer claimed; YAML and JSX lose invisible-character cleanup, which C1 allows where a string cannot be told. C4: stricter
+- Lateral: WU-1: the 6 audit reports cover the parent revision 247ff83; the repaired areas need a re-audit by new auditors. The correctness and adversarial auditors (E-54, E-55) still run on the seeded copy of the parent revision; their reports apply to that revision. WU-2: not started

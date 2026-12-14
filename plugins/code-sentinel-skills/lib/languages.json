@@ -365,7 +365,7 @@
         "cmd": [
           "rustfmt",
           "--edition",
-          "2021",
+          "{edition}",
           "{file}"
         ],
         "when": [
@@ -1190,9 +1190,7 @@
   "r": {
     "name": "R",
     "exts": [
-      ".r",
-      ".R",
-      ".Rmd"
+      ".r"
     ],
     "strengths": [
       "Built for statistics and plotting.",

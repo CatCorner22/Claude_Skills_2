@@ -4,6 +4,7 @@
 Usage: atlas.py init    [project_dir]   create docs/atlas/ (never overwrites your text)
        atlas.py refresh [project_dir]   rebuild the generated blocks
        atlas.py check   [project_dir]   exit 1 if a block is stale or a link, image, or footnote is broken
+Add --no-git to list files without running git (the stop hook does, in a project the user has not trusted).
 Stdlib only. Generated text lives between `<!-- atlas:begin NAME -->` and `<!-- atlas:end NAME -->`.
 """
 import json
@@ -20,7 +21,7 @@ except OSError:  # the skill was copied out of the plugin: fall back to file suf
     LANGS = {}
 SKIP = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", "target", ".next", ".sentinel"}
 IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
-FENCE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.MULTILINE | re.DOTALL)
+FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 URL = re.compile(r"https?://[^\s<>)\]\"'`]+")
 LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 FOOT_DEF = re.compile(r"^\[\^([^\]]+)\]:\s*(.*)$", re.MULTILINE)
@@ -74,10 +75,14 @@ Every document, heading, screenshot, citation, and footnote in the atlas. Genera
 """
 
 
-def project_files(root):
-    done = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=root,
-                          capture_output=True, text=True, check=False)
-    if done.returncode == 0:
+def project_files(root, use_git=True):
+    try:  # `-c`: a repository's own configuration must not make git run a program
+        done = use_git and subprocess.run(
+            ["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "ls-files", "-co",
+             "--exclude-standard"], cwd=root, capture_output=True, text=True, check=False)
+    except OSError:  # no git on this machine
+        done = None
+    if done and done.returncode == 0:
         paths = [Path(p) for p in done.stdout.splitlines()]
     else:
         paths = [p.relative_to(root) for p in root.rglob("*") if p.is_file()]
@@ -102,6 +107,7 @@ def goal(root):
     except OSError:
         return "No goal yet: run the end-in-mind skill", []
     lines = [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.startswith(("#", "<!--"))]
+    # The same pattern as goal() in lib/sentinel.py; a test compares the 2 readers.
     cmds = re.findall(r"^\s*[-*]?\s*verify:\s*`?([^`\n]+?)`?\s*$", text, re.MULTILINE)
     return (lines[0] if lines else "Goal file is empty"), [c for c in cmds if not c.startswith("<")]
 
@@ -125,7 +131,18 @@ def mindmap(root, files):
 
 def prose(text):
     """Blank out fenced code so examples are not indexed as real links or footnotes."""
-    return FENCE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+    out, fence = [], None
+    for line in text.split("\n"):
+        hit = FENCE.match(line)
+        if fence is None and hit and not (hit.group(1)[0] == "`" and "`" in hit.group(2)):
+            fence = hit.group(1)
+        elif fence and hit and hit.group(1).startswith(fence) and not hit.group(2).strip():
+            fence = None  # closed by the same character, at least as many, and nothing after
+        elif fence is None:
+            out.append(line)
+            continue
+        out.append("")
+    return "\n".join(out)
 
 
 def line_of(text, pos):
@@ -191,11 +208,11 @@ def put(text, name, body):
     return block.sub(lambda m: f"{m.group(1)}{body}\n{m.group(2)}", text)
 
 
-def build(root):
+def build(root, use_git=True):
     """Return ({path: new_text}, problems) without writing."""
     atlas = root / "docs" / "atlas"
     new = {atlas / "MINDMAP.md": put((atlas / "MINDMAP.md").read_text(encoding="utf-8"), "mindmap",
-                                     mindmap(root, project_files(root)))}
+                                     mindmap(root, project_files(root, use_git)))}
     body, problems = index(atlas)
     new[atlas / "INDEX.md"] = put((atlas / "INDEX.md").read_text(encoding="utf-8"), "index", body)
     return new, problems
@@ -205,6 +222,8 @@ def main(argv):
     if not argv or argv[0] not in ("init", "refresh", "check"):
         print(__doc__, file=sys.stderr)
         return 2
+    use_git = "--no-git" not in argv
+    argv = [arg for arg in argv if arg != "--no-git"]
     root = Path(argv[1] if argv[1:] else ".").resolve()
     atlas = root / "docs" / "atlas"
     if argv[0] == "init":
@@ -212,7 +231,7 @@ def main(argv):
         for name, text in (("MINDMAP.md", MINDMAP), ("REFERENCE.md", REFERENCE), ("INDEX.md", INDEX)):
             if not (atlas / name).exists():
                 (atlas / name).write_text(text, encoding="utf-8")
-    if not atlas.is_dir():
+    if not all((atlas / name).is_file() for name in ("MINDMAP.md", "INDEX.md")):
         print(f"no atlas at {atlas}; run `atlas.py init` first", file=sys.stderr)
         return 1
     linked = [p for p in (atlas, *atlas.glob("*.md")) if root not in p.resolve().parents]
@@ -220,7 +239,7 @@ def main(argv):
         print("\n".join(f"{p}: is a link that leaves the project; not read or written" for p in linked),
               file=sys.stderr)
         return 1
-    new, problems = build(root)
+    new, problems = build(root, use_git)
     stale = [p for p, text in new.items() if p.read_text(encoding="utf-8") != text]
     if argv[0] == "check":
         problems += [f"{p.name}: generated block is stale; run `atlas.py refresh`" for p in stale]

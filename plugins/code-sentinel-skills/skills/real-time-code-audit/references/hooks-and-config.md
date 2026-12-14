@@ -19,6 +19,7 @@
 | PreToolUse | `Bash` | `pre-bash` | 5 s |
 | PostToolUse | `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | `post-edit` | 30 s |
 | PostToolUse | `Bash` | `post-bash` | 5 s |
+| PostToolUseFailure | `Bash` | `bash-failed` | 5 s |
 | Stop | all | `stop` | 600 s |
 
 Each handler is `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" hook <name>`. It needs Python 3.8
@@ -45,7 +46,9 @@ The last line of an Edit fragment is left alone because it may end mid-line.
 1 line, triple quotes, template literals, heredocs, YAML block scalars, raw strings, fenced code
 in Markdown, and `<pre>`, `<script>`, `<style>`, `<textarea>` in HTML. Marked characters stay as
 they are. An Edit is scanned in the file it lands in, so new text inside an open multi-line
-string is left alone. Where the scanner cannot follow a string form (Ruby `%q`, Elixir sigils,
+string is left alone. Text with no quotes is data too, so YAML and any JavaScript or TypeScript
+file with JSX tags get the prose rule: only trailing spaces and line ends are cleaned. A line with a
+JavaScript regex literal is left whole. Where the scanner cannot follow a string form (Ruby `%q`, Elixir sigils,
 PHP mixed with HTML, an Edit whose old text is not found exactly once), it changes nothing. For
 Python, the hook also compares the syntax tree before and after, and drops the cleanup if they differ.
 
@@ -70,18 +73,25 @@ configuration (`eslint`, `stylelint`, `luacheck`, `sqlfluff`), runs only in a tr
 ## Stop gate
 
 The gate runs when the session made an edit or ran a Bash command. In order:
-1. In a trusted project, format each touched file, if the project has that formatter's config.
+1. In a trusted project, format each touched file, if the project has that formatter's config
+   file or, for Go, Rust, and Dart, the project file (`go.mod`, `Cargo.toml`, `pubspec.yaml`).
 2. Re-check each touched file.
 3. Prove each `verify:` command from `.sentinel/GOAL.md` that has not passed since the last edit
    or other Bash command. In a trusted project the hook runs it. In a project that is not
    trusted the hook runs nothing: it sends Claude back to run the command with the Bash tool.
    A Bash run counts only when its text matches the `verify:` line exactly, it exited 0, and it
-   ran in the foreground to the end.
-4. Refresh `docs/atlas/` if it exists, and fail on broken links or footnotes.
+   ran in the foreground to the end. A Bash command that fails makes earlier proof stale.
+4. Refresh `docs/atlas/` if it holds `MINDMAP.md` and `INDEX.md`, and fail on a broken link,
+   image, footnote, or missing generated block, or when the refresh cannot finish. In a project
+   that is not trusted the refresh does not run `git`.
+
+The project is the nearest folder at or above Claude's working folder that has `.sentinel/`.
+A per-file check that times out is reported to the user as not run.
 
 Any failure blocks the stop with the output. The gate lets Claude stop, and shows the user a
 message that starts `[code-sentinel] NOT DONE`, in 2 cases: after `max_blocks` identical blocks
-in a row, and when Claude's last message has a line that starts `WAITING ON USER:`.
+in a row, and when the last line of Claude's last message starts `WAITING ON USER:` and is not
+inside a code fence.
 
 If the proof commands would take longer than the hook's 560 s, the hook does not go silent. It
 blocks and names the commands it had no time to run.
@@ -93,7 +103,8 @@ commands in `~/.config/code-sentinel/trust.json`. `untrust` removes it. `status`
 slash commands `/code-sentinel-skills:trust` and `/code-sentinel-skills:untrust` run these for
 the user; Claude cannot start them. Trust ends when a `verify:` line is added, removed, or changed.
 
-Claude Code asks the user before Claude may write `.sentinel/GOAL.md` or `.sentinel/config.json`,
+Claude Code asks the user before Claude may write anything in `~/.config/code-sentinel/`,
+`.sentinel/GOAL.md` or `.sentinel/config.json` (also through a link to one),
 or run a Bash command that names the trust record or the trust command. When the proof commands
 change during a session, the next stop tells the user.
 

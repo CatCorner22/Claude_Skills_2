@@ -9,7 +9,7 @@ Run these steps in a real Claude Code session to prove the plugin end to end. Th
 2. Type `/plugin marketplace add CatCorner22/Claude_Skills_2#devin/1797007985-first-pass-plugin`
    (after the merge, leave out `#` and what follows).
 3. Type `/plugin install code-sentinel-skills@treasury-analyst-skills`, then `/reload-plugins`.
-4. Type `/hooks`. **You must see** `PreToolUse`, `PostToolUse`, `Stop`, and `SessionStart` entries
+4. Type `/hooks`. **You must see** `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Stop`, and `SessionStart` entries
    marked as from the plugin `code-sentinel-skills`.
 
 ## Checks

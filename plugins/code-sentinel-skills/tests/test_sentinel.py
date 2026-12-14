@@ -120,6 +120,19 @@ class PreEdit(Project):
                 self.assertIn("Blocked before write", pre["hookSpecificOutput"]["permissionDecisionReason"])
         self.assertFalse((self.cwd / "b.py").exists())
 
+    def test_each_refusal_names_its_own_fault_line_and_fix(self):
+        for bad, fault, fix in (("x = 1\nk = 'AKIA" + "ABCDEFGHIJKLMNOP'\n", "possible AWS", "environment variable"),
+                                ("x = '\u202e'\n", "bidirectional control character", "Remove the character"),
+                                ("a = 1\n<<<<<<< HEAD\nx = 1\n", "merge conflict marker (line 2", "Resolve the conflict"),
+                                ("// existing code unchanged\n", "placeholder", "Write the complete, real content")):
+            pre, _ = self.write("b.py", bad, expect_deny=True)
+            reason = pre["hookSpecificOutput"]["permissionDecisionReason"]
+            self.assertIn(fault, reason)
+            self.assertIn(fix, reason)
+            self.assertIn("line ", reason)
+            if "placeholder" not in fault:
+                self.assertNotIn("complete, real content", reason)
+
     def test_honest_comments_pass(self):
         self.write("c.py", "# The rest of this module handles retries.\nx = [...]\n"
                            "# Existing code paths stay unchanged when the flag is off.\n"
@@ -259,7 +272,45 @@ class Trust(Project):
         for command in (f'python3 "{SENTINEL}" trust .', "echo {} > ~/.config/code-sentinel/trust.json"):
             out = self.hook("pre-bash", tool_name="Bash", tool_input={"command": command})["hookSpecificOutput"]
             self.assertEqual(out["permissionDecision"], "ask", command)
-        self.assertIsNone(self.hook("pre-bash", tool_name="Bash", tool_input={"command": "ls"}))
+        for command in ("ls", "ruff check plugins/code-sentinel-skills", "python3 tests/test_sentinel.py"):
+            self.assertIsNone(self.hook("pre-bash", tool_name="Bash", tool_input={"command": command}), command)
+
+    def test_trust_cannot_be_given_past_the_user(self):
+        record = Path(self.env["HOME"]) / ".config" / "code-sentinel" / "trust.json"
+        for tool, ti in (("Write", {"file_path": str(record), "content": "{}\n"}),
+                         ("Edit", {"file_path": str(record), "old_string": "{", "new_string": "{ "}),
+                         ("Write", {"file_path": str(record.with_name("other.txt")), "content": "x\n"})):
+            out = self.hook("pre-edit", tool_name=tool, tool_input=ti)["hookSpecificOutput"]
+            self.assertEqual(out["permissionDecision"], "ask", ti)
+        for command in (f'python3 {SENTINEL} "trust" .', f"python3 {SENTINEL} 'un'trust .",
+                        f"python3 {SENTINEL} tr\\ust .", "cd ~/.config/code-sentinel && cp /tmp/t.json ./trust.json",
+                        "S=sentinel; python3 lib/$S.py trust ."):
+            out = self.hook("pre-bash", tool_name="Bash", tool_input={"command": command})
+            self.assertEqual(out["hookSpecificOutput"]["permissionDecision"], "ask", command)
+
+    def test_a_link_to_a_gate_file_is_a_gate_file(self):
+        self.goal("true")
+        (self.cwd / "notes.md").symlink_to(self.cwd / ".sentinel" / "GOAL.md")
+        ti = {"file_path": str(self.cwd / "notes.md"), "content": "- verify: `true`\n"}
+        out = self.hook("pre-edit", tool_name="Write", tool_input=ti)["hookSpecificOutput"]
+        self.assertEqual(out["permissionDecision"], "ask")
+
+    def test_untrusted_atlas_refresh_runs_no_program_of_the_project(self):
+        """A stand-in `git` records how it is called: not at all when untrusted, and never free to run a monitor."""
+        self.goal("true", trust=False)
+        tools, seen = Path(self.tmp.name) / "bin", Path(self.tmp.name) / "git-calls"
+        tools.mkdir()
+        (tools / "git").write_text(f'#!/bin/sh\necho "$@" >> {seen}\nexit 1\n')
+        (tools / "git").chmod(0o755)
+        self.env["PATH"] = f"{tools}{os.pathsep}{os.environ['PATH']}"
+        subprocess.run([sys.executable, str(ATLAS), "init", str(self.cwd), "--no-git"], env=self.env, check=True,
+                       capture_output=True)
+        self.write("a.py", "x = 1\n")
+        self.assertIn("proof not run", self.hook("stop")["reason"])
+        self.assertFalse(seen.exists())
+        self.cli("trust", str(self.cwd))
+        self.hook("stop")
+        self.assertIn("-c core.fsmonitor=false", seen.read_text())
 
     def test_config_cannot_switch_the_gate_off(self):
         self.goal("false")
@@ -277,6 +328,8 @@ class PostEdit(Project):
         for name, bad, good in (("a.py", "def f(:\n", "def f():\n    return 1\n"), ("a.json", "{,}\n", "{}\n"),
                                 ("a.toml", "a = \n", "a = 1\n"), ("a.sh", "if true; then\n", "true\n")):
             with self.subTest(name=name):
+                if name == "a.toml" and sys.version_info < (3, 11):
+                    self.skipTest("the TOML check needs tomllib, Python 3.11")
                 _, post = self.write(name, bad)
                 self.assertEqual(post["decision"], "block")
                 self.assertIn(name, post["reason"])
@@ -358,13 +411,84 @@ class Stop(Project):
             out = sentinel.stop({}, str(self.cwd), state, dict(sentinel.DEFAULTS))
         self.assertLess(time.monotonic() - began, 12)
         self.assertEqual(out["decision"], "block")
-        self.assertIn("timed out", out["reason"])
-        self.assertIn("ran out of time before it could run: `sleep 31`", out["reason"])
+        self.assertIn("ran out of time before it could finish: `sleep 30 & sleep 30`; `sleep 31`", out["reason"])
         for name, seconds in sentinel.BUDGET.items():  # each budget is below its timeout in hooks.json
             limit = [h["timeout"] for groups in HOOKS_JSON["hooks"].values() for group in groups
                      for h in group["hooks"] if h["command"].endswith(f"hook {name}")]
             self.assertTrue(limit and all(seconds < t for t in limit), name)
         self.assertLessEqual(sentinel.BUDGET["stop"], limit[0] - 30)
+
+    def test_a_failed_bash_command_makes_proof_stale(self):
+        self.goal("true", trust=False)
+        self.write("a.py", "x = 1\n")
+        self.bash("true")
+        self.assertIsNone(self.hook("stop"))
+        self.hook("bash-failed", tool_name="Bash", tool_input={"command": "rm a.py; false"}, error="Exit code 1")
+        self.assertEqual(self.hook("stop")["decision"], "block")
+        self.assertIn("PostToolUseFailure", HOOKS_JSON["hooks"])
+
+    def test_a_response_that_reports_an_error_is_no_proof(self):
+        self.goal("true", trust=False)
+        for extra in ({"is_error": True}, {"exitCode": 1}, {"isError": True}, {"error": "Exit code 1"},
+                      {"stdout": "Command was moved to the background"}):
+            self.write("a.py", "x = 1\n")
+            self.bash("true", **extra)
+            self.assertEqual(self.hook("stop")["decision"], "block", extra)
+
+    def test_waiting_line_counts_only_as_the_last_line_outside_a_fence(self):
+        self.goal("false")
+        self.write("a.py", "x = 1\n")
+        for message in ("```\nWAITING ON USER: quoted\n```", "WAITING ON USER: which?\nNever mind, done."):
+            self.assertEqual(self.hook("stop", last_assistant_message=message)["decision"], "block", message)
+        self.assertIn("NOT DONE", self.hook("stop", last_assistant_message="Hm.\nWAITING ON USER: a or b?\n")[
+            "systemMessage"])
+
+    def test_the_goal_of_the_folder_claude_works_in_governs(self):
+        self.goal("false", trust=False)
+        tree = self.cwd / "wt"
+        (tree / ".sentinel").mkdir(parents=True)
+        (tree / ".sentinel" / "GOAL.md").write_text("- verify: `echo tree`\n")
+        self.hook("post-edit", cwd=str(tree / "x"), tool_name="Write", tool_input={"file_path": str(tree / "x.txt")})
+        reason = self.hook("stop", cwd=str(tree))["reason"]
+        self.assertIn("`echo tree`", reason)
+        self.assertNotIn("`false`", reason)
+
+    def test_long_proof_output_keeps_its_end_and_messages_say_what_next(self):
+        self.goal("python3 -c \"import sys; [print(i, 'e' * 400) for i in range(40)]; print('LAST LINE'); sys.exit(3)\"")
+        self.write("a.py", "x = 1\n")
+        self.assertIn("LAST LINE", self.hook("stop")["reason"])
+        for _ in range(2):
+            self.hook("stop", stop_hook_active=True)
+        final = self.hook("stop", stop_hook_active=True)["systemMessage"]
+        self.assertIn("LAST LINE", final)
+        self.assertIn("Next: the work is not proven.", final)
+
+    def test_a_tool_that_times_out_is_said(self):
+        tools = Path(self.tmp.name) / "bin"
+        tools.mkdir()
+        (tools / "shellcheck").write_text("#!/bin/sh\nsleep 60\n")
+        (tools / "shellcheck").chmod(0o755)
+        (self.cwd / "a.sh").write_text("echo hi\n")
+        with mock.patch.dict(os.environ, {"PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"}), \
+                mock.patch.object(sentinel, "deadline", time.monotonic() + 3):
+            out = sentinel.post_edit({"tool_input": {"file_path": str(self.cwd / "a.sh")}}, str(self.cwd),
+                                     sentinel.load_state(self.cwd, "t"), dict(sentinel.DEFAULTS))
+        self.assertIn("shellcheck timed out", out["systemMessage"])
+        self.assertIn("did not run", out["systemMessage"])
+
+    def test_atlas_that_cannot_be_checked_blocks_and_a_foreign_folder_does_not(self):
+        self.goal("true")
+        (self.cwd / "docs" / "atlas").mkdir(parents=True)
+        (self.cwd / "docs" / "atlas" / "README.md").write_text("ours\n")
+        self.write("a.py", "x = 1\n")
+        self.assertIsNone(self.hook("stop"))  # a docs/atlas folder that `atlas.py init` did not make
+        subprocess.run([sys.executable, str(ATLAS), "init", str(self.cwd)], check=True, capture_output=True)
+        state = {**sentinel.load_state(self.cwd, "t"), "edits": 1}
+        with mock.patch.dict(os.environ, {"HOME": self.env["HOME"]}), \
+                mock.patch.object(sentinel, "run", return_value=(None, "timed out after 60s")):
+            out = sentinel.stop({}, str(self.cwd), state, dict(sentinel.DEFAULTS))
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("was not checked: its refresh timed out", out["reason"])
 
     def test_edit_to_unprofiled_file_still_needs_proof(self):
         self.goal("false")
@@ -437,6 +561,29 @@ class Engine(Project):
             state = sentinel.load_state(str(self.cwd), "s1")
         self.assertEqual((state["edits"], len(state["files"])), (40, 40))
 
+    def test_a_slow_hook_does_not_overwrite_what_a_fast_one_saved(self):
+        self.goal("true", trust=False)
+        tools = Path(self.tmp.name) / "bin"
+        tools.mkdir()
+        (tools / "shellcheck").write_text("#!/bin/sh\nsleep 3\n")
+        (tools / "shellcheck").chmod(0o755)
+        (self.cwd / "a.sh").write_text("echo hi\n")
+        slow = subprocess.Popen(
+            [sys.executable, str(SENTINEL), "hook", "pre-edit"], text=True, stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL, env={**self.env, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"})
+        slow.stdin.write(json.dumps({"session_id": "s1", "cwd": str(self.cwd), "tool_name": "Write", "tool_input": {
+            "file_path": str(self.cwd / "a.sh"), "content": "echo hi\n"}}))
+        slow.stdin.close()
+        time.sleep(1)
+        began = time.monotonic()
+        self.bash("ls")
+        self.assertLess(time.monotonic() - began, 1.5)  # the lock is not held while the linter runs
+        self.assertEqual(slow.wait(), 0)
+        with mock.patch.dict(os.environ, {"CLAUDE_PLUGIN_DATA": self.env["CLAUDE_PLUGIN_DATA"]}):
+            state = sentinel.load_state(str(self.cwd), "s1")
+        self.assertEqual(state["edits"], 1)
+        self.assertIn(str(self.cwd / "a.sh"), state["files"])
+
     def test_both_goal_readers_agree(self):
         spec = importlib.util.spec_from_file_location("atlas", ATLAS)
         atlas = importlib.util.module_from_spec(spec)
@@ -462,13 +609,38 @@ class Engine(Project):
         self.assertEqual(whole(text, "python"), 'a = 1\nb = "x\u00a0y\u200dz"\n')
         self.assertEqual(whole(text, "markdown"), text)
 
+    def test_strings_the_scanner_cannot_see_keep_their_characters(self):
+        for key, text in (("javascript", 'const h = u.replace(/^https?:\\/\\//, "a\u00a0b\u200bc");\n'),
+                          ("typescript", 'const q = /["\']/.test(s) ? "a\u00a0b" : "c\u200bd";\n'),
+                          ("javascript", 'if (/"/.test(s)) x = "a\u00a0b";\n'),
+                          ("csharp", 'var p = @"C:\\dir\\";  var q = "a\u00a0b\u200bc";\n'),
+                          ("csharp", 'var p = $@"C:\\{d}\\";  var q = "a\u00a0b";\n'),
+                          ("yaml", "key: first\u00a0line\n  second\u200bline\n"),
+                          ("javascript", "const a = <p>don't\u00a0break</p>;\nconst b = <b>it's\u200b</b>;\n")):
+            with self.subTest(text=text):
+                self.assertEqual(whole(text, key), text)
+        self.assertEqual(whole("const a = b / c;  \nconst d = 1;\u00a0\n", "javascript"), "const a = b / c;\nconst d = 1;\n")
+        self.assertEqual(whole("a: 1  \n", "yaml"), "a: 1\n")
+
+    def test_r_files_of_either_case_have_a_profile(self):
+        for name in ("a.r", "a.R", "a.Rmd", "a.rmd"):
+            self.assertEqual(sentinel.language(name)[0] is not None, name.lower().endswith(".r"), name)
+        for lang in sentinel.LANGS.values():
+            self.assertEqual(lang["exts"], [ext.lower() for ext in lang["exts"]])  # language() lowers the suffix
+
+    def test_rust_formatter_uses_the_crate_edition(self):
+        (self.cwd / "Cargo.toml").write_text('[package]\nname = "a"\nedition = "2018"\n')
+        self.assertEqual(sentinel.rust_edition(str(self.cwd / "src" / "a.rs"), str(self.cwd)), "2018")
+        (self.cwd / "Cargo.toml").write_text('[package]\nname = "a"\n')
+        self.assertEqual(sentinel.rust_edition(str(self.cwd / "src" / "a.rs"), str(self.cwd)), "2021")
+
     def test_baseline_excuses_one_copy_and_never_hides_new_findings(self):
         real = sentinel.check_file
         old = [f"a.py:{n}:1: E{n} old" for n in range(20)]
         try:
             lint = [*old, "a.py:30:1: E0 old", "a.py:31:1: N1 new"]
-            sentinel.check_file = lambda *a, **k: {"syntax": [], "lint": lint}
-            found = sentinel.new_findings("a.py", ".", [sentinel.normal(ln) for ln in old])
+            sentinel.check_file = lambda *a, **k: {"syntax": [], "lint": lint, "skipped": []}
+            found = sentinel.new_findings("a.py", ".", [sentinel.normal(ln) for ln in old], [])
         finally:
             sentinel.check_file = real
         self.assertEqual(found, ["a.py:30:1: E0 old", "a.py:31:1: N1 new"])
@@ -501,7 +673,7 @@ class Engine(Project):
         self.assertTrue(all(c.get("when") for lang in sentinel.LANGS.values() for c in lang["checks"]
                             if c.get("cmd", [""])[0] in ("eslint", "stylelint", "yamllint", "sqlfluff")))
         (self.cwd / "a.jsx").write_text("const a = <b/>;\n")
-        self.assertEqual(sentinel.check_file(str(self.cwd / "a.jsx"), str(self.cwd)), {"syntax": [], "lint": []})
+        self.assertEqual(sentinel.check_file(str(self.cwd / "a.jsx"), str(self.cwd)), {"syntax": [], "lint": [], "skipped": []})
         (self.cwd / "a.js").write_text("const a = ;\n")
         self.assertTrue(sentinel.check_file(str(self.cwd / "a.js"), str(self.cwd))["syntax"])
 
@@ -578,6 +750,28 @@ class Atlas(Project):
         self.assertEqual(done.returncode, 1)
         self.assertIn("leaves the project", done.stderr)
         self.assertEqual(outside.read_text(), before)
+
+    def test_fences_follow_markdown_rules(self):
+        self.run_atlas("init")
+        with open(self.cwd / "docs/atlas/REFERENCE.md", "a") as ref:
+            ref.write("\n````md\n```\n[gone](gone.md) [^none]\n```\n````\n\n   ~~~\n[gone](gone2.md)\n   ~~~~\n"
+                      "\n- item\n\n  ```\n  [gone](gone3.md)\n  ```\n")
+        self.run_atlas("refresh")
+        done = self.run_atlas("check")
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+
+    def test_no_git_and_half_an_atlas_give_no_traceback(self):
+        (self.cwd / "a.py").write_text("x = 1\n")
+        self.run_atlas("init")
+        env = {**self.env, "PATH": str(Path(self.tmp.name) / "empty")}
+        done = subprocess.run([sys.executable, str(ATLAS), "refresh", str(self.cwd)], env=env, text=True,
+                              capture_output=True, check=False)
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        (self.cwd / "docs/atlas/INDEX.md").unlink()
+        done = self.run_atlas("check")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("run `atlas.py init` first", done.stderr)
+        self.assertNotIn("Traceback", done.stderr)
 
     def test_check_flags_stale_and_undefined(self):
         self.run_atlas("init")
