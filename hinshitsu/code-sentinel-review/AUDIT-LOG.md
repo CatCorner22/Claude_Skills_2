@@ -2933,3 +2933,43 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - Not changed: a `.sentinel/` in a git worktree made beside the project during the session does not govern (the repair of F-166). `README.md` now states it as a limit.
 - Evidence: the 2 new tests fail on `18bfbc4`'s `lib/sentinel.py` ("FAILED (failures=1)" each); with the change "Ran 281 tests ... OK"; `ruff check`, `atlas.py check`, `claude plugin validate`, `validate.sh`, catalog diff: clean, run once.
 - The AUDITORS of LAUNCH E-256 examine `5acb026`, not this commit.
+
+### E-259 · 2026-12-14T17:17:01Z · AUDIT · orchestrator
+
+- Report of SUB-AGENT `739e8737fe554840ae1bf9274d3664c6` (LAUNCH E-256), saved as received: `audits/WU1-reaudit-4-F162-F174-E-256.md`. Commit audited: `5acb026`.
+- Earlier FINDINGS, by its table: F-163, F-164, F-167, F-172, F-129, F-97, F-99, F-142 do not reproduce by the written trigger or a new one. F-162 does not reproduce as a hang. F-165, F-168, F-171, F-174, F-24 reproduce inside the limits the user accepted (E-223). F-166, F-169, F-170, F-173 reproduce by a new trigger.
+- New FINDINGS (role: re-audit AUDITOR; report path above):
+  - F-175 · BLOCKER · `lib/sentinel.py` `protected()` · `a { b: url(i/*.png); c: "x<U+00A0>y"; }` in `a.css`: the string is changed · C1. Same fault as the automated review's; repaired in `fac9d9a` (E-258), which this AUDITOR did not test.
+  - F-176 · BLOCKER · `lib/sentinel.py` `stubs()` · `# rest<U+00A0>of the code here` and 9 more forms with a character that cleanup removes: not refused, the stub lands · C2.
+  - F-177 · BLOCKER · `lib/sentinel.py` `anchored()` · a folder inside the project with a `.sentinel` older than the session; `cd` into it; stop: only the "No record" message, then nothing · C4, C13.
+  - F-178 · FRAGILITY · `BACKGROUND` · 5 failure wordings not matched; no proof Claude Code prints them · C4.
+  - F-179 · FRAGILITY · `atlas.py` `check` · 800 KB page with 40,000 links: 6.16 to 9.32 s · the 5-second mark of the scope.
+  - F-180 · FRAGILITY · `atlas.py` · `<area href="missing.md">`: `check` exits 0 · C7.
+  - F-181 · DEFECT · `README.md` Trust section · "whatever Claude types" contradicts Limits · C8.
+  - F-182 · STYLE · `README.md` Limits · the nested-string sentence omits `$(x)` and `\(x)` · C8.
+  - F-183 · STYLE · `README.md` · F-14 and F-24 are accepted limits that the README does not state · C8.
+  - F-184 · STYLE · `tests/test_sentinel.py` · the `FourthAudit` test named in the scope passes at the parent `b0455a4` · C9.
+- The second report (F-148 to F-161, `a31a6e24eade4a59b3194a3aa6458223`) is not in yet.
+
+### E-260 · 2026-12-14T17:17:01Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- This trace was written after the edits, not before them (rule broken a third time).
+- Change, not yet committed when written:
+  - F-176: `stubs()` judges each line as it reads once cleaned (invisible characters removed, no-break spaces made plain).
+  - F-177: `anchored()` returns the folder the session began in whenever that folder still has `.sentinel`; a session that began in a folder with no goal and steps into an older one is not reported as a lost record.
+  - F-178: `BACKGROUND` also takes `Error: Command failed with exit code N`, an indented `Command timed out`, `Command exited with code N`. Not changed: `exit status 1` and `command not found`, which a passing command can print.
+  - F-180: `atlas.py` reads `src`, `href` and `poster` of any HTML tag; `SKILL.md` says so.
+  - F-181, F-182, F-183: `README.md` sentences.
+  - Automated review of `6a88903`, JSX text with a back quote: rejected, not caused by the glob change (`<p>a \`x\`</p>` behaves the same with no glob); stated as a limit in `README.md`, commit `3dbfb36`.
+- Not changed: F-179 (no hook budget is passed; left as FRAGILITY for the user), F-184 (the named test belongs to an earlier commit; no repair rests on it).
+- Evidence so far: `SixthAudit` and `SixthAuditAtlas`, "Ran 48 tests ... OK". Whole suite and the parent run: next entry.
+
+### E-261 · 2026-12-14T17:23:03Z · TRACE · builder
+
+- Evidence for E-260, version 0.6.4:
+  - Whole suite, run twice: "Ran 283 tests in 159.389s OK", "Ran 283 tests in 148.917s OK".
+  - `ruff check` "All checks passed!"; `atlas.py check` exit 0; `claude plugin validate` "Validation passed with warnings"; `validate.sh` "0 error(s), 0 warning(s), 26 note(s)"; `git diff --exit-code docs/` exit 0: each run twice.
+  - With `lib/sentinel.py` and `atlas.py` of the parent `3dbfb36`: the 2 new tests and the 2 lengthened ones fail (`test_a_placeholder_hidden_by_a_character_that_cleanup_removes_is_refused` FAIL, `test_a_nested_project_does_not_take_the_gate_from_the_first` ERROR, `test_more_of_claude_codes_words_for_a_failure_are_not_a_proof` FAIL, `test_more_tags_are_read_and_code_may_follow_a_heading` FAIL).
+- No FINDING is FIXED by this entry: none has been re-run by an AUDITOR that did not raise it.

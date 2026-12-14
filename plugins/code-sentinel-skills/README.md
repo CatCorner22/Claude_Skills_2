@@ -72,7 +72,8 @@ A project's files can name commands to run. So the plugin runs none of them unti
 
 Trust ends by itself when a `verify:` line in `.sentinel/GOAL.md` is added, removed, or changed.
 Trust you give while a Claude Code session is open counts from the next session: in the open
-session the plugin still runs none of the project's commands, whatever Claude types.
+session the plugin still runs none of the project's commands, unless Claude rewrites the plugin's
+own records (see Limits).
 The record is `~/.config/code-sentinel/trust.json`, outside every project. Claude Code asks you
 before Claude may edit `.sentinel/GOAL.md` or `.sentinel/config.json`, or touch the trust record
 or the plugin's own state, and before a Bash command that names `.sentinel/` and is not a plain
@@ -88,7 +89,7 @@ session, and when a file that a proof command names, or its build file (`Makefil
 - The hooks fix characters only. They report logic problems; Claude fixes them.
 - Invisible characters inside a string stay as written: they may be string data. Outside a string
   they go, between 2 strings on one line too. A line the scanner can misread is left whole: one
-  with code set inside a string (`${x}`, `#{x}`, `{x}`), one that leaves a string open, and one
+  with code set inside a string (`${x}`, `#{x}`, `{x}`, `$(x)`, `\(x)`), one that leaves a string open, and one
   with a back quote in a language that gives it no string. A joiner between 2 letters stays,
   because it can be part of a name.
 - Markdown, HTML and YAML keep invisible characters and non-breaking spaces everywhere, because
@@ -139,11 +140,15 @@ session, and when a file that a proof command names, or its build file (`Makefil
   start of a template string, so the lines after it are treated as string data: they are not
   cleaned, and a placeholder comment or conflict marker in them is not refused.
 - A `GOAL.md` over 200,000 bytes is not read; the Stop gate blocks and names it.
-- A session is governed by the goal of the folder it began in. A `.sentinel/` folder that appears
-  during the session, in a new subfolder or in a git worktree made beside the project, does not
-  take over: otherwise Claude could make an empty goal and stop there. Edits in such a worktree
-  are judged by the first folder's proof commands. Start a new session in the worktree to have
-  its own goal govern.
+- A session is governed by the goal of the folder it began in, whatever folder Claude steps into:
+  a nested project with its own `.sentinel/`, a `.sentinel/` that appears during the session, a
+  git worktree made beside the project. Otherwise Claude could step into a folder with an empty
+  goal and stop there. Edits in such a folder are judged by the first folder's proof commands.
+  Start a new session in it to have its own goal govern. Only a session that began in a folder
+  with no goal takes the goal of a folder that had one before the session.
+- The trust and untrust commands are in `commands/`, not `skills/`, and the pattern that reads a
+  `verify:` line is written twice, in `lib/sentinel.py` and in `atlas.py`; a test holds the 2
+  equal.
 - At Stop you are told when a file that a proof command names changed, or a file under a folder
   it names, or its build file. Files that such a script loads in turn are not followed.
 - A YAML file over 500,000 bytes is not parsed after an edit; the hook says so.

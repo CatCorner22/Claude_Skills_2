@@ -89,5 +89,5 @@ own rather than in a cache you may not realise is disposable.
 - `... atlas.py refresh [dir]`: rebuilds the generated blocks; prints problems; exits 1 if any.
 - `... atlas.py check [dir]`: writes nothing; exits 1 if a block is stale or anything is broken.
 - Links it reads: Markdown links, images and reference definitions, and in HTML the `src`, `href`
-  and `poster` of `img`, `a`, `video`, `audio`, `source`, `track`, `link`, `script`, `iframe` and
-  `embed`, `srcset`, and the `data` of `object`. No other tag is read.
+  and `poster` of any tag, the `srcset` of `img` and `source`, and the `data` of `object`. No
+  other attribute is read.

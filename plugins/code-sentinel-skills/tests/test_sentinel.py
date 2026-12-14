@@ -2107,6 +2107,28 @@ class SixthAudit(ThirdAudit):
         (side / ".sentinel").mkdir(parents=True)
         self.assertEqual((self.hook("stop", cwd=str(side)) or {}).get("decision"), "block")
 
+    def test_a_placeholder_hidden_by_a_character_that_cleanup_removes_is_refused(self):
+        for text in (
+            "# rest\u00a0of the code here\n",
+            "# rest of the code here\u200b\n",
+            "# ...\u200b existing code ...\nx = 1\n",
+            "# sn\u00adip\nx = 1\n",
+            "\u200b# rest of the code here\n",
+            "# snip\ufeff\nx = 1\n",
+        ):
+            self.assertEqual(self.decision("a.py", text), "deny", repr(text))
+        self.assertNotEqual(self.decision("a.py", 's = "# rest\u00a0of the code here"\n'), "deny")
+
+    def test_a_nested_project_does_not_take_the_gate_from_the_first(self):
+        (self.cwd / "sub" / ".sentinel").mkdir(parents=True)  # older than the session
+        time.sleep(1.1)
+        self.goal("false", trust=False)
+        self.write("a.py", "x = 1\n")
+        for _ in range(2):
+            out = self.hook("stop", cwd=str(self.cwd / "sub"))
+            self.assertEqual(out["decision"], "block")
+            self.assertNotIn("No record of this session", json.dumps(out))
+
     def test_a_goal_file_too_long_to_be_one_is_named_not_printed(self):
         self.goal("false", trust=False)
         self.write("a.py", "x = 1\n")
@@ -2125,6 +2147,9 @@ class SixthAudit(ThirdAudit):
             {"stdout": "Exit code: 1"},
             {"stdout": "<error>Exit code 1</error>"},
             {"stdout": "[Request interrupted by user for tool use]"},
+            {"stderr": "Error: Command failed with exit code 1"},
+            {"stdout": "  Command timed out after 2m 0s"},
+            {"stdout": "Command exited with code 1"},
         ):
             self.bash("test -f ok.txt", **response)
             self.assertEqual((self.hook("stop") or {}).get("decision"), "block", response)
@@ -2152,6 +2177,7 @@ class SixthAuditAtlas(ThirdAuditAtlas):
             "<script src='missing.js'></script>",
             "<iframe src='missing.html'></iframe>",
             "<embed src='missing.pdf'>",
+            "<area href='missing.md'>",
         ):
             self.assertIn("PAGE.md", self.page(f"# Top\n\n{text}\n"), text)
         self.assertNotIn("PAGE.md", self.page("# Top\n\n## H\n    [a](missing.md)\n"))

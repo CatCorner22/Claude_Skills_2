@@ -43,7 +43,8 @@ ATTRS = r"""(?:[^>"']|"[^"]{0,2000}"|'[^']{0,2000}'){0,200}?"""  # a `>` inside 
 MATH_LEAD = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?")  # what may stand before `$$`: quote and list marks
 WRAP = re.compile(r"[\t\r\n]")  # a browser drops these from a URL, so a wrapped value is one address
 HTML_TAG = re.compile(
-    rf"""<(img|a|video|audio|source|track|link|script|iframe|embed|object)\b({ATTRS})/?>""", re.IGNORECASE
+    rf"""<([A-Za-z][\w-]{{0,40}})\b({ATTRS})/?>""",
+    re.IGNORECASE,  # `src` and `href` of any tag are read
 )
 MEDIA = ("img", "video", "audio", "source", "track")  # what these name is listed with the screenshots
 ATTR = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))""")  # each attribute in turn, with its value

@@ -55,7 +55,8 @@ TRUST_CMD = re.compile(
 # mentions a background is not this.
 BACKGROUND = re.compile(
     r"^(?:The )?Command\b[^\n]{0,200}\b(?:moved to|running in)(?: the)? background"
-    r"|^(?:The )?Command (?:timed out|failed with exit code [1-9]|was (?:interrupted|cancelled|canceled|killed))"
+    r"|^[ \t]*(?:Error: )?(?:The )?Command (?:timed out|(?:failed with exit|exited with) code [1-9]"
+    r"|was (?:interrupted|cancelled|canceled|killed))"
     r"|^[ \t]*(?:<error>)?Exit code:? [1-9]\d*[ \t]*(?:</error>[ \t]*)?$|^\[Request interrupted",
     re.IGNORECASE | re.MULTILINE,
 )
@@ -207,7 +208,13 @@ def stubs(text, ends=True, key=None):
     for number, line in enumerate(lines):
         pos += 1
         start, pos = pos, pos + len(line)
-        if len(line) > MAX_STUB or not (hit := COMMENT.search(line)):
+        if len(line) > MAX_STUB:
+            continue
+        kept = None
+        if ODD.search(line):  # judged as it will read once cleaned: `# rest<U+00A0>of the code here` is a stub
+            kept = [at for at, char in enumerate(line) if not GONE.match(char)]
+            line = SPACE.sub(" ", "".join(line[at] for at in kept))
+        if not (hit := COMMENT.search(line)):
             continue
         if hit.group(0) == "--" and key in HASH | SLASH:
             continue  # `--` opens no comment there: `echo --- snip ---`
@@ -243,7 +250,7 @@ def stubs(text, ends=True, key=None):
                 continue
         elif not (alone and named and (REST_OF.fullmatch(said) or GO_HERE.fullmatch(said))):
             continue
-        yield start + hit.start(), line[hit.start() :].strip()
+        yield start + (kept[hit.start()] if kept else hit.start()), line[hit.start() :].strip()
 
 
 # A line that names `verify` as its label, in a form the reader below does not take: `verify :`, `Proof (verify):`.
@@ -1714,6 +1721,9 @@ def project_dir(ev):
     return anchored(near, ev.get("session_id"))
 
 
+moved = False  # the session began in another folder than the one that governs now
+
+
 def anchored(near, session):
     """The governing folder, kept from a `.sentinel/` made during the session in a folder that did not govern first.
 
@@ -1731,8 +1741,13 @@ def anchored(near, session):
             break
         except (OSError, ValueError, KeyError, TypeError, RecursionError):
             continue
+    global moved
     if root is None:
         root, began, known = near, time.time(), []
+    elif near != root:
+        if os.path.lexists(os.path.join(root, ".sentinel")):
+            return root  # the session keeps the goal it began with, whatever folder Claude steps into
+        moved = True  # it began in a folder with no goal: one that was there before the session governs
     try:
         if near not in known:
             # `lstat`: a link made in the session to an old folder is new, whatever the age of the folder.
@@ -1781,7 +1796,8 @@ def hook(name):
         before = load_state(cwd, session)
     state = copy.deepcopy(before)
     mark = edited_mark(cwd, session)
-    if name != "session-start" and before["base"] is None and not os.path.lexists(mark.with_name(mark.name + ".base")):
+    known = moved or before["base"] is not None or os.path.lexists(mark.with_name(mark.name + ".base"))
+    if name != "session-start" and not known:
         # Every session opens with `session-start`. No record of it: the records were lost, or deleted.
         state["lost"], state["edits"] = "yes", max(state["edits"], 1)
     start = {
