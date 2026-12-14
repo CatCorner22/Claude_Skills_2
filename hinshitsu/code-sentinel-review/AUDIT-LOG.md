@@ -3207,3 +3207,12 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Lens: structural integrity
 - Work unit: WU-1
 - Plan, before the edits: judge test-file names on the path relative to the session folder; exempt only Markdown, HTML and other textual profiles and YAML from the filler refusal; correct `hooks-and-config.md`. Each with a test that fails at `a4eb303`. Version 0.6.8.
+
+### E-289 · 2026-12-14T20:15:13Z · LAUNCH · orchestrator
+
+- Role: eighth re-audit (rule 14.3(a)) of F-210 to F-216, F-218 to F-221, F-223, F-225 and the 3 faults of E-287, by 1 AUDITOR that did not raise them and did not build
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-reaudit-8-F210-F225.md`
+- Commit under review: 4ee0477fdf9da53d6b18ed37a1a0556bd75d3fdc
+- SUB-AGENT identifier: 7e983f22eb5d4a1584cc1255b34b40f3
+- Report: `audits/WU1-reaudit-8-F210-F225-E-289.md`
