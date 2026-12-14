@@ -745,23 +745,27 @@ def post_bash(ev, cwd, state, cfg):
 
 def rust_edition(path, cwd):
     """The edition of the package a file is in, as Cargo reads it; 2021 when no Cargo.toml says."""
-    want = "package"  # then "workspace.package", once the package says it inherits
+    inherits = False
     for folder in Path(path).resolve().parents:
         try:
             lines = (folder / "Cargo.toml").read_text(encoding="utf-8").splitlines()
         except OSError:
             lines = []
-        section, sections = "", set()
+        section, named, sections = "", {}, set()
         for line in lines:
             if head := re.match(r"\s*\[([^\]]+)\]", line):
                 section = head.group(1).strip()
                 sections.add(section)
-            elif section == want and (hit := re.match(r'\s*edition\s*=\s*"(\d{4})"', line)):
-                return hit.group(1)
-            elif section == want == "package" and re.match(r"\s*edition(\.workspace\s*=|\s*=\s*\{)", line):
-                want = "workspace.package"
-        if want == "package" and "package" in sections:
-            return "2015"  # Cargo's edition for a package that names none
+            elif hit := re.match(r"""\s*edition\s*=\s*["'](\d{4})["']""", line):
+                named[section] = hit.group(1)
+            elif section == "package" and re.match(r"\s*edition(\.workspace\s*=|\s*=\s*\{)", line):
+                named[section] = None  # the package takes its workspace's edition
+        if not inherits and "package" in sections:
+            if named.get("package", "2015"):  # 2015: Cargo's edition for a package that names none
+                return named.get("package", "2015")
+            inherits = True
+        if inherits and "workspace.package" in named:
+            return named["workspace.package"]
         if folder == Path(cwd).resolve():
             break
     return "2021"

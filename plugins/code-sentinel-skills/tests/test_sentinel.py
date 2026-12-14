@@ -791,6 +791,11 @@ class Atlas(Project):
         self.assertEqual(self.run_atlas("refresh", "--no-git").returncode, 0)
         done = self.run_atlas("check")
         self.assertEqual((done.returncode, done.stderr), (0, ""))
+        mind = self.cwd / "docs" / "atlas" / "MINDMAP.md"
+        mind.write_text(mind.read_text().replace("<!-- atlas:begin mindmap -->", ""))
+        gone = self.run_atlas("refresh", "--no-git")
+        self.assertEqual(gone.returncode, 1)
+        self.assertIn("missing `<!-- atlas:begin mindmap -->` block", gone.stderr)
 
     def test_trust_with_no_folder_picks_the_project_the_hooks_pick(self):
         self.goal("true", trust=False)
