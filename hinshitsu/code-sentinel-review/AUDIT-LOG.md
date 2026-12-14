@@ -3195,3 +3195,15 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - F-208, F-209 · pattern-based placeholder detection lets some model-style stubs through (for example `# TODO: implement the rest` after partial code, and a stand-in `return None` after "other methods go here"). Status: OVERRULED by the USER as a KNOWN LIMIT.
   - F-217 · a link inside inline `$...$` math is checked as a link; only `$$` blocks count as math. Status: OVERRULED by the USER as a KNOWN LIMIT.
   - F-222 · a bare `# ...` comment is refused as a placeholder, even where it was meant as an ellipsis. Status: OVERRULED by the USER as a KNOWN LIMIT.
+
+### E-287 · 2026-12-14T19:58:13Z · REPAIR · builder
+
+- Commit `a4eb303` repairs F-210 to F-216, F-218 to F-221, F-223, F-225 (plan: E-281, E-285) and states F-208, F-209, F-217, F-222 as KNOWN LIMITS in `README.md` (E-286). Version 0.6.7.
+- Evidence, copied to `evidence/builder/`: `parent-run-E281.txt` (12 new tests, each run alone at parent `864507c`: 12 expected failures, "Expectation mismatches: none"); `checks-E281-run1.txt`, `checks-E281-run2.txt` (346 tests OK both runs; `ruff check` "All checks passed!"; atlas check, `claude plugin validate`, `validate.sh`, catalog and `git diff --exit-code docs/` exit 0 both runs). Repository-wide `ruff format --check` exits 1 on 66 files outside this plugin; the plugin scope is formatted (25 files). It is not one of the C9 commands.
+- Orchestrator's diff review found 3 faults in `a4eb303`, repaired next (TRACE below). F-225's test-file rule reads directory names in the absolute path, so a project under a folder named `tests` flags every file. F-210's exemption also covers JSX files, so a filler name in a `.jsx` file is no longer refused. `references/hooks-and-config.md` still says "no packages".
+
+### E-288 · 2026-12-14T19:58:13Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- Plan, before the edits: judge test-file names on the path relative to the session folder; exempt only Markdown, HTML and other textual profiles and YAML from the filler refusal; correct `hooks-and-config.md`. Each with a test that fails at `a4eb303`. Version 0.6.8.
