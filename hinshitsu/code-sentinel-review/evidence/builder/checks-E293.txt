@@ -1,0 +1,338 @@
+
+=== Sentinel suite ===
+.........................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 361 tests in 205.737s
+
+OK
+F-214 a.css pre-edit: 0.384s
+F-214 a.c pre-edit: 0.387s
+F-214 a.js pre-edit: 0.410s
+F-214 a.sql pre-edit: 0.395s
+F-214 a.go pre-edit: 0.407s
+F-205 Atlas check: 1.001s; stderr lines=201
+F-205 Atlas refresh: 0.998s; stderr lines=201
+F-186 pre-bash sentinel: 0.138s
+F-186 pre-bash code-sentinel: 0.070s
+F-186 pre-bash echo-comment: 0.072s
+F-186 pre-bash sed-comment: 0.071s
+F-185 YAML 100000 chars: 0.041s
+F-185 YAML 50007 chars: 0.021s
+F-190 Atlas repeated links: 0.358s
+F-190 Atlas srcset: 0.807s
+PASS (exit 0)
+
+=== Ruff check ===
+All checks passed!
+PASS (exit 0)
+
+=== Ruff format check ===
+25 files already formatted
+PASS (exit 0)
+
+=== Atlas check ===
+PASS (exit 0)
+
+=== Repository validation ===
+== Validating manifests ==
+OK:    .claude-plugin/marketplace.json (valid JSON)
+OK:    plugins/code-sentinel-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/coding-agent-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/collaboration-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/continuous-improvement-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-analytics-bi-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-tools-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/decision-science-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/deep-research-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/full-stack-dev-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/legal-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/machine-learning-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/math-foundations-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/metacognition-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/safety-and-reliability-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/writing-skills/.claude-plugin/plugin.json (valid JSON)
+
+== Validating skills ==
+OK:    end-in-mind
+OK:    language-guardrails
+OK:    project-atlas
+OK:    real-time-code-audit
+OK:    board-review
+NOTE:  chicken-little: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+NOTE:  chicken-little: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    chicken-little
+NOTE:  creative-workaround-genius: description is 978 chars (within 5% of the 1024 cap — watch future edits)
+OK:    creative-workaround-genius
+NOTE:  defect-epidemiology: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    defect-epidemiology
+OK:    git-and-code-review
+OK:    project-manager-qc
+OK:    prompt-engineering
+OK:    puppet-master
+OK:    rule-stress-testing
+OK:    software-archaeology
+OK:    soviet-space-graphite
+OK:    the-foreman
+OK:    writing-agent-skills
+NOTE:  disarming-elicitation: description is 977 chars (within 5% of the 1024 cap — watch future edits)
+OK:    disarming-elicitation
+NOTE:  meeting-design: description is 983 chars (within 5% of the 1024 cap — watch future edits)
+OK:    meeting-design
+OK:    design-of-experiments
+OK:    dmaic-problem-solving
+OK:    evolutionary-operation
+OK:    fmea
+NOTE:  measurement-systems-analysis: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    measurement-systems-analysis
+OK:    project-command-center
+OK:    root-cause-analysis
+OK:    ab-test-design
+OK:    assertion-evidence-deck
+NOTE:  causal-inference: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    causal-inference
+NOTE:  spreadsheet-modeling: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    spreadsheet-modeling
+OK:    statistical-inference
+OK:    survey-and-sampling-design
+OK:    csv-and-flat-file-wrangling
+OK:    data-file-hygiene
+OK:    duckdb-local-analytics
+OK:    pdf-data-extraction
+OK:    rest-api-data-pulls
+OK:    bayesian-updating
+NOTE:  competing-hypotheses-analysis: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    competing-hypotheses-analysis
+NOTE:  minority-report: description is 975 chars (within 5% of the 1024 cap — watch future edits)
+OK:    minority-report
+NOTE:  no-win-drills: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    no-win-drills
+OK:    pre-mortem
+OK:    rashomon-effect
+OK:    reference-class-forecasting
+NOTE:  tabletop-wargaming: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    tabletop-wargaming
+NOTE:  the-challenger: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    the-challenger
+OK:    weak-signal-navigation
+OK:    dna-ancestry-research
+OK:    dna-raw-data-audit
+NOTE:  medical-research-detective: description is 981 chars (within 5% of the 1024 cap — watch future edits)
+OK:    medical-research-detective
+OK:    video-source-audit
+OK:    backend-api-development
+OK:    database-and-orm
+NOTE:  deploy-and-operate: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    deploy-and-operate
+OK:    frontend-modern-ui
+OK:    full-stack-app-architecture
+OK:    lean-code-principles
+OK:    ml-in-production
+OK:    realtime-and-dynamic-features
+OK:    testing-strategy
+NOTE:  ui-and-ux-inspection: description is 974 chars (within 5% of the 1024 cap — watch future edits)
+OK:    ui-and-ux-inspection
+NOTE:  employment-law-issues: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    employment-law-issues
+NOTE:  legal-citation-research: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    legal-citation-research
+OK:    mscd-contract-drafting
+OK:    anomaly-detection
+OK:    feature-engineering
+OK:    ml-project-framing
+OK:    model-evaluation
+OK:    supervised-modeling
+OK:    time-series-forecasting
+OK:    units-and-dimensional-analysis
+OK:    hierarchical-memory-manager
+NOTE:  knowledge-crystallizer: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    knowledge-crystallizer
+OK:    reflective-learner
+NOTE:  break-glass-playbooks: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    break-glass-playbooks
+OK:    detection-system-tuning
+NOTE:  rebuild-rehearsal: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    rebuild-rehearsal
+OK:    reliability-engineering
+NOTE:  sortition-review: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+OK:    sortition-review
+NOTE:  split-tally-evidence: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    split-tally-evidence
+OK:    adams-plain-grade
+OK:    adams-smart-brevity
+NOTE:  explanation-design: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    explanation-design
+NOTE:  technical-documentation: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    technical-documentation
+
+== Summary: 0 error(s), 0 warning(s), 26 note(s) ==
+PASS (exit 0)
+
+=== Diff whitespace check ===
+PASS (exit 0)
+
+=== Plugin-file command labels ===
+plugins/code-sentinel-skills/skills/language-guardrails/SKILL.md:73:- (Claude Code only) `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" langs`: lists each language
+plugins/code-sentinel-skills/skills/language-guardrails/SKILL.md:75:- (Claude Code only) `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" langs --markdown`: prints the
+plugins/code-sentinel-skills/skills/real-time-code-audit/references/hooks-and-config.md:27:Each handler (Claude Code only) is `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" hook <name>`.
+plugins/code-sentinel-skills/skills/real-time-code-audit/SKILL.md:58:   python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" status
+plugins/code-sentinel-skills/skills/end-in-mind/SKILL.md:29:   cp "${CLAUDE_PLUGIN_ROOT}/skills/end-in-mind/assets/GOAL.template.md" .sentinel/GOAL.md
+plugins/code-sentinel-skills/skills/project-atlas/SKILL.md:28:   python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" init
+plugins/code-sentinel-skills/skills/project-atlas/SKILL.md:42:   python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" refresh
+plugins/code-sentinel-skills/skills/project-atlas/SKILL.md:51:   python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" check
+plugins/code-sentinel-skills/skills/project-atlas/SKILL.md:91:- (Claude Code only) `python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" init [dir]`:
+PASS (exit 0)
+
+=== Post-F-216 README wording follow-up ===
+
+=== DocsAudit current docs ===
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+PASS (exit 0)
+
+=== Ruff check after test edit ===
+All checks passed!
+PASS (exit 0)
+
+=== Ruff format check after test edit ===
+25 files already formatted
+PASS (exit 0)
+
+=== Repository validation after README edit ===
+== Validating manifests ==
+OK:    .claude-plugin/marketplace.json (valid JSON)
+OK:    plugins/code-sentinel-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/coding-agent-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/collaboration-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/continuous-improvement-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-analytics-bi-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-tools-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/decision-science-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/deep-research-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/full-stack-dev-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/legal-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/machine-learning-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/math-foundations-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/metacognition-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/safety-and-reliability-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/writing-skills/.claude-plugin/plugin.json (valid JSON)
+
+== Validating skills ==
+OK:    end-in-mind
+OK:    language-guardrails
+OK:    project-atlas
+OK:    real-time-code-audit
+OK:    board-review
+NOTE:  chicken-little: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+NOTE:  chicken-little: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    chicken-little
+NOTE:  creative-workaround-genius: description is 978 chars (within 5% of the 1024 cap — watch future edits)
+OK:    creative-workaround-genius
+NOTE:  defect-epidemiology: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    defect-epidemiology
+OK:    git-and-code-review
+OK:    project-manager-qc
+OK:    prompt-engineering
+OK:    puppet-master
+OK:    rule-stress-testing
+OK:    software-archaeology
+OK:    soviet-space-graphite
+OK:    the-foreman
+OK:    writing-agent-skills
+NOTE:  disarming-elicitation: description is 977 chars (within 5% of the 1024 cap — watch future edits)
+OK:    disarming-elicitation
+NOTE:  meeting-design: description is 983 chars (within 5% of the 1024 cap — watch future edits)
+OK:    meeting-design
+OK:    design-of-experiments
+OK:    dmaic-problem-solving
+OK:    evolutionary-operation
+OK:    fmea
+NOTE:  measurement-systems-analysis: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    measurement-systems-analysis
+OK:    project-command-center
+OK:    root-cause-analysis
+OK:    ab-test-design
+OK:    assertion-evidence-deck
+NOTE:  causal-inference: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    causal-inference
+NOTE:  spreadsheet-modeling: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    spreadsheet-modeling
+OK:    statistical-inference
+OK:    survey-and-sampling-design
+OK:    csv-and-flat-file-wrangling
+OK:    data-file-hygiene
+OK:    duckdb-local-analytics
+OK:    pdf-data-extraction
+OK:    rest-api-data-pulls
+OK:    bayesian-updating
+NOTE:  competing-hypotheses-analysis: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    competing-hypotheses-analysis
+NOTE:  minority-report: description is 975 chars (within 5% of the 1024 cap — watch future edits)
+OK:    minority-report
+NOTE:  no-win-drills: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    no-win-drills
+OK:    pre-mortem
+OK:    rashomon-effect
+OK:    reference-class-forecasting
+NOTE:  tabletop-wargaming: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    tabletop-wargaming
+NOTE:  the-challenger: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    the-challenger
+OK:    weak-signal-navigation
+OK:    dna-ancestry-research
+OK:    dna-raw-data-audit
+NOTE:  medical-research-detective: description is 981 chars (within 5% of the 1024 cap — watch future edits)
+OK:    medical-research-detective
+OK:    video-source-audit
+OK:    backend-api-development
+OK:    database-and-orm
+NOTE:  deploy-and-operate: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    deploy-and-operate
+OK:    frontend-modern-ui
+OK:    full-stack-app-architecture
+OK:    lean-code-principles
+OK:    ml-in-production
+OK:    realtime-and-dynamic-features
+OK:    testing-strategy
+NOTE:  ui-and-ux-inspection: description is 974 chars (within 5% of the 1024 cap — watch future edits)
+OK:    ui-and-ux-inspection
+NOTE:  employment-law-issues: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    employment-law-issues
+NOTE:  legal-citation-research: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    legal-citation-research
+OK:    mscd-contract-drafting
+OK:    anomaly-detection
+OK:    feature-engineering
+OK:    ml-project-framing
+OK:    model-evaluation
+OK:    supervised-modeling
+OK:    time-series-forecasting
+OK:    units-and-dimensional-analysis
+OK:    hierarchical-memory-manager
+NOTE:  knowledge-crystallizer: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    knowledge-crystallizer
+OK:    reflective-learner
+NOTE:  break-glass-playbooks: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    break-glass-playbooks
+OK:    detection-system-tuning
+NOTE:  rebuild-rehearsal: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    rebuild-rehearsal
+OK:    reliability-engineering
+NOTE:  sortition-review: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+OK:    sortition-review
+NOTE:  split-tally-evidence: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    split-tally-evidence
+OK:    adams-plain-grade
+OK:    adams-smart-brevity
+NOTE:  explanation-design: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    explanation-design
+NOTE:  technical-documentation: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    technical-documentation
+
+== Summary: 0 error(s), 0 warning(s), 26 note(s) ==
+PASS (exit 0)
+
+=== Diff whitespace check after README edit ===
+PASS (exit 0)
