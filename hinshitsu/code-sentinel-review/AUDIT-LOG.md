@@ -2979,3 +2979,40 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Role: fifth re-audit (rule 14.3(a)) of the repairs in commits `fac9d9a` and `da33b62` (F-175 to F-183), by 1 AUDITOR that did not raise the FINDINGS and did not build.
 - Scope: `prompts/S7-WU1-reaudit-5-F175-F183.md`.
 - SUB-AGENT identifier: recorded in the next entry, once the runtime gives it.
+
+### E-263 · 2026-12-14T17:39:28Z · LAUNCH · orchestrator
+
+- SUB-AGENT identifier for LAUNCH E-262: `967ef07b5cb84935a306151001f8cf98`.
+
+### E-264 · 2026-12-14T17:39:28Z · AUDIT · orchestrator
+
+- Report of SUB-AGENT `a31a6e24eade4a59b3194a3aa6458223` (LAUNCH E-256), saved as received: `audits/WU1-reaudit-4-F148-F161-E-256.md`. Commit audited: `5acb026`.
+- Earlier FINDINGS, by its table: F-148, F-153, F-159, F-160, F-140, F-142 do not reproduce. F-149, F-150, F-151, F-154, F-155 reproduce by variation. F-152 form 1, F-156, F-157, F-158, F-161, F-118, F-49, F-75 reproduce inside the limits the user accepted (E-223).
+- New FINDINGS (role: re-audit AUDITOR; report path above; numbers are the report's):
+  - F-185 · BLOCKER · `lib/sentinel.py` `YAML_BLOCK` · `y.yaml` = `"- " * 50000`: 15.9 s; `"a:\n" + " " * 100000 + "b"`: 31.1 s · C5 (report 1).
+  - F-186 · BLOCKER · `lib/sentinel.py` `TRUST_CMD` · `pre-bash` with `"sentinel " * 12000`: 11.2 s, timeout 5 s · C5, C12 (report 2).
+  - F-187 · BLOCKER · `lib/sentinel.py` `stubs()` · 22 of 66 sound comments refused, for example `f = open(p)  # (existing file)`, `CHOICES = [\n    1,\n    # ...\n]` · C2 (report 3).
+  - F-188 · DEFECT · `README.md`, cleanup · Hangul fillers stay in a Python name; in JavaScript `const {a, <U+3164>} = o;` becomes `const {a, } = o;` · C8, C1 (report 4).
+  - F-189 · FRAGILITY · `BACKGROUND` · `Killed`, `Error: Exit code 1`, `<tool_use_error>`, `Permission to use Bash has been denied.` and 4 more count as proof · C4 (report 5).
+  - F-190 · FRAGILITY · `atlas.py` `check` · `srcset` of 100,000 parts 19.1 s; 60,000 links 9.9 s · C5 at risk (report 6). Same fault as F-179.
+  - F-191 · DEFECT · `atlas.py` · a link in indented code after a Setext underline or a `---` rule is reported · C7 (report 7). Tags not read: a stated limit, now repaired by F-180.
+  - F-192 · DEFECT · `README.md` Limits · "deletes code-sentinel's own files under `~/.config` ... gets no prompt" is false for a command that spells out the folder · C8 (report 8).
+  - F-193 · FRAGILITY · `anchored()` · a folder with an older `.sentinel/` takes the gate · C4 (report 9). Same fault as F-177, repaired in `da33b62`.
+  - F-194 · FRAGILITY · `lib/sentinel.py` cleanup of Python · `x = ` + `"not " * 400000`: exit 1, `MemoryError` · C5, C1 (report 10).
+  - Report 11 (C1 and C2 as written against the accepted limits) and report 12 (F-14, F-24): accepted limits, no FINDING.
+
+### E-265 · 2026-12-14T17:39:28Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- Plan, written before the edits:
+  - F-185: `YAML_BLOCK` is tried only on a line that ends in a block mark (`[|>][-+0-9]*`, then an optional comment); such a line over 1,000 characters counts as a block without the regex.
+  - F-186: the 2 slow parts of `TRUST_CMD` become a function that finds the first `sentinel` word and then a later word `trust` or `untrust`, in 1 pass; a test compares it with the old pattern on short commands.
+  - F-187: a comment after code on its line is never a placeholder; a bare `...` is not one after a comment line, a line that ends in `,`, or a list item `- `. The forms with no mark (`# Other tests go here`) stay refused: the builder's documented choice.
+  - F-188: Hangul fillers are no longer removed; outside strings in a code file they are refused, as an invisible name can be made of one.
+  - F-189: `BACKGROUND` takes `Killed`, `Error: Exit code N`, `<tool_use_error>`, `Permission to use ... has been denied`, `The user doesn't want to proceed with this tool use`.
+  - F-190: `atlas.py` resolves each distinct target once and splits `srcset` without a regex.
+  - F-191: indented code after a Setext underline or a rule is code.
+  - F-192: `README.md` sentence.
+  - F-194: `MemoryError` is caught wherever Python source is parsed; cleanup then leaves the text whole.
+  - F-193: no change; repaired with F-177 in `da33b62`.
