@@ -316,7 +316,7 @@ REGEX_AHEAD = re.compile(
 HEREDOCS = {  # ruby: `list << item` is a method call, so the tag must touch `<<` and be upper case
     "shell": re.compile(r"<<(?!<)-?[ \t]*([\"']?)\\?([A-Za-z_]\w*)\1"),
     "dockerfile": re.compile(r"<<-?([\"']?)([A-Za-z_]\w*)\1"),
-    "terraform": re.compile(r"<<[-~]?()([A-Za-z_]\w*)"),
+    "terraform": re.compile(r"<<[-~]?()([A-Za-z_][\w-]*)"),
     "php": re.compile(r"<<<[ \t]*([\"']?)([A-Za-z_]\w*)\1"),
     "ruby": re.compile(r"<<[-~]([\"'`]?)([A-Za-z_]\w*)\1|<<([\"'`]?)([A-Z_][A-Z0-9_]*)\3"),
 }
@@ -450,7 +450,11 @@ def protected(text, key):
         elif key in HEREDOCS and text.startswith("<<", i) and (hit := HEREDOCS[key].match(text, i)):
             body = text.find("\n", i) % (size + 1)
             tag = re.escape(hit.group(2) or hit.group(4))  # the end: a line that is the tag and nothing else
-            end = {"ruby": rf"^[ \t]*{tag}[ \t]*$", "terraform": rf"^[ \t]*{tag}[ \t]*$", "php": rf"^[ \t]*{tag}\b"}
+            end = {
+                "ruby": rf"^[ \t]*{tag}[ \t]*$",
+                "terraform": rf"^[ \t]*{tag}[ \t]*$",
+                "php": rf"^[ \t]*{tag}(?![\w\x80-\U0010ffff])",
+            }
             close = re.compile(end.get(key, rf"^\t*{tag}$"), re.MULTILINE).search(text, body)
             i = guard(min(body, size), close.end() if close else size)
         else:

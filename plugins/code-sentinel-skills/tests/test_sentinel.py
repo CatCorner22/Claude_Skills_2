@@ -1272,6 +1272,11 @@ class SecondAudit(Project):
             ("php", "<?php\n$x = <<<EOT\n  a  \n  EOT;\n$y = 1;  \n"),
         ):
             self.assertEqual(whole(text, key), text.replace("1  \n", "1\n").replace("1;  \n", "1;\n"), key)
+        for key, text in (
+            ("terraform", "x = <<EOT-X\n  EOT\n  a  \nEOT-X\n"),
+            ("php", "<?php\n$x = <<<EOT\nEOT\u2014 a  \n  b  \nEOT;\n"),
+        ):
+            self.assertEqual(whole(text, key), text, key)
 
     def test_a_placeholder_on_a_crlf_line_is_refused(self):
         self.assertEqual(self.decision("b.py", "x = 1\r\n# ... rest of the code here\r\ny = 2\r\n"), "deny")
