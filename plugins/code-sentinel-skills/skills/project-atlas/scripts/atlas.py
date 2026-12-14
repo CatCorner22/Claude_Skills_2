@@ -315,13 +315,13 @@ def slug(title):
 
 
 def anchors(text):
-    """Every fragment a page answers to: its headings, numbered when repeated, and its `id=` and `name=`."""
+    """(heading fragments, numbered when repeated; `id=` and `name=` as written): a browser matches an id by case."""
     seen, found = Counter(), set()
     for hashes, title, under_title, _ in HEADING.findall(text):
         name = slug(title if hashes else under_title)
         found.add(f"{name}-{seen[name]}" if seen[name] else name)
         seen[name] += 1
-    return found | {hit.group(1).lower() for hit in ANCHOR.finditer(text)} | {""}
+    return found | {""}, {hit.group(1) for hit in ANCHOR.finditer(text)}
 
 
 def hide(text):
@@ -464,7 +464,8 @@ def scan(atlas):
         for hit in URL.finditer(text):
             cites.append(f"| <{hit.group(0).rstrip('.,;:')}> | {name}:{line_of(text, hit.start())} |")
     for where, file, target in jumps:  # a fragment must name a heading or an anchor of the page it points at
-        if (found := marks.get(file.resolve())) is not None and unquote(target.split("#", 1)[1]).lower() not in found:
+        part = unquote(target.split("#", 1)[1])
+        if (found := marks.get(file.resolve())) is not None and part.lower() not in found[0] and part not in found[1]:
             problems.append(f"{where}: broken link -> {target} (no such heading)")
     used = "\n".join(shots)
     assets = atlas / "assets"
