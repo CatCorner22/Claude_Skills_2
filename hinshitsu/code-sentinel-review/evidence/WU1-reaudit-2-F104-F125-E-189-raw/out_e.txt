@@ -1,0 +1,87 @@
+== F-111 as written
+a.py in='\ufeff<<<<<<< HEAD\nx = 1\n' decision=deny reason='[code-sentinel] Blocked before write to /tmp/cs__17shhdg/proj/a.py: merge conflict marker (line 1 of the new text). Resolve the co\u2026(+42)' updated=None
+a.py in='x = 1\r<<<<<<< HEAD\ry = 2\r' decision=deny reason='[code-sentinel] Blocked before write to /tmp/cs_1ij7svff/proj/a.py: merge conflict marker (line 1 of the new text). Resolve the co\u2026(+42)' updated=None
+== F-111 variations
+b.py in='\u200b<<<<<<< HEAD\nx = 1\n' decision=deny reason='[code-sentinel] Blocked before write to /tmp/cs_1t0jqjrn/proj/b.py: merge conflict marker (line 1 of the new text). Resolve the co\u2026(+42)' updated=None
+c.py in='x = 1\n\xa0>>>>>>> theirs\n' decision=None reason='' updated='x = 1\n >>>>>>> theirs\n'
+d.py in='x = 1\n <<<<<<< HEAD\n' decision=None reason='' updated=None
+e.js in='a\n\ufeff\u200b=======\nb\n' decision=None reason='' updated='a\n=======\nb\n'
+f.py in='x = 1\r\n<<<<<<< HEAD\r\ny = 2\r\n=======\r\n>>>>>>> t\r\n' decision=deny reason='[code-sentinel] Blocked before write to /tmp/cs_qu643117/proj/f.py: merge conflict marker (line 2 of the new text). Resolve the co\u2026(+42)' updated=None
+g.py in='x = 1\n\t<<<<<<< HEAD\n' decision=None reason='' updated=None
+h.py in='x = 1\n\x0c<<<<<<< HEAD\n' decision=None reason='' updated=None
+i.py in='x = 1\n\u2028<<<<<<< HEAD\ny\n' decision=None reason='' updated=None
+j.py in='x = 1\n\x0b>>>>>>> t\n' decision=None reason='' updated=None
+k.py in='x = 1\n<<<<<<<\xa0HEAD\n' decision=None reason='' updated='x = 1\n<<<<<<< HEAD\n'
+l.py in='x = 1\n<<<<<<<\tHEAD\n' decision=None reason='' updated=None
+m.py in='x = 1\n\xad<<<<<<< HEAD\n' decision=deny reason='[code-sentinel] Blocked before write to /tmp/cs_ysho46bs/proj/m.py: merge conflict marker (line 2 of the new text). Resolve the co\u2026(+42)' updated=None
+n.py in='x = 1\n|||||||\u200b base\n' decision=None reason='' updated='x = 1\n||||||| base\n'
+o.py in='x = 1\n=======\ny = 2\n' decision=None reason='' updated=None
+p.py in='x = 1\n\x85<<<<<<< HEAD\n' decision=None reason='' updated=None
+q.py in='"""Title\n=======\n"""\nx = 1\n' decision=None reason='' updated=None
+r.rst.py in='x = 1\n# Title\n# =======\n' decision=None reason='' updated=None
+s.py in='x = 1\n\x1c<<<<<<< HEAD\n' decision=None reason='' updated=None
+== F-50 as written (12 texts)
+c1.py in='def f():\n    # The existing implementation remains unchanged\n    return 1\n' decision=None reason='' updated=None
+c2.py in='# Remaining functions are defined here\nx = 1\n' decision=None reason='' updated=None
+c3.sql in='-- Existing functions remain unchanged\nselect 1;\n' decision=None reason='' updated=None
+c4.js in='// Previous implementation kept here\nlet a = 1;\n' decision=None reason='' updated=None
+c10.py in='# The rest of the file is generated ...\nx = 1\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_vqnqxerf/proj/c10.py: placeholder instead of real code (line 1 of the new text): '\u2026(+87)" updated=None
+c11.c in='/* existing code unchanged */\nint x;\n' decision=None reason='' updated=None
+c13.rb in='# Previous logic as above\nx = 1\n' decision=None reason='' updated=None
+c6.py in='HELP = """\n# rest of the code here\n"""\n' decision=None reason='' updated=None
+c7.py in='DIFF = """\n<<<<<<< ours\n"""\n' decision=None reason='' updated=None
+c8.sh in='cat <<EOF\n>>>>>>> quoted mail\nEOF\n' decision=None reason='' updated=None
+c14.css in='.sk-loading-spinner-container-wrapper-element { color: red; }\n' decision=None reason='' updated=None
+c15.py in="url = 'https://example.com/sk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n" decision=None reason='' updated=None
+== F-112 as written
+p1.sql in='-- ... remaining queries unchanged\nselect 1;\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_56mau5l6/proj/p1.sql: placeholder instead of real code (line 1 of the new text): '\u2026(+82)" updated=None
+p2.py in='# ... (rest of file unchanged)\nx = 1\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_lultk5w8/proj/p2.py: placeholder instead of real code (line 1 of the new text): '#\u2026(+77)" updated=None
+p3.py in='# ... keep existing code\nx = 1\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_lmg7wi8v/proj/p3.py: placeholder instead of real code (line 1 of the new text): '#\u2026(+71)" updated=None
+p4.jsx in='const A = () => (<div>\n{/* ... rest of the component ... */}\n</div>);\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_wkhnjs1p/proj/p4.jsx: placeholder instead of real code (line 2 of the new text): '\u2026(+85)" updated=None
+p5.py in='# Rest of the functions remain unchanged.\nx = 1\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_tg7upy2q/proj/p5.py: placeholder instead of real code (line 1 of the new text): '#\u2026(+88)" updated=None
+p6.py in='def f():\n    # ...\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_5ijlhvua/proj/p6.py: placeholder instead of real code (line 2 of the new text): '#\u2026(+52)" updated=None
+p7.js in='// ... existing code ...\nlet a = 1;\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_e4nmbblz/proj/p7.js: placeholder instead of real code (line 1 of the new text): '/\u2026(+71)" updated=None
+p8.py in='# rest of the code here\nx = 1\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_mds3___x/proj/p8.py: placeholder instead of real code (line 1 of the new text): '#\u2026(+70)" updated=None
+p9.js in='// rest of code remains the same\nlet a = 1;\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_8b54f0us/proj/p9.js: placeholder instead of real code (line 1 of the new text): '/\u2026(+79)" updated=None
+== F-112/F-50 variations: stubs (expect deny)
+u1.py in='def f():\n    # \u2026 existing code \u2026\n    pass\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_qq18btv1/proj/u1.py: placeholder instead of real code (line 2 of the new text): '#\u2026(+66)" updated=None
+u2.ts in='// ...rest of file\nexport {};\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_0fi2md5u/proj/u2.ts: placeholder instead of real code (line 1 of the new text): '/\u2026(+65)" updated=None
+u3.py in='# [rest of the implementation]\n' decision=None reason='' updated=None
+u4.go in='// TODO: implement the rest of the logic here\n' decision=None reason='' updated=None
+u5.py in='    # ... (omitted for brevity)\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_nkt6rjr7/proj/u5.py: placeholder instead of real code (line 1 of the new text): '#\u2026(+74)" updated=None
+u6.js in='/* ... */\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_bzw06xmh/proj/u6.js: placeholder instead of real code (line 1 of the new text): '/\u2026(+56)" updated=None
+u7.py in='# existing imports ...\nimport os\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_oum1p2hu/proj/u7.py: placeholder instead of real code (line 1 of the new text): '#\u2026(+69)" updated=None
+u8.py in='# <rest of code unchanged>\n' decision=None reason='' updated=None
+u9.html.js in='<!-- ... rest of markup ... -->\n' decision=deny reason='[code-sentinel] Blocked before write to /tmp/cs_7rq5ahpn/proj/u9.html.js: placeholder instead of real code (line 1 of the new text\u2026(+83)' updated=None
+u10.py in='x = 1  # ... rest of the code\n' decision=None reason='' updated=None
+u11.java in='// (previous methods remain the same)\n' decision=None reason='' updated=None
+u12.py in='# Other methods go here\n' decision=None reason='' updated=None
+u13.py in='# ... same as before ...\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_vc8i6twy/proj/u13.py: placeholder instead of real code (line 1 of the new text): '\u2026(+72)" updated=None
+u14.rs in='// --- snip ---\n' decision=None reason='' updated=None
+u15.py in='# ... existing code unchanged ...\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_1qiwwji1/proj/u15.py: placeholder instead of real code (line 1 of the new text): '\u2026(+81)" updated=None
+u16.c in='// existing code unchanged\nint x;\n' decision=None reason='' updated=None
+u17.py in='# your code here\n' decision=None reason='' updated=None
+u18.py in='def f():\n    ...  # rest of implementation\n' decision=None reason='' updated=None
+u19.py in='# etc.\n' decision=None reason='' updated=None
+u20.php in='<?php\n// ... the remaining functions ...\n' decision=deny reason='[code-sentinel] Blocked before write to /tmp/cs_k4t7kywj/proj/u20.php: placeholder instead of real code (line 2 of the new text): \u2026(+83)' updated=None
+== F-112/F-50 variations: sound comments (expect no deny)
+o1.py in='x = lst[1:]  # the rest of the list ...\n' decision=None reason='' updated=None
+o2.py in='# Returns the remaining tests...\ndef f(): return 1\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_x3_1orqd/proj/o2.py: placeholder instead of real code (line 1 of the new text): '#\u2026(+79)" updated=None
+o3.js in='// Spread the rest: fn(a, ...rest)\nfn(a, ...rest);\n' decision=None reason='' updated=None
+o4.py in='# Wait for the previous query to finish...\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_mdxn1dut/proj/o4.py: placeholder instead of real code (line 1 of the new text): '#\u2026(+89)" updated=None
+o5.go in='// Loading existing file...\nfmt.Println(1)\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_m3f43q1n/proj/o5.go: placeholder instead of real code (line 1 of the new text): '/\u2026(+74)" updated=None
+o6.py in='# Keep the existing logic here: callers depend on it.\nx = 1\n' decision=None reason='' updated=None
+o7.py in="print('...')  # show the rest of the code path\n" decision=None reason='' updated=None
+o8.rs in='// The remainder of the file ... is parsed lazily.\n' decision=None reason='' updated=None
+o9.py in='# Ellipsis (...) marks omitted code in type stubs\nx: tuple[int, ...]\n' decision=None reason='' updated=None
+o10.ts in='// previous implementation ... was O(n^2); this one is O(n)\n' decision=None reason='' updated=None
+o11.py in='# The rest of the code here assumes UTC.\nx = 1\n' decision=None reason='' updated=None
+o12.py in='# existing tests ... still pass\n' decision=None reason='' updated=None
+o13.sh in='# ... or use the same as above\necho 1\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_6z2_as_7/proj/o13.sh: placeholder instead of real code (line 1 of the new text): '\u2026(+78)" updated=None
+o14.py in='# Unchanged since v1 ...\nx = 1\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_g2v4rnu9/proj/o14.py: placeholder instead of real code (line 1 of the new text): '\u2026(+72)" updated=None
+o15.py in='def f(*rest): ...\n' decision=None reason='' updated=None
+o16.js in='// The code here goes through the imports ... twice\n' decision=None reason='' updated=None
+o17.py in='# Read the rest of the file ...\ndata = fh.read()\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_inh6x5zd/proj/o17.py: placeholder instead of real code (line 1 of the new text): '\u2026(+79)" updated=None
+o18.py in='# Class methods ...\n# -----------------\ndef f(): return 1\n' decision=None reason='' updated=None
+o19.rb in='# ... as before, the functions are pure\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_w73aadag/proj/o19.rb: placeholder instead of real code (line 1 of the new text): '\u2026(+87)" updated=None
+o20.py in='# Process remaining imports...\nfor i in imports: load(i)\n' decision=deny reason="[code-sentinel] Blocked before write to /tmp/cs_hy0rvwih/proj/o20.py: placeholder instead of real code (line 1 of the new text): '\u2026(+78)" updated=None

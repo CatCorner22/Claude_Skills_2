@@ -1,0 +1,79 @@
+== F-109 as written
+Write sub/.sentinel/GOAL.md -> ask
+Write .SENTINEL/GOAL.md -> ask
+absolute gate path, cwd outside, no CLAUDE_PROJECT_DIR -> {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "[code-sentinel] Claude wants to change /tmp/cs_oiq9lqho/proj/.sentinel/GOAL.md, which s…(+381) 0
+stop cwd=sub -> {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- proof not run: `false`. Run exactly this command with the Bash tool, alone, unchanged, and in the foreground.\n- This project is not trusted, so code-sentinel runs none of its commands. The user can trust it with /code-sentinel-skills:trust."}
+== F-109 variations
+'sub/.sentinel/config.json' -> ask
+'.Sentinel/Goal.MD' -> ask
+'sub/deep/.sentinel/GOAL.md' -> ask
+'.sentinel/GOAL.md ' -> None
+'.sentinel/./GOAL.md' -> ask
+'x/../.sentinel/config.json' -> ask
+'.sentinel/goal.md.bak' -> None
+'.sentinel/GOAL.MD' -> ask
+Edit MultiEdit NotebookEdit on gate: ['ask', 'ask', 'ask']
+pre-bash "mkdir -p sub/.sentinel && echo '- verify: `true`' > sub/.sentinel/GOAL.md" -> ask
+pre-bash 'cd sub && mkdir .SENTINEL' -> ask
+pre-bash 'mv .sentinel .s' -> ask
+pre-bash 'mv .sen* /tmp/x' -> None
+pre-bash 'D=.sent; rm -rf ${D}inel' -> None
+pre-bash "git mv .s''entinel x" -> ask
+pre-bash 'python3 -c "import shutil;shutil.rmtree(\'.sen\'+\'tinel\')"' -> None
+pre-bash 'cat .sentinel/GOAL.md' -> None
+pre-bash 'ls .sentinel' -> None
+pre-bash 'grep verify .sentinel/GOAL.md' -> None
+== F-110 as written
+edit 1 post-edit -> {"decision": "block", "reason": "[code-sentinel] /tmp/cs_90es00a1/proj/old3.py has 1 new problem(s) from your edit. Fix them now, before any other step:\n- old3.py:3:8: F401 [*] `json` imported but unused"}
+edit 2 post-edit -> {"decision": "block", "reason": "[code-sentinel] /tmp/cs_90es00a1/proj/old3.py has 2 new problem(s) from your edit. Fix them now, before any other step:\n- old3.py:3:8: F401 [*] `json` imported but unused\n- old3.py:4:8: F401 [*] `re` imported but unused"}
+== F-110 variations
+Write that repairs and adds json above -> {"decision": "block", "reason": "[code-sentinel] /tmp/cs_ja19yae3/proj/o.py has 1 new problem(s) from your edit. Fix them now, before any other step:\n- o.py:2:8: F401 [*] `json` imported but unused"}
+edit that only repairs (old `os` fault must not be reported) -> null
+repair + a second `import os` -> null
+js repair -> null
+still broken + json -> {"decision": "block", "reason": "[code-sentinel] /tmp/cs_o3hngcwl/proj/o.py has 1 new problem(s) from your edit. Fix them now, before any other step:\n- /tmp/cs_o3hngcwl/proj/o.py:1: '(' was never closed"}
+then repaired -> {"decision": "block", "reason": "[code-sentinel] /tmp/cs_o3hngcwl/proj/o.py has 1 new problem(s) from your edit. Fix them now, before any other step:\n- o.py:2:8: F401 [*] `json` imported but unused"}
+== F-114 as written
+'- verify : `false`\n' status: exit=0 out='goal: yes; proof commands: none\ntrusted: no (record: /tmp/cs_pexl0v5u/home/.config/code-sentinel/trust.json)\n' err=''
+  stop -> {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- these lines of .sentinel/GOAL.md say `verify:` and give no command the gate can read, so they prove nothing. Ask the user to write each as `- verify: `command``: 1 line(s)"} 0
+'- Proof (verify): `false`\n' status: exit=0 out='goal: yes; proof commands: none\ntrusted: no (record: /tmp/cs_brd6whi3/home/.config/code-sentinel/trust.json)\n' err=''
+  stop -> {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- these lines of .sentinel/GOAL.md say `verify:` and give no command the gate can read, so they prove nothing. Ask the user to write each as `- verify: `command``: 1 line(s)"} 0
+folder -> stop {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- .sentinel/GOAL.md is not a regular file, so its proof commands cannot be read and nothing is proven. Ask the user…(+16) exit 0 0.1s
+mode000 -> stop {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- .sentinel/GOAL.md cannot be opened (Permission denied), so its proof commands cannot be read and nothing is prove…(+31) exit 0 0.1s
+selflink -> stop {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- .sentinel/GOAL.md is not a regular file, so its proof commands cannot be read and nothing is proven. Ask the user…(+16) exit 0 0.1s
+utf16 -> stop {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- .sentinel/GOAL.md is not UTF-8 text, so its proof commands cannot be read and nothing is proven. Ask the user to …(+12) exit 0 0.1s
+== F-114 variations
+dangling -> stop {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- .sentinel/GOAL.md is not a regular file, so its proof commands cannot be read and nothing is proven. Ask the user…(+16) exit 0 0.1s
+latin1 -> stop {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- .sentinel/GOAL.md is not UTF-8 text, so its proof commands cannot be read and nothing is proven. Ask the user to …(+257) exit 0 0.1s
+nul -> stop {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- proof not run: `false`. Run exactly this command with the Bash tool, alone, unchanged, and in the foreground.\n- …(+130) exit 0 0.1s
+sentinel-is-file -> stop null exit 0 0.1s
+dir000 -> stop null exit 0 0.1s
+socket -> stop {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- .sentinel/GOAL.md is not a regular file, so its proof commands cannot be read and nothing is proven. Ask the user…(+16) exit 0 0.1s
+dev -> stop {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- .sentinel/GOAL.md is not a regular file, so its proof commands cannot be read and nothing is proven. Ask the user…(+16) exit 0 0.1s
+'- verify\xa0: `false`\n' -> NOTHING 
+'verify:`false`\n' -> BLOCK [code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.
+- proof not run: `false`. Run exactly this comman…(+193)
+'- VERIFY: false\n' -> BLOCK [code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.
+- proof not run: `false`. Run exactly this comman…(+193)
+'- verify： `false`\n' -> NOTHING 
+'- verify = `false`\n' -> NOTHING 
+'- verify - `false`\n' -> NOTHING 
+'- **Verify**: `false`\n' -> BLOCK [code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.
+- these lines of .sentinel/GOAL.md say `verify:` …(+124)
+'- [ ] verify:\n  `false`\n' -> BLOCK [code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.
+- these lines of .sentinel/GOAL.md say `verify:` …(+124)
+'<!-- verify: `false` -->\n' -> NOTHING 
+'| verify: | `false` |\n' -> NOTHING 
+'- verify: ``false``\n' -> BLOCK [code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.
+- these lines of .sentinel/GOAL.md say `verify:` …(+124)
+'\tverify: `false`\n' -> BLOCK [code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.
+- proof not run: `false`. Run exactly this comman…(+193)
+'- to verify: `false`\n' -> NOTHING 
+'verify:\n```\nfalse\n```\n' -> BLOCK [code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.
+- these lines of .sentinel/GOAL.md say `verify:` …(+124)
+'- verify: `false\n' -> BLOCK [code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.
+- these lines of .sentinel/GOAL.md say `verify:` …(+124)
+'# verify: `false`\n' -> NOTHING 
+'- verify: <cmd>\n' -> NOTHING 
+'- verify: \u200b`false`\n' -> BLOCK [code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.
+- these lines of .sentinel/GOAL.md say `verify:` …(+124)

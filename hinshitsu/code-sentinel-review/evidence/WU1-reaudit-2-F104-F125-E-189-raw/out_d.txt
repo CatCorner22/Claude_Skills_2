@@ -1,0 +1,45 @@
+== F-108 as written
+b2.rb in='a = [<<~ONE, <<~TWO]  \n  one  \nONE\n  two  \nTWO\n' decision=None reason='' updated='a = [<<~ONE, <<~TWO]\n  one  \nONE\n  two  \nTWO\n'
+b2.sh in='cat <<\'A\' <<"B"\na  \nA\nb  \nB\necho  \n' decision=None reason='' updated='cat <<\'A\' <<"B"\na  \nA\nb  \nB\necho\n'
+b.swift in='let s = #"""\n  a  \n  """  \n  """#  \n' decision=None reason='' updated='let s = #"""\n  a  \n  """  \n  """#\n'
+== F-108 variations: trailing spaces / odd chars inside multi-line strings must stay; outside must go
+h1.sh in='cat <<A <<B <<C\na  \nA\nb  \nB\nc  \nC\necho  \n' decision=None reason='' updated='cat <<A <<B <<C\na  \nA\nb  \nB\nc  \nC\necho\n'
+h2.sh in="cat <<-A <<'B'\n\ta  \n\tA\nb  \nB\necho  \n" decision=None reason='' updated="cat <<-A <<'B'\n\ta  \n\tA\nb  \nB\necho\n"
+h3.rb in='f(<<~A, <<-B, <<C)\n a  \n A\n b  \n B\nc  \nC\nx = 1  \n' decision=None reason='' updated='f(<<~A, <<-B, <<C)\n a  \n A\n b  \n B\nc  \nC\nx = 1\n'
+h4.sh in='cat <<A; cat <<B\na  \nA\nb  \nB\necho  \n' decision=None reason='' updated='cat <<A; cat <<B\na  \nA\nb  \nB\necho\n'
+h5.sh in='cat <<A | tee x  \na  \nA\necho  \n' decision=None reason='' updated='cat <<A | tee x\na  \nA\necho\n'
+h6.php in="<?php\n$a = [<<<A, <<<'B'];\n a  \n A\n b  \n B;\n$x = 1;  \n" decision=None reason='' updated="<?php\n$a = [<<<A, <<<'B'];\n a  \n A\n b  \n B;\n$x = 1;\n"
+h7.swift in='let s = ##"""\n a  \n """#  \n """##  \nlet y = 1  \n' decision=None reason='' updated='let s = ##"""\n a  \n """#  \n """##\nlet y = 1\n'
+h8.rs in='let s = r##"\n a  \n "#  \n "##;  \nlet y = 1;  \n' decision=None reason='' updated='let s = r##"\n a  \n "#  \n "##;\nlet y = 1;\n'
+h9.rs in='let s = br#"\n a  \n "#;  \nlet y = 1;  \n' decision=None reason='' updated='let s = br#"\n a  \n "#;\nlet y = 1;\n'
+h10.py in='x = """a  \n""" + \'\'\'b  \n\'\'\'  \ny = 1  \n' decision=None reason='' updated='x = """a  \n""" + \'\'\'b  \n\'\'\'\ny = 1\n'
+h11.js in='let a = `x  \n${ `y  \n` }  \n`;  \nlet b = 1;  \n' decision=None reason='' updated='let a = `x  \n${ `y  \n` }  \n`;\nlet b = 1;\n'
+h12.kt in='val s = """\n a  \n ${"b  "}  \n"""  \nval y = 1  \n' decision=None reason='' updated='val s = """\n a  \n ${"b  "}  \n"""\nval y = 1\n'
+h13.cs in='var s = """\n a  \n """;  \nvar t = @"b  \n";  \n' decision=None reason='' updated='var s = """\n a  \n """;\nvar t = @"b  \n";\n'
+h14.go in='x := `a  \nb  \n`  \ny := 1  \n' decision=None reason='' updated='x := `a  \nb  \n`\ny := 1\n'
+h15.yaml in='a: |\n  x  \n  y  \nb: 1  \nc: >-\n  z  \n' decision=None reason='' updated='a: |\n  x  \n  y  \nb: 1\nc: >-\n  z  \n'
+h16.toml in='a = """\nx  \n"""  \nb = \'\'\'\ny  \n\'\'\'  \n' decision=None reason='' updated='a = """\nx  \n"""\nb = \'\'\'\ny  \n\'\'\'\n'
+h17.sh in='x=$(cat <<A\na  \nA\n)  \necho "b  \nc"  \n' decision=None reason='' updated='x=$(cat <<A\na  \nA\n)\necho "b  \nc"\n'
+h18.rb in='a = <<~ONE + <<~TWO  \n  one  \nONE\n  two  \nTWO\nb = %q(\n c  \n)  \n' decision=None reason='' updated=None
+h19.pl in='print <<A . <<B;\na  \nA\nb  \nB\n' decision=None reason='' updated=None
+h20.lua in='s = [[\n a  \n]]  \nt = [==[\n b  \n]]  \n]==]  \n' decision=None reason='' updated='s = [[\n a  \n]]\nt = [==[\n b  \n]]  \n]==]\n'
+h21.ex in='a = """\n x  \n """  \nb = ~s"""\n y  \n """  \n' decision=None reason='' updated=None
+h22.scala in='val s = """a  \n|b  \n""".stripMargin  \n' decision=None reason='' updated='val s = """a  \n|b  \n""".stripMargin\n'
+h23.java in='String s = """\n  a  \n  """;  \nint y = 1;  \n' decision=None reason='' updated='String s = """\n  a  \n  """;\nint y = 1;\n'
+h24.sql in="select 'a  \nb  ' as x,  \n$$ c  \n d $$;  \n" decision=None reason='' updated="select 'a  \nb  ' as x,\n$$ c  \n d $$;\n"
+h25.dart in='var s = \'\'\'a  \n\'\'\';  \nvar t = r"""b  \n""";  \n' decision=None reason='' updated='var s = \'\'\'a  \n\'\'\';\nvar t = r"""b  \n""";\n'
+h26.ps1 in='$a = @"\n x  \n"@  \n$b = @\'\n y  \n\'@  \n' decision=None reason='' updated='$a = @"\n x  \n"@\n$b = @\'\n y  \n\'@\n'
+h27.sh in='cat << A\na  \nA\ncat <<\\B\nb  \nB\necho  \n' decision=None reason='' updated='cat << A\na  \nA\ncat <<\\B\nb  \nB\necho\n'
+h28.rb in='x = <<~\'A\'\n  a#{1}  \nA\ny = <<~"B"\n  b  \nB\nz = 1  \n' decision=None reason='' updated='x = <<~\'A\'\n  a#{1}  \nA\ny = <<~"B"\n  b  \nB\nz = 1\n'
+h29.tf in='a = <<EOT\n x  \nEOT\nb = <<-EOT\n y  \n EOT\nc = 1  \n' decision=None reason='' updated='a = <<EOT\n x  \nEOT\nb = <<-EOT\n y  \n EOT\nc = 1\n'
+h30.Dockerfile in='RUN <<EOF\n a  \nEOF\nRUN echo  \n' decision=None reason='' updated='RUN <<EOF\n a  \nEOF\nRUN echo\n'
+h31.jl in='a = """\n x  \n"""  \n' decision=None reason='' updated=None
+h32.r in='x <- r"(a  \nb)"  \ny <- "c  \nd"  \n' decision=None reason='' updated='x <- r"(a  \nb)"\ny <- "c  \nd"\n'
+h33.mjs in='const r = String.raw`a  \n`;  \n' decision=None reason='' updated='const r = String.raw`a  \n`;\n'
+h34.sh in="a='x  \ny'  \nb=$'p  \nq'  \n" decision=None reason='' updated="a='x  \ny'\nb=$'p  \nq'\n"
+h35.zig in='const s =\n    \\\\a  \n    \\\\b  \n;  \n' decision=None reason='' updated=None
+h36.c in='char *s = "a  \\\n b  ";  \nchar *t = R"x(c  \n)x";  \n' decision=None reason='' updated='char *s = "a  \\\n b  ";\nchar *t = R"x(c  \n)x";  \n'
+h37.cpp in='auto t = R"x(c  \n)" d  \n)x";  \nint y;  \n' decision=None reason='' updated='auto t = R"x(c  \n)" d  \n)x";\nint y;\n'
+h38.nim in='let s = """a  \n"""  \n' decision=None reason='' updated=None
+h39.hs in='s = "a  \\\n  \\b"  \n' decision=None reason='' updated=None
+h40.ml in='s = {|a  \n|}  \nt = {id|b  \n|id}  \n' decision=None reason='' updated=None

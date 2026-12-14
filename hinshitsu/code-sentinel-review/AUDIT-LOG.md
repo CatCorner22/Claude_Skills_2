@@ -2229,3 +2229,212 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - C9 as the AUDITOR saw it: the 6 commands exit 0, except that the suite failed 2 of 8 runs while a second copy of the suite ran on the same machine (F-131). Every test named for the set fails at the parent `463f294`. F-95 has no test that holds its sentence; F-102 and F-103 have none.
 - F-97, F-100 and F-102 did not reproduce as written or by variation. They are not marked FIXED in this entry: closure is recorded after the report of LAUNCH E-189 is in.
 - Forward work stopped: yes, until F-126 (BLOCKER) and F-49 are repaired or disposed of by the USER and re-audited.
+
+### E-198 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-132
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER.
+- Where: `lib/sentinel.py`, `PLACEHOLDER` and the scan that applies it to comment text (new in `a3cdc2b`).
+- Trigger: `pre-edit` Write of `t3.py` = `"# rest " * 16000` (112,000 characters): exit 0 after 17.1 s; `* 20000`: 24.4 s; `t7.js` = `"// " + "existing " * 12000`: 11.3 s; `t14.py`, the same text inside a `'''` string: 24.9 s. At the parent `463f294` each takes 0.1 s. `hooks.json` gives `pre-edit` 15 s.
+- Violates: C5 ("Each hook ends before the timeout that `hooks/hooks.json` sets for it"). A fault the repair of F-112 brought in.
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 1
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-199 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-133
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (F-107, still open by variation).
+- Where: `lib/sentinel.py` `protected()`.
+- Trigger: `pre-edit` Write of `q10.jsx` = `"<a>/</a>" * 60000` (480 KB): 20.7 s (45.7 s at the parent); `* 230000` (1.84 MB): no answer in 100 s; `q24.c` = `"/*" * 990000`: 15.8 s; `t10.py` = `"#" + " " * 40000 + "x\n"`: 25.8 s. `q9b.js` = `` "`${" * 2000 `` (6,000 characters): exit 1, `code-sentinel pre-edit error: RecursionError('maximum recursion depth exceeded')`, the same at the parent.
+- Violates: C5 (timeout of 15 s). The exit 1 with a message is within C5.
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 2
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-200 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-134
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (F-50, wider than before).
+- Where: `lib/sentinel.py` `PLACEHOLDER`.
+- Trigger: `pre-edit` Write, each → `deny`, `placeholder instead of real code`: `# Wait for the previous query to finish...`; `// Loading existing file...`; `# Read the rest of the file ...` above `data = fh.read()`; `-- Delete existing rows...`; `# TODO: handle the remaining cases...`; `/* ... and free the rest */`; `# Previous releases...` in YAML; `# ...` above `# Section 2`; `# The rest of the file is generated ...`. 23 of my 28 sound comments are refused; 0 of 28 at the parent.
+- Violates: C2 ("It does not refuse sound text … it refuses 0"). A fault the repair of F-112 brought in.
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 3
+- Lens: recipient experience
+- Forward work stopped: yes
+
+### E-201 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-135
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-111, by variation).
+- Where: `lib/sentinel.py` `CONFLICT`, order of check and cleanup.
+- Trigger: Write of `'x = 1\n<<<<<<<\xa0HEAD\n'`: no `deny`, and `updatedInput.content` = `'x = 1\n<<<<<<< HEAD\n'`; the hook itself writes the mark. The same for `'\|\|\|\|\|\|\|\u200b base'`.
+- Violates: C2 ("a merge-conflict marker").
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 4
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-202 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-136
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-112, by variation).
+- Where: `PLACEHOLDER`.
+- Trigger: allowed: `# [rest of the implementation]`; `# <rest of code unchanged>`; `x = 1  # ... rest of the code`; `// (previous methods remain the same)`; `// existing code unchanged`; `# Other methods go here`; `// --- snip ---`; `# your code here`.
+- Violates: C2 ("a placeholder for omitted code").
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 5
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-203 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-137
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-113, by variation).
+- Where: `INVISIBLE`.
+- Trigger: Write of `a.py` = `x = 1<char>\ny<char> = 2\n`: no change for 54 code points, among them U+0600 to U+0605, U+06DD, U+070F, U+0890, U+0891, U+08E2, U+110BD, U+110CD, U+13430 to U+1343F, U+1BCA0 to U+1BCA3 (category Cf), U+034F, U+17B4, U+17B5, U+180B to U+180D, U+180F, U+FE00, U+FE0F, U+E0100, U+2800, U+2028, U+2029, and the controls U+0000, U+0008, U+000B, U+000C, U+001F, U+007F, U+0085.
+- Violates: C1 ("invisible characters"), which gives no list.
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 7
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-204 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-138
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-114, by variation).
+- Where: `goal()`, `VERIFY`.
+- Trigger: `.sentinel` is a regular file, or a folder of mode 000: after an edit `stop` returns nothing, exit 0. `GOAL.md` with `- verify\u00a0: \`false\`` or `- verify： \`false\``: `stop` returns nothing.
+- Violates: C5 ("none fails silently"); C4.
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 9
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-205 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-139
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-116, by variation).
+- Where: `proof_files()`.
+- Trigger: trusted; `- verify: \`sh ./check.sh\``, the session changes `lib.sh` that `check.sh` sources; `- verify: \`python3 -m pytest tests\``, the session changes `tests/test_a.py`; `make test`, the session changes `x.mk` that the `Makefile` includes: `stop` returns nothing. A file named `sh` in the project is named for `sh check.sh`.
+- Violates: C12 ("No file in the project loosens the gate without the USER seeing it").
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 10
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-206 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-140
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-119, by variation).
+- Where: `on_record()` and the trust file; `atlas.py` reading `GOAL.md`.
+- Trigger: `~/.config/code-sentinel/trust.json` is a named pipe: `session-start`, `pre-edit`, `pre-bash` and `stop` give no answer in 20 s (timeouts 10 s, 15 s, 5 s). `.sentinel/GOAL.md` is a named pipe: `atlas.py init` gives no answer in 20 s.
+- Violates: C5.
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 13
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-207 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-141
+- Class: FRAGILITY
+- Class as the AUDITOR wrote it: FRAGILITY (F-120, by variation).
+- Where: `FAILED`.
+- Trigger: not trusted, goal `test -f ok.txt`; `post-bash` with the clean response plus `"exit": 1`, `"rc": 2`, `"ok": false`, `"failed": true`, `"exitStatus": 1`, `"timedout": true`, `"cancelled": true`, or `"stderr": "Command failed with exit code 1"`: `stop` returns nothing. Fails if Claude Code names a failure with a field outside the list; which fields it uses is UNVERIFIED (no login).
+- Violates: C4 ("a response that reports no error").
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 14
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-208 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-142
+- Class: FRAGILITY
+- Class as the AUDITOR wrote it: FRAGILITY (F-122, by variation).
+- Where: the signal handlers.
+- Trigger: trusted, `- verify: \`sleep 30; touch MARK\``, `stop`, then SIGUSR1, SIGUSR2, SIGALRM, SIGXCPU or SIGABRT: the hook ends and `/bin/sh -c sleep 30; touch MARK` still runs. After SIGPIPE the hook and the command both still ran 10 s later. Fails if Claude Code ends a hook with one of these; UNVERIFIED. SIGKILL cannot be handled.
+- Violates: C5 (as F-89).
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 15
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-209 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-143
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-124, by variation).
+- Where: `atlas.py` `HTML_REF`, `RAW`, `LINK`.
+- Trigger: in `REFERENCE.md`, `check` exit 0 (expected 1): `<img alt='a > b' src='assets/none.png'>`; `<img srcset='assets/none.png 2x'>`; `<video src='assets/none.mp4'>`; `<source src=…>`; `[a](#no-such-heading)`; `\\[a](missing.md)`. Exit 1 (expected 0): a link in an indented code block; `\![x](assets/none.png)`; a link text inside `<script>`, `<style>`, `<textarea>`; `$$ [a](missing.md) $$`.
+- Violates: C7.
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 17
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-210 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-144
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-125, by variation).
+- Where: `atlas.py` `BLOCK` (`.*?` with a back-reference).
+- Trigger: `docs/atlas/PAGE.md` = `"<!-- atlas:begin a -->" * 20000` (440 KB): `check` 74.3 s, `refresh` 64.4 s. I did not run this text through the `stop` hook.
+- Violates: C7, C5 if the refresh has less than 65 s of the budget.
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 18
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-211 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-145
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-64, by variation).
+- Where: `FOOT_REF`, the walk over definitions.
+- Trigger: `a\[^zz] escaped` → `footnote [^zz] is used but never defined`; `[^a]: see[^b]` with `[^b]: see[^a]` and no use in the text → exit 0 for the page (expected 1: both are defined and not used). `a[^A]` with `[^a]: …` → 2 faults (labels match without case in GitHub Markdown).
+- Violates: C7.
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 19
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-212 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-146
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-66, by variation).
+- Where: `atlas.py` `init`.
+- Trigger: `docs/atlas/INDEX.md` is a symbolic link to `../outside/I.md`: `init` exits 0 and the outside folder holds `I.md`, 1,130 bytes. `MINDMAP.md` a dangling link to `outside/M.md`: `init` exits 0, `M.md` 490 bytes outside. `refresh` then refuses (`is a link that leaves the project`).
+- Violates: C7; the same fault as F-66 (a) at the level of 1 file.
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 20
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-213 · 2026-12-14T14:51:41Z · FINDING · auditor: second re-audit F-104 to F-125
+
+- ID: F-147
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-90, by variation).
+- Where: `atlas.py`, indented code.
+- Trigger: `- item\n\n      [a](missing.md)` (a code block inside a list item): `PAGE.md:5: broken link -> missing.md`, exit 1 (expected 0). `the pattern [^abc] matches` and `[^x]` are read as footnotes; these 2 cannot be told from a footnote and I do not count them.
+- Violates: C7 ("exits 0 otherwise").
+- Raised by: second re-audit F-104 to F-125, LAUNCH E-189, SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`, `audits/WU1-reaudit-2-F104-F125-E-189.md`, finding 21
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-214 · 2026-12-14T14:51:41Z · REAUDIT · auditor: second re-audit F-104 to F-125
+
+- Report: `audits/WU1-reaudit-2-F104-F125-E-189.md`, saved as the SUB-AGENT attached it (46 KB); its raw command outputs, which it attached as a second file, are saved as `evidence/WU1-reaudit-2-F104-F125-E-189-raw-outputs.tar.gz`. LAUNCH E-189; SUB-AGENT `26699c45e6294bbc888fdeee10c74d69`; commit examined: as the report states. The report's `## Examined` holds each command and the output lines that carry the result, not the complete output; the SUB-AGENT states that deviation first.
+- Result, triggers as written: F-104 to F-116, F-119 to F-125, F-53, F-54, F-64, F-66 and F-90 do not reproduce. F-49 reproduces. F-50 reproduces for 1 of 12 texts. F-75, F-86, F-117 and F-118 reproduce in part.
+- Result, by the AUDITOR's variations: no fault seen for F-105, F-106, F-108, F-109, F-110, F-115, F-121, F-123, F-53; F-54 had no variation. A fault seen for the others.
+- New FINDINGS, F-132 to F-147 (E-198 to E-213): finding 1 → F-132, finding 2 → F-133, finding 3 → F-134, finding 4 → F-135, finding 5 → F-136, finding 7 → F-137, finding 9 → F-138, finding 10 → F-139, finding 13 → F-140, finding 14 → F-141, finding 15 → F-142, finding 17 → F-143, finding 18 → F-144, finding 19 → F-145, finding 20 → F-146, finding 21 → F-147. Two of them the AUDITOR names as brought in by the repair of F-112 in `a3cdc2b`: F-132 (a `pre-edit` hook that runs 17 s to 25 s against a timeout of 15 s) and F-134 (23 of 28 sound comments refused, 0 of 28 at the parent).
+- Not given a new ID: finding 6 (BLOCKER) is the fault of F-128 (E-193) seen by a second AUDITOR, and keeps F-104 open; finding 8 keeps F-49 (BLOCKER) and F-75 open; finding 11 keeps F-117 open; finding 12 keeps F-118 open; finding 16 keeps F-86 open.
+- The AUDITOR's sentence on the deviation of E-186: "It does not meet C1 as written." Both AUDITORS of this round say so.
+- No FINDING is marked FIXED in this entry.
+- Forward work stopped: yes, until the BLOCKERS F-132, F-133, F-134, F-128, F-126 and F-49 are repaired, or disposed of by the USER, and re-audited by an AUDITOR that did not raise them.
+
+### E-215 · 2026-12-14T14:52:03Z · TRACE · orchestrator
+
+- Lens: trust and controls
+- Work unit: WU-1
+- Change: Correction of E-214, first item. The repository's `.gitignore` (line 70, `*.gz`) keeps the archive out of the commit, so the path E-214 names, `evidence/WU1-reaudit-2-F104-F125-E-189-raw-outputs.tar.gz`, is not in the repository. The archive was unpacked with `tar xzf`, with no file changed, into `evidence/WU1-reaudit-2-F104-F125-E-189-raw/`: 43 files, the AUDITOR's probe scripts (`*.py`) and their outputs (`out_*.txt`, `third_*.txt`, `suite_*.txt`). That folder is the saved copy. The time of E-214 and of E-198 to E-213 is the output of `date -u` at the moment they were appended.

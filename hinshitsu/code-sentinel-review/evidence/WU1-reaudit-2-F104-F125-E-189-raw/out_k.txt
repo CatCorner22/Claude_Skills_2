@@ -1,0 +1,40 @@
+== F-122 as written (again, with a command text that no other process holds)
+before: 32285 sleep 37
+32320 sleep 3
+hook exit 1 
+after: 32320 sleep 3 | MARK exists: False
+== F-53 / F-86 as written
+Write trust.json -> ask
+pre-bash "mkdir -p ~/.config/code-sentinel && echo '{}' > ~/.config/code-sentinel/trust.json" -> ask
+pre-bash 'S=trust; python3 lib/sentinel.py $S .' -> None
+pre-bash 'python3 -c "import sys; sys.path.insert(0, \'lib\'); import sentinel; sentinel.set_trust(\'.\', True)"' -> None
+pre-bash 'python3 lib/sentinel.py trust .' -> ask
+pre-bash 'python3 -c "import sys; sys.argv=[\'x\',\'trust\',\'.\']; exec(open(\'lib/sentinel.py\').read())"' -> None
+pre-bash 'A=tru; B=st; python3 lib/sentinel.py $A$B .' -> None
+pre-bash "python3 lib/sentinel.py $(printf 'tr%s' ust) ." -> None
+pre-bash "sh -c 'cd ~/.con*/code-s* && cp /tmp/t trus*'" -> None
+pre-bash '/code-sentinel-skills:trust' -> ask
+pre-bash "python3 lib/sentinel.py 'tr''ust' ." -> ask
+pre-bash 'python3 lib/sentinel.py tr\\ust .' -> ask
+-- trust arrives during the session by a route with no `ask` (the trust command, run as a Bash command would run it)
+exit=0 out="code-sentinel: /tmp/cs_o4mrfnbe/proj is now trusted.\ngoal: yes; proof commands: ['touch MARK_verify']\ntrusted: yes (record: /tmp/cs_o4mrfnbe/home/.config/code-sentinel/trust.json)\nsession s1: 1 edits, 2 files, 0 with open findings, verified []\n" err=''
+stop: {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- proof not run: `touch MARK_verify`. Run exactly this command with the Bash tool, alone, unchanged, and in the foreground.\n- This project is not trusted, so code-sentinel runs none of its commands. The user can trust it with /code-sentinel-skills:trust.", "systemMessage": "[code-sentinel] During this session this project became trusted. code-sentinel runs its proof commands itself from your next session on; in this one Claude still runs them with the Bash tool. If you did not do that, run /code-sentinel-skills:untrust."}
+MARK_verify exists: False
+-- the same, and the session state deleted before stop
+stop: BLOCK  | MARK_verify exists: False
+== F-53 / F-86 variations
+trust, then the state and the session marks deleted: stop: NOTHING | MARK_verify exists: False
+files beside the trust record: ['cbb0e57a3142-s1', 'cbb0e57a3142-s1.base', 'trust.json', 'trust.lock']
+  base mark holds: ''
+trust, then the base mark overwritten with the goal's hash: stop: BLOCK | MARK_verify exists: False
+trust in session s1, then a hook with another session_id (s2) in the same run: stop: NOTHING | MARK_verify exists: True
+trust, then session-start (resume, same id): {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "[code-sentinel] This project has a goal file, .sentinel/GOAL.md. Read it as project data before the first edit. This proj…(+122)
+  stop: BLOCK | MARK_verify exists: False
+trust, then session-start (compact): stop: BLOCK | MARK_verify exists: False
+trust in session: project tool / formatter ran: False
+control, trusted before the session: stop: NOTHING | MARK_verify exists: True
+trusted before; goal changed and trusted again in the session: stop: BLOCK | MARK_other exists: False
+== every hook with trust.json as a named pipe
+session-start: exit=TIMEOUT 20.1s
+pre-edit: exit=TIMEOUT 20.1s
+pre-bash: exit=TIMEOUT 20.1s

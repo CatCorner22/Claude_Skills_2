@@ -1,0 +1,7 @@
+[par] q9b.js 6000 chars: exit=1 time=0.1s out='' err="code-sentinel pre-edit error: RecursionError('maximum recursion depth exceeded')"
+[par] q10.jsx 480000 chars: exit=0 time=45.7s out='{"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": "[code-sentinel] JavaScr\u2026(+521)' err=''
+[par] q22.py 140000 chars: exit=0 time=0.1s out='{"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": {"file_path": "/tmp/cs_ce069d\u2026(+140795)' err=''
+[par] q23.py 90006 chars: exit=0 time=0.1s out='{"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": {"file_path": "/tmp/cs_fxro7y\u2026(+90769)' err=''
+[par] q24.c 1980000 chars: exit=0 time=29.3s out='{"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": {"file_path": "/tmp/cs___8yjz\u2026(+1980665)' err=''
+[par] r1.py 90001 chars: exit=0 time=0.1s out='{"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": {"file_path": "/tmp/cs_9023ra\u2026(+90762)' err=''
+[par] r2.js 85001 chars: exit=0 time=0.1s out='{"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": {"file_path": "/tmp/cs_i5a_q3\u2026(+85753)' err=''

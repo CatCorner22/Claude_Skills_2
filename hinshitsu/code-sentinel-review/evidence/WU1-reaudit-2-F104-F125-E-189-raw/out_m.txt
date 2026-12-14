@@ -1,0 +1,98 @@
+== F-125 as written
+"<!--" * 50000 (200000 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"<img " * 50000 (250000 chars): check exit=1 0.8s; refresh exit=0 0.8s
+"[x]: a\n" * 30000 (210000 chars): check exit=1 3.3s; refresh exit=1 3.3s
+== F-125 variations
+"<a " * 100000 (300000 chars): check exit=1 2.2s; refresh exit=0 2.1s
+"<a href=" * 60000 (480000 chars): check exit=1 1.4s; refresh exit=0 1.5s
+"<pre>" * 100000 (500000 chars): check exit=1 0.2s; refresh exit=0 0.1s
+"<code" * 100000 (500000 chars): check exit=1 0.2s; refresh exit=0 0.2s
+"[" * 300000 (300000 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"![" * 150000 (300000 chars): check exit=1 0.2s; refresh exit=0 0.2s
+"[a](" * 80000 (320000 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"[a][" * 80000 (320000 chars): check exit=1 0.1s; refresh exit=1 0.2s
+"`" * 300000 + "x" (300001 chars): check exit=1 0.0s; refresh exit=0 0.0s
+"` `` " * 60000 (300000 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"[^a" * 80000 (240000 chars): check exit=1 0.2s; refresh exit=0 0.2s
+"[^a]: [^a]\n" * 30000 (330000 chars): check exit=1 0.1s; refresh exit=1 0.1s
+"[^%d]\n" 20000 distinct (168890 chars): check exit=1 0.2s; refresh exit=1 0.1s
+"(" * 300000 after "[a]" (300003 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"[a](x " * 60000 (360000 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"<!-- atlas:begin a -->" * 20000 (440000 chars): check exit=1 74.3s; refresh exit=0 64.4s
+"#" * 300000 (300000 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"a\n===\n" * 60000 (360000 chars): check exit=1 0.2s; refresh exit=0 0.2s
+"http://a(" * 50000 (450000 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"```\n" * 100001 (400004 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"> " * 200000 (400000 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"[a]: <" * 60000 (360000 chars): check exit=1 0.1s; refresh exit=1 0.1s
+"\\" * 300000 + "[a](b)" (300006 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"<img src='" * 50000 (500000 chars): check exit=1 2.8s; refresh exit=1 3.2s
+"- verify: `" * 50000 (550000 chars): check exit=1 0.2s; refresh exit=0 0.1s
+"[[[[[a]" * 40000 (280000 chars): check exit=1 0.1s; refresh exit=1 0.1s
+"](a b.md" * 50000 (400000 chars): check exit=1 0.1s; refresh exit=0 0.1s
+"]( a" + " "*200000 + "b.md)" (200008 chars): check exit=1 0.1s; refresh exit=1 0.1s
+2 MB of sound prose with links (2048000 chars): check exit=1 3.8s; refresh exit=0 3.7s
+through the stop hook, BIG.md = '<img ' * 60000: exit=0 1.0s 
+== F-64 as reported: the 1 text that failed, and 5 sound texts of mine (the report does not list its other 5)
+WRONG: exit 1 (expected 0) 'text[^a]\n\n[^a]: see[^b]\n[^b]: deep' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'text[^a]\n\n[^a]: note' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^1] b[^2]\n\n[^1]: one\n[^2]: two' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^n]\n\n[^n]: line 1\n    line 2 of the note' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) '> quote[^q]\n\n> [^q]: in a quote' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^x] and again[^x]\n\n[^x]: used 2 times' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+== F-64 variations
+WRONG: exit 1 (expected 0) 'a[^a]\n\n[^a]: see[^b]\n\n[^b]: see[^c]\n\n[^c]: end' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^a]\n\n[^a]: x\n    more[^b]\n\n[^b]: y' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^A]\n\n[^a]: case differs' 'PAGE.md: footnote [^a] is defined but never used\nPAGE.md: footnote [^A] is used but never defined\nMINDMAP.md: generated block is stale; run …(+77)'
+WRONG: exit 1 (expected 0) 'a[^a b]\n\n[^a b]: label with a space' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^a]\n\n```\n[^zz]\n```\n\n[^a]: x' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^a]\n\n`[^zz]` in code\n\n[^a]: x' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^a]\n\n    [^zz]: in an indented block\n\n[^a]: x' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) '<!-- [^zz] -->\n' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^a][^b]\n\n[^a]: 1\n[^b]: 2' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) '[^a]: only refers to itself[^a]' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a\\[^zz] escaped' 'PAGE.md: footnote [^zz] is used but never defined\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is …(+29)'
+WRONG: exit 1 (expected 0) 'a[^a]\n\n[^a]:\n    body on the next line' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'see [^note]: this is a use at a line start? no, mid-line\n\n[^note]: x' 'PAGE.md: footnote [^note] is defined but never used\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block i…(+31)'
+WRONG: exit 1 (expected 0) 'a [link][^r]\n\n[^r]: x' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^é]\n\n[^é]: non-ASCII label' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^1]\n\n[^1]: x\n[^1]: defined 2 times' 'PAGE.md: footnote [^1] is defined 2 times\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; r…(+21)'
+as expected: exit 1 (expected 1) '[^a]: see[^b]\n[^b]: see[^a]' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+as expected: exit 1 (expected 1) '[^a]: defined, never used' 'PAGE.md: footnote [^a] is defined but never used\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is s…(+28)'
+as expected: exit 1 (expected 1) 'used[^u], never defined' 'PAGE.md: footnote [^u] is used but never defined\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is s…(+28)'
+as expected: exit 1 (expected 1) 'a[^a]\n\n[^b]: x' 'PAGE.md: footnote [^b] is defined but never used\nPAGE.md: footnote [^a] is used but never defined\nMINDMAP.md: generated block is stale; run …(+77)'
+as expected: exit 1 (expected 1) 'a[^a]\n\n```\n[^a]: only in code\n```' 'PAGE.md: footnote [^a] is used but never defined\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is s…(+28)'
+as expected: exit 1 (expected 1) 'a[^a]\n\n<!-- [^a]: only in a comment -->' 'PAGE.md: footnote [^a] is used but never defined\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is s…(+28)'
+as expected: exit 1 (expected 1) '`a[^a]`\n\n[^a]: used only in code' 'PAGE.md: footnote [^a] is defined but never used\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is s…(+28)'
+== F-90 as reported: the 2 texts that failed
+WRONG: exit 1 (expected 0) 'para\n\n    [a](missing.md)' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'the pattern [^a-z] matches' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+== F-90 variations
+WRONG: exit 1 (expected 0) 'para\n\n\t[a](missing.md)' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'para\n\n    ![x](assets/none.png)\n    x[^zz]' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) '- item\n\n      [a](missing.md)' 'PAGE.md:5: broken link -> missing.md\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `a…(+16)'
+WRONG: exit 1 (expected 0) '1. item\n\n       [a](missing.md)' 'PAGE.md:5: broken link -> missing.md\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `a…(+16)'
+WRONG: exit 1 (expected 0) 'para\n    [a](INDEX.md) lazy continuation, a real link' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) '[^\\d]+ and [^0-9] and [^,;] and [^"] and [^/]+ and [^abc] and [^A-Za-z_]' 'PAGE.md: footnote [^abc] is used but never defined\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is…(+30)'
+WRONG: exit 1 (expected 0) 'regex `[^a]` in code and [^ab]' 'PAGE.md: footnote [^ab] is used but never defined\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is …(+29)'
+WRONG: exit 1 (expected 0) '[^ ] and [^]] and [^\\]] and [^^]' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'a[^1-2]\n\n[^1-2]: a real note with a range label' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) '[^x]' 'PAGE.md: footnote [^x] is used but never defined\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is s…(+28)'
+WRONG: exit 1 (expected 0) 'POSIX [^[:space:]] class' 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`'
+WRONG: exit 1 (expected 0) 'char class [^a] alone' 'PAGE.md: footnote [^a] is used but never defined\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is s…(+28)'
+WRONG: exit 1 (expected 0) "sed 's/[^a]//'" 'PAGE.md: footnote [^a] is used but never defined\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is s…(+28)'
+as expected: exit 1 (expected 1) 'para\n\n   [a](missing.md)' 'PAGE.md:5: broken link -> missing.md\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `a…(+16)'
+as expected: exit 1 (expected 1) '- item\n\n    [a](missing.md)' 'PAGE.md:5: broken link -> missing.md\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `a…(+16)'
+as expected: exit 1 (expected 1) 'para\n    [a](missing.md)' 'PAGE.md:4: broken link -> missing.md\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `a…(+16)'
+as expected: exit 1 (expected 1) 'a[^note-1]' 'PAGE.md: footnote [^note-1] is used but never defined\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block…(+33)'
+== F-66 as written
+(a) init: (1, '/tmp/cs_fa1y1412/proj/docs/atlas: is a link that leaves the project; not read or written\n') | outside holds: []
+(b) ['      Python: 2 files']
+== F-66 variations
+refresh: (0, 'atlas: 0 file(s) updated in /tmp/cs__gsp1aq5/proj/docs/atlas\n') ['      Python: 8 files'] check: (0, '')
+INDEX.md is a link out: init 0 'atlas: 1 file(s) updated in /tmp/cs_6z3nnoqy/proj/docs/atlas'; refresh 1 '/tmp/cs_6z3nnoqy/proj/docs/atlas/INDEX.md: is a link that leaves the project; no…(+17)'; outside holds [('I.md', 1130)]
+docs is a link out: init 1 '/tmp/cs_3u7s53xf/proj/docs/atlas: is a link that leaves the project; not read or written'; refresh 1 '/tmp/cs_3u7s53xf/proj/docs/atlas: is a link that leaves the project; not read or…(+8)'; outside holds []
+assets is a link out: init 0 'atlas: 2 file(s) updated in /tmp/cs_q14fy0gx/proj/docs/atlas'; refresh 0 'atlas: 0 file(s) updated in /tmp/cs_q14fy0gx/proj/docs/atlas'; outside holds []
+MINDMAP.md is a dangling link out: init 0 'atlas: 2 file(s) updated in /tmp/cs_8lke8c4d/proj/docs/atlas'; refresh 1 '/tmp/cs_8lke8c4d/proj/docs/atlas/MINDMAP.md: is a link that leaves the project; …(+19)'; outside holds [('M.md', 490)]
+atlas is a link to a folder inside the project: init 0 'atlas: 2 file(s) updated in /tmp/cs_9az8iqgq/proj/docs/atlas'; refresh 0 'atlas: 0 file(s) updated in /tmp/cs_9az8iqgq/proj/docs/atlas'; outside holds []
+REFERENCE.md is a hard link to an outside file: init 0 'atlas: 2 file(s) updated in /tmp/cs_rgisuq99/proj/docs/atlas'; refresh 0 'atlas: 0 file(s) updated in /tmp/cs_rgisuq99/proj/docs/atlas'; outside holds [('R.md', 5)]

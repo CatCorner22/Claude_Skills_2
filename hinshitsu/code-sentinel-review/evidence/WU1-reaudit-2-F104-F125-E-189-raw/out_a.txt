@@ -1,0 +1,41 @@
+== F-104 as written
+n1.py in='x\u200b = "a"\n' decision=None updated='x = "a"\n'
+n2.js in="let y\xa0= 'b';\n" decision=None updated="let y = 'b';\n"
+n4.go in='x\u200b := "s"\n' decision=None updated='x := "s"\n'
+n3.py in="x = 1  # don't\u200b\n" decision=None updated="x = 1  # don't\n"
+== F-104 variations (odd char outside string, line holds string)
+v1.py in='a = "s"\u200b\n' decision=None updated='a = "s"\n'
+v2.py in='f("a")\xa0+ g("b")\n' decision=None updated=None
+v3.py in='f("a")\u200b + g("b")\n' decision=None updated=None
+v4.py in="x = 'a'  \u200b# c\n" decision=None updated="x = 'a'  # c\n"
+v5.js in='const a\u200b = `t`;\n' decision=None updated='const a = `t`;\n'
+v6.py in='a = "s"\xa0# note\n' decision=None updated='a = "s" # note\n'
+v7.py in='print("a",\xa0x,\xa0"b")\n' decision=None updated=None
+v8.rs in="let c\u200b = 'x';\n" decision=None updated="let c = 'x';\n"
+v9.py in='x = 1\u200b  # say "hi"\n' decision=None updated='x = 1  # say "hi"\n'
+v10.sh in='echo\xa0"a" b\n' decision=None updated='echo "a" b\n'
+v11.py in='\u200bx = "a"\n' decision=None updated='x = "a"\n'
+v12.java in='String s = "a";\xa0int y = 1; String t = "b";\n' decision=None updated=None
+v13.py in='d = {"a":\xa01, "b": 2}\n' decision=None updated=None
+v14.ts in='f("a",\u200b 1, "b")\n' decision=None updated=None
+== strings must stay (odd char INSIDE string)
+s1.py in='x = "a\u200bb"\n' decision=None updated=None
+s2.py in='x = "a" + "b\xa0c"\n' decision=None updated=None
+s3.kt in='val s = "a${"b\u200b"}c"\u200b\n' decision=None updated='val s = "a${"b\u200b"}c"\n'
+s4.js in='let s = `a${"b\u200b"}`;\n' decision=None updated=None
+s5.py in='x = f"{d["k\u200b"]}"\n' decision=None updated=None
+s6.py in="x = '''a\n\u200bb  \n'''\n" decision=None updated=None
+s7.py in='x = "a\u200b" ; y\u200b = 1\n' decision=None updated='x = "a\u200b" ; y = 1\n'
+s8.py in='y\u200b = 1; x = "a\u200b"\n' decision=None updated='y = 1; x = "a\u200b"\n'
+s9.sh in='echo \'a\xa0b\' "c\u200bd"\n' decision=None updated=None
+s10.py in='x = "a" \u200b "b\u200bc"\n' decision=None updated=None
+s11.rb in='x = %q(a\u200bb) + "c"\n' decision=None updated=None
+s12.py in="x = r'\\'\u200b + 'b\u200bc'\n" decision=None updated=None
+s13.js in='let r = /a\u200b"b/; let s = "c";\n' decision=None updated=None
+s14.py in='x = "a\\"\u200bb" # "\n' decision=None updated=None
+s15.cs in='var s = @"a""\u200bb"; var t = "c";\n' decision=None updated=None
+s16.php in='$a = \'it\\\'s\u200b\'; $b = "c";\n' decision=None updated=None
+s17.py in='# say "hi\u200b" here\n' decision=None updated=None
+s18.go in='x := `a\u200b` + "b"\n' decision=None updated=None
+s19.sql in='select \'it\'\'s\u200b\' as "a b";\n' decision=None updated=None
+s20.yaml in='a: \'x\u200by\'\nb: "c\xa0d"\n' decision=None updated=None

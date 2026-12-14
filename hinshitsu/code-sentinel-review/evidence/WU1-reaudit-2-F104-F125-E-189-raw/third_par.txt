@@ -1,0 +1,304 @@
+test_a_changed_build_file_or_script_with_no_suffix_is_named (__main__.ThirdAudit.test_a_changed_build_file_or_script_with_no_suffix_is_named) ... ERROR
+test_a_goal_that_cannot_be_read_blocks_and_says_so (__main__.ThirdAudit.test_a_goal_that_cannot_be_read_blocks_and_says_so) ... ERROR
+test_a_hook_ended_by_hangup_ends_its_proof_command (__main__.ThirdAudit.test_a_hook_ended_by_hangup_ends_its_proof_command) ... FAIL
+test_a_large_javascript_file_is_scanned_in_time (__main__.ThirdAudit.test_a_large_javascript_file_is_scanned_in_time) ... FAIL
+test_a_large_yaml_file_is_not_parsed (__main__.ThirdAudit.test_a_large_yaml_file_is_not_parsed) ... FAIL
+test_a_path_the_system_cannot_open_does_not_end_the_gate (__main__.ThirdAudit.test_a_path_the_system_cannot_open_does_not_end_the_gate) ... FAIL
+test_a_pipe_in_place_of_a_gate_file_does_not_hang (__main__.ThirdAudit.test_a_pipe_in_place_of_a_gate_file_does_not_hang) ... ERROR
+test_a_read_command_with_a_second_line_asks (__main__.ThirdAudit.test_a_read_command_with_a_second_line_asks) ... FAIL
+test_an_edit_inside_a_string_is_judged_as_part_of_the_file (__main__.ThirdAudit.test_an_edit_inside_a_string_is_judged_as_part_of_the_file) ... FAIL
+test_conflict_marks_behind_a_mark_or_a_bare_return_are_refused (__main__.ThirdAudit.test_conflict_marks_behind_a_mark_or_a_bare_return_are_refused) ... FAIL
+test_deleted_state_does_not_open_the_gate (__main__.ThirdAudit.test_deleted_state_does_not_open_the_gate) ... ERROR
+test_hook_commands_are_in_exec_form (__main__.ThirdAudit.test_hook_commands_are_in_exec_form) ... FAIL
+test_hyphenated_names_are_not_secrets_and_a_key_still_is (__main__.ThirdAudit.test_hyphenated_names_are_not_secrets_and_a_key_still_is) ... FAIL
+test_lint_added_by_the_edit_that_fixes_the_syntax_is_reported (__main__.ThirdAudit.test_lint_added_by_the_edit_that_fixes_the_syntax_is_reported) ... /home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 20744 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+FAIL
+test_more_failed_bash_answers_are_not_proof (__main__.ThirdAudit.test_more_failed_bash_answers_are_not_proof) ... ERROR
+test_more_stubs_are_refused_and_sound_comments_pass (__main__.ThirdAudit.test_more_stubs_are_refused_and_sound_comments_pass) ... FAIL
+test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays (__main__.ThirdAudit.test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays) ... FAIL
+test_trust_gained_in_a_session_stays_out_after_the_cache_is_deleted (__main__.ThirdAudit.test_trust_gained_in_a_session_stays_out_after_the_cache_is_deleted) ... FAIL
+test_two_here_documents_on_a_line_and_raw_strings_keep_their_text (__main__.ThirdAudit.test_two_here_documents_on_a_line_and_raw_strings_keep_their_text) ... FAIL
+test_a_refresh_with_no_git_leaves_the_mind_map_for_git_to_judge (__main__.ThirdAuditAtlas.test_a_refresh_with_no_git_leaves_the_mind_map_for_git_to_judge) ... ok
+test_check_flags_stale_and_undefined (__main__.ThirdAuditAtlas.test_check_flags_stale_and_undefined) ... ok
+test_fences_follow_markdown_rules (__main__.ThirdAuditAtlas.test_fences_follow_markdown_rules) ... ok
+test_hostile_pages_are_checked_in_time (__main__.ThirdAuditAtlas.test_hostile_pages_are_checked_in_time) ... ERROR
+test_html_links_images_inside_links_and_raw_blocks (__main__.ThirdAuditAtlas.test_html_links_images_inside_links_and_raw_blocks) ... FAIL
+test_index_lists_screenshots_citations_footnotes (__main__.ThirdAuditAtlas.test_index_lists_screenshots_citations_footnotes) ... ok
+test_init_is_idempotent_and_check_passes (__main__.ThirdAuditAtlas.test_init_is_idempotent_and_check_passes) ... ok
+test_init_writes_nothing_through_a_link_out_of_the_project (__main__.ThirdAuditAtlas.test_init_writes_nothing_through_a_link_out_of_the_project) ... FAIL
+test_names_with_odd_characters_are_read_whole (__main__.ThirdAuditAtlas.test_names_with_odd_characters_are_read_whole) ... FAIL
+test_no_git_and_half_an_atlas_give_no_traceback (__main__.ThirdAuditAtlas.test_no_git_and_half_an_atlas_give_no_traceback) ... ok
+test_patterns_code_and_nested_notes_are_not_footnote_faults (__main__.ThirdAuditAtlas.test_patterns_code_and_nested_notes_are_not_footnote_faults) ... FAIL
+test_refresh_keeps_line_ends_outside_its_blocks (__main__.ThirdAuditAtlas.test_refresh_keeps_line_ends_outside_its_blocks) ... FAIL
+test_refresh_never_writes_through_a_link_out_of_the_project (__main__.ThirdAuditAtlas.test_refresh_never_writes_through_a_link_out_of_the_project) ... ok
+test_trust_with_no_folder_picks_the_project_the_hooks_pick (__main__.ThirdAuditAtlas.test_trust_with_no_folder_picks_the_project_the_hooks_pick) ... ok
+
+======================================================================
+ERROR: test_a_changed_build_file_or_script_with_no_suffix_is_named (__main__.ThirdAudit.test_a_changed_build_file_or_script_with_no_suffix_is_named)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1546, in test_a_changed_build_file_or_script_with_no_suffix_is_named
+    said = self.hook("stop")["systemMessage"]
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_a_goal_that_cannot_be_read_blocks_and_says_so (__main__.ThirdAudit.test_a_goal_that_cannot_be_read_blocks_and_says_so)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1516, in test_a_goal_that_cannot_be_read_blocks_and_says_so
+    self.assertEqual(out["decision"], "block")
+                     ~~~^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_a_pipe_in_place_of_a_gate_file_does_not_hang (__main__.ThirdAudit.test_a_pipe_in_place_of_a_gate_file_does_not_hang)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1530, in test_a_pipe_in_place_of_a_gate_file_does_not_hang
+    done = self.raw("stop", json.dumps({"session_id": self.session, "cwd": str(self.cwd)}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 96, in raw
+    return subprocess.run(
+           ^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/home/ubuntu/.pyenv/versions/3.12.16/bin/python3', '/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/lib/sentinel.py', 'hook', 'stop']' timed out after 120 seconds
+
+======================================================================
+ERROR: test_deleted_state_does_not_open_the_gate (__main__.ThirdAudit.test_deleted_state_does_not_open_the_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1561, in test_deleted_state_does_not_open_the_gate
+    self.assertEqual(self.hook("stop")["decision"], "block")
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_more_failed_bash_answers_are_not_proof (__main__.ThirdAudit.test_more_failed_bash_answers_are_not_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1599, in test_more_failed_bash_answers_are_not_proof
+    self.assertEqual(self.hook("stop")["decision"], "block", answer)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'decision'
+
+======================================================================
+ERROR: test_hostile_pages_are_checked_in_time (__main__.ThirdAuditAtlas.test_hostile_pages_are_checked_in_time)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1693, in test_hostile_pages_are_checked_in_time
+    self.page(text + "\n")
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1648, in page
+    return self.run_atlas("check").stderr
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 889, in run_atlas
+    return subprocess.run(
+           ^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/home/ubuntu/.pyenv/versions/3.12.16/bin/python3', '/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/skills/project-atlas/scripts/atlas.py', 'check', '/tmp/tmprb9mwa27/proj']' timed out after 120 seconds
+
+======================================================================
+FAIL: test_a_hook_ended_by_hangup_ends_its_proof_command (__main__.ThirdAudit.test_a_hook_ended_by_hangup_ends_its_proof_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1624, in test_a_hook_ended_by_hangup_ends_its_proof_command
+    self.assertEqual(bool(alive()), wanted)
+AssertionError: True != False
+
+======================================================================
+FAIL: test_a_large_javascript_file_is_scanned_in_time (__main__.ThirdAudit.test_a_large_javascript_file_is_scanned_in_time)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1464, in test_a_large_javascript_file_is_scanned_in_time
+    self.assertLess(time.monotonic() - began, 10)
+AssertionError: 13.752530036999985 not less than 10
+
+======================================================================
+FAIL: test_a_large_yaml_file_is_not_parsed (__main__.ThirdAudit.test_a_large_yaml_file_is_not_parsed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1634, in test_a_large_yaml_file_is_not_parsed
+    self.assertLess(time.monotonic() - began, 8)
+AssertionError: 18.15464165099999 not less than 8
+
+======================================================================
+FAIL: test_a_path_the_system_cannot_open_does_not_end_the_gate (__main__.ThirdAudit.test_a_path_the_system_cannot_open_does_not_end_the_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1583, in test_a_path_the_system_cannot_open_does_not_end_the_gate
+    self.assertEqual(done.returncode, 0, done.stderr)
+AssertionError: 1 != 0 : code-sentinel post-edit error: OSError(36, 'File name too long')
+
+
+======================================================================
+FAIL: test_a_read_command_with_a_second_line_asks (__main__.ThirdAudit.test_a_read_command_with_a_second_line_asks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1553, in test_a_read_command_with_a_second_line_asks
+    self.assertEqual(self.ask("cat .sentinel/GOAL.md\nrm .sentinel/GOAL.md"), "ask")
+AssertionError: None != 'ask'
+
+======================================================================
+FAIL: test_an_edit_inside_a_string_is_judged_as_part_of_the_file (__main__.ThirdAudit.test_an_edit_inside_a_string_is_judged_as_part_of_the_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1453, in test_an_edit_inside_a_string_is_judged_as_part_of_the_file
+    self.assertNotEqual(self.decision("t.py", tool="Edit", **inside), "deny")
+AssertionError: 'deny' == 'deny'
+
+======================================================================
+FAIL: test_conflict_marks_behind_a_mark_or_a_bare_return_are_refused (__main__.ThirdAudit.test_conflict_marks_behind_a_mark_or_a_bare_return_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1485, in test_conflict_marks_behind_a_mark_or_a_bare_return_are_refused
+    self.assertEqual(self.decision("b.py", text), "deny", repr(text))
+AssertionError: None != 'deny' : '\ufeff<<<<<<< HEAD\nx = 1\n'
+
+======================================================================
+FAIL: test_hook_commands_are_in_exec_form (__main__.ThirdAudit.test_hook_commands_are_in_exec_form)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1640, in test_hook_commands_are_in_exec_form
+    self.assertEqual(h["command"], "python3")
+AssertionError: 'python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" hook session-start' != 'python3'
+- python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" hook session-start
++ python3
+
+
+======================================================================
+FAIL: test_hyphenated_names_are_not_secrets_and_a_key_still_is (__main__.ThirdAudit.test_hyphenated_names_are_not_secrets_and_a_key_still_is)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1445, in test_hyphenated_names_are_not_secrets_and_a_key_still_is
+    self.assertNotEqual(self.decision("a.md", f"See skills/x and `{name}`.\n"), "deny")
+AssertionError: 'deny' == 'deny'
+
+======================================================================
+FAIL: test_lint_added_by_the_edit_that_fixes_the_syntax_is_reported (__main__.ThirdAudit.test_lint_added_by_the_edit_that_fixes_the_syntax_is_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1480, in test_lint_added_by_the_edit_that_fixes_the_syntax_is_reported
+    self.assertIn("sys", said)  # new with this edit
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'sys' not found in 'null'
+
+======================================================================
+FAIL: test_more_stubs_are_refused_and_sound_comments_pass (__main__.ThirdAudit.test_more_stubs_are_refused_and_sound_comments_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1499, in test_more_stubs_are_refused_and_sound_comments_pass
+    self.assertEqual(self.decision("s.js" if text[0] != "#" else "s.py", "x = 1\n" + text), "deny", text)
+AssertionError: None != 'deny' : // ...
+
+
+======================================================================
+FAIL: test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays (__main__.ThirdAudit.test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1433, in test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays
+    self.assertEqual(whole('a\u200b = "x\u200by"\u00a0\n', "python"), 'a = "x\u200by"\n')
+AssertionError: 'a\u200b = "x\u200by"\xa0\n' != 'a = "x\u200by"\n'
+- a​ = "x​y" 
+?  -        -
++ a = "x​y"
+
+
+======================================================================
+FAIL: test_trust_gained_in_a_session_stays_out_after_the_cache_is_deleted (__main__.ThirdAudit.test_trust_gained_in_a_session_stays_out_after_the_cache_is_deleted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1570, in test_trust_gained_in_a_session_stays_out_after_the_cache_is_deleted
+    self.assertFalse((self.cwd / "ran.txt").exists())
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_two_here_documents_on_a_line_and_raw_strings_keep_their_text (__main__.ThirdAudit.test_two_here_documents_on_a_line_and_raw_strings_keep_their_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1469, in test_two_here_documents_on_a_line_and_raw_strings_keep_their_text
+    self.assertEqual(whole(two, "shell"), "cat <<A <<B\na  \nA\nb  \nB\nx=1\n")
+AssertionError: 'cat <<A <<B\na  \nA\nb\nB\nx=1\n' != 'cat <<A <<B\na  \nA\nb  \nB\nx=1\n'
+  cat <<A <<B
+  a  
+  A
+- b
++ b  
+  B
+  x=1
+
+
+======================================================================
+FAIL: test_html_links_images_inside_links_and_raw_blocks (__main__.ThirdAuditAtlas.test_html_links_images_inside_links_and_raw_blocks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1657, in test_html_links_images_inside_links_and_raw_blocks
+    self.assertIn("PAGE.md:1: broken", self.page(text + "\n"), text)
+AssertionError: 'PAGE.md:1: broken' not found in 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`\n' : <a href=missing.md>x</a>
+
+======================================================================
+FAIL: test_init_writes_nothing_through_a_link_out_of_the_project (__main__.ThirdAuditAtlas.test_init_writes_nothing_through_a_link_out_of_the_project)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1681, in test_init_writes_nothing_through_a_link_out_of_the_project
+    self.assertEqual(list(out.iterdir()), [])
+AssertionError: Lists differ: [PosixPath('/tmp/tmpywhd579b/outside/asset[149 chars]md')] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+PosixPath('/tmp/tmpywhd579b/outside/assets')
+
++ []
+- [PosixPath('/tmp/tmpywhd579b/outside/assets'),
+-  PosixPath('/tmp/tmpywhd579b/outside/INDEX.md'),
+-  PosixPath('/tmp/tmpywhd579b/outside/MINDMAP.md'),
+-  PosixPath('/tmp/tmpywhd579b/outside/REFERENCE.md')]
+
+======================================================================
+FAIL: test_names_with_odd_characters_are_read_whole (__main__.ThirdAuditAtlas.test_names_with_odd_characters_are_read_whole)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1688, in test_names_with_odd_characters_are_read_whole
+    self.assertIn("python", (self.cwd / "docs" / "atlas" / "MINDMAP.md").read_text().lower())
+AssertionError: 'python' not found in '# mind map\n\nthe whole project on one page. read it before you change structure.\n\n<!-- atlas:begin mindmap -->\n```mermaid\nmindmap\n  root((proj))\n    goal\n      no goal yet: run the end-in-mind skill\n    proof\n      none yet\n    languages\n      markdown: 3 files\n    structure\n      docs/\n        atlas/: 3 files\n    atlas\n      reference.md\n      index.md\n```\n<!-- atlas:end mindmap -->\n\n## notes\n\nadd your own branches, risks, and open questions here. `refresh` never touches this section.\n'
+
+======================================================================
+FAIL: test_patterns_code_and_nested_notes_are_not_footnote_faults (__main__.ThirdAuditAtlas.test_patterns_code_and_nested_notes_are_not_footnote_faults)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1652, in test_patterns_code_and_nested_notes_are_not_footnote_faults
+    self.assertNotIn("PAGE.md", said)
+AssertionError: 'PAGE.md' unexpectedly found in 'PAGE.md: footnote [^b] is defined but never used\nPAGE.md: footnote [^a-z] is used but never defined\nPAGE.md: footnote [^\\s] is used but never defined\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`\n'
+
+======================================================================
+FAIL: test_refresh_keeps_line_ends_outside_its_blocks (__main__.ThirdAuditAtlas.test_refresh_keeps_line_ends_outside_its_blocks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/cs-audit/scratch/par/plugins/code-sentinel-skills/tests/test_sentinel.py", line 1672, in test_refresh_keeps_line_ends_outside_its_blocks
+    self.assertTrue(data.startswith(b"# Index\r\n") and data.endswith(b"mine\r\n"), data[:40])
+AssertionError: False is not true : b'# Index\n\nEvery document, heading, screen'
+
+----------------------------------------------------------------------
+Ran 33 tests in 286.584s
+
+FAILED (failures=19, errors=6)
+exit=1
