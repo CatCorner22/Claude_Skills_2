@@ -89,7 +89,7 @@ PLACEHOLDER = re.compile(
     r"(?P<head>rest|remainder|remaining|existing|previous|other)\b(?:[ \t]+of)?(?:[ \t]+(?:the|your|this|that))?"
     r"(?:[ \t]+\w+){0,2}?[ \t]+(?:code|implementation|logic|methods?|functions?|imports?|file|class)\b"
     r"(?P<tail>[ \t]+(?:goes[ \t]+)?(?:here|unchanged|omitted|as before|as above|remains?(?: the same| unchanged)?"
-    rf"|stays the same))?[ \t]*(?P<trail>{DOTS})?[ \t]*(?:\*/|-->)?[ \t]*$",
+    rf"|stays the same))?[ \t]*(?P<trail>{DOTS})?[ \t]*(?:\*/|-->)?[ \t]*\r?$",
     re.IGNORECASE | re.MULTILINE,
 )
 VERIFY_LINE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?\*{0,2}verify:", re.IGNORECASE)

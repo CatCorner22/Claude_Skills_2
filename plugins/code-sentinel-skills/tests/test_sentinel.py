@@ -1273,6 +1273,9 @@ class SecondAudit(Project):
         ):
             self.assertEqual(whole(text, key), text.replace("1  \n", "1\n").replace("1;  \n", "1;\n"), key)
 
+    def test_a_placeholder_on_a_crlf_line_is_refused(self):
+        self.assertEqual(self.decision("b.py", "x = 1\r\n# ... rest of the code here\r\ny = 2\r\n"), "deny")
+
     def run_atlas(self, cmd):
         return subprocess.run(
             [sys.executable, str(ATLAS), cmd, str(self.cwd), "--no-git"],
