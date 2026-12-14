@@ -6608,3 +6608,121 @@ F-294: precompute matching JSX braces once and add the two timing regressions; F
 - Commit under review: the commit of this entry, `hinshitsu: S10 final audit launch`; the DELIVERABLE's last change is 4abeb17
 - SUB-AGENT identifier: 8a68941b5dca425db7bfddf49bb0c798
 - Report: `audits/final-audit-E-723.md`
+
+### E-724 · 2026-12-14T23:51:06Z · FINDING · orchestrator
+
+- ID: F-300
+- Class: BLOCKER
+- Where: draft Summary, “What you got.”
+- Trigger: compare the unconditional “each edit” / “keeps Claude from stopping” sentence with README's hook matrix and explicit Stop-release paths.
+- Violates: rule 17.4(b)/(j), the description of the delivered behavior.
+- Raised by: the final AUDITOR, E-723, finding 1
+- Lens: audit of the audit
+
+### E-725 · 2026-12-14T23:51:06Z · FINDING · orchestrator
+
+- ID: F-301
+- Class: BLOCKER
+- Where: draft Summary, “What was proven,” installation sentence.
+- Trigger: open E-278 and compare its recorded installed 0.6.6 and 864507c with the delivered 0.6.14/4abeb17.
+- Violates: rule 17.4(b), unqualified proof claim.
+- Raised by: the final AUDITOR, E-723, finding 2
+- Lens: audit of the audit
+
+### E-726 · 2026-12-14T23:51:06Z · FINDING · orchestrator
+
+- ID: F-302
+- Class: BLOCKER
+- Where: draft Status.
+- Trigger: the 37 count includes five identifier follow-ups and omits the extra sessions in two grouped launches; the opening Status text represents 17 open BLOCKERs as accepted limits; F-222 is grouped as a false negative although E-286 describes a false positive.
+- Violates: rule 17.4(b)/(j), rule 14.4.
+- Raised by: the final AUDITOR, E-723, finding 3
+- Lens: audit of the audit
+
+### E-727 · 2026-12-14T23:51:06Z · FINDING · orchestrator
+
+- ID: F-303
+- Class: BLOCKER
+- Where: draft Status `FINAL_PART`.
+- Trigger: literal placeholder at the pinned tip.
+- Violates: rule 17.4(b), accurate Status.
+- Raised by: the final AUDITOR, E-723, finding 4
+- Lens: audit of the audit
+
+### E-728 · 2026-12-14T23:51:06Z · FINDING · orchestrator
+
+- ID: F-304
+- Class: BLOCKER
+- Where: deliverable `lib/sentinel.py`, parser/protected-span path, F-287/F-295.
+- Trigger: the benign documented F-295 JavaScript case passes Node syntax but gets deny at 4abeb17.
+- Violates: frozen C2, no sound text refused.
+- Raised by: the final AUDITOR, E-723, finding 5
+- Lens: audit of the audit
+
+### E-729 · 2026-12-14T23:51:06Z · FINDING · orchestrator
+
+- ID: F-305
+- Class: DEFECT
+- Where: draft's verification instructions, Voice of the Customer, Gaps, Red-cell verdict and Swarm verdict.
+- Trigger: missing final placeholders, C7/V8 “met” despite E-703's finding, S1–S12 “met” despite unfinished stages, trusted-only goal/proof behavior described generally, test-file notice overstated, custodied files omitted and follow-ups counted as LAUNCH rows.
+- Violates: rules 17.1, 17.4(a)–(b), and 19 claim-to-evidence requirements.
+- Raised by: the final AUDITOR, E-723, finding 6
+- Lens: audit of the audit
+
+### E-730 · 2026-12-14T23:51:06Z · FINDING · orchestrator
+
+- ID: F-306
+- Class: DEFECT
+- Where: `evidence/builder/checks-E719.txt` compared to the E-47 C9 evidence requirement.
+- Trigger: close comparison of headings: substitutes format and C6 sync for the CLI and catalog requirements.
+- Violates: rules 17.3/17.4(c) if used as the frozen C9 transcript; the narrower builder-summary claim is supported.
+- Raised by: the final AUDITOR, E-723, finding 7
+- Lens: audit of the audit
+
+### E-731 · 2026-12-14T23:51:06Z · FINDING · orchestrator
+
+- ID: F-307
+- Class: DEFECT
+- Where: `MINDMAP.md`, `CONNECTIONS.md`.
+- Trigger: incomplete file/node coverage, stale WU/criterion labels, and edges in the table missing from Mermaid.
+- Violates: 9.2, 9.3, 17.4(d).
+- Raised by: the final AUDITOR, E-723, finding 8
+- Lens: audit of the audit
+
+### E-732 · 2026-12-14T23:51:06Z · FINDING · orchestrator
+
+- ID: F-308
+- Class: DEFECT
+- Where: `AUDIT-LOG.md`, `audits/`, `memos/`.
+- Trigger: mismatched or missing identifier/report fields, one unslotted ruling, one forward citation (E-283→E-284), E-190 time regression, unsupported entry types, and E-684's late or bare-path evidence affecting rule 14.3.
+- Violates: 0.6, 1.5–1.8, 9.4–9.7, 14.3, 17.4(e).
+- Raised by: the final AUDITOR, E-723, finding 9
+- Lens: audit of the audit
+
+### E-733 · 2026-12-14T23:51:06Z · FINDING · orchestrator
+
+- ID: F-309
+- Class: DEFECT
+- Where: `COVERAGE-LEDGER.md`.
+- Trigger: only criterion rows, unsupported N/A reasons in (f), C1 points to C2 failure F-295, and several FAIL cells contain only obsolete evidence for specific repaired triggers.
+- Violates: 10.1, 10.3, 10.5, 10.7.
+- Raised by: the final AUDITOR, E-723, finding 10
+- Lens: audit of the audit
+
+### E-734 · 2026-12-14T23:51:06Z · FINDING · orchestrator
+
+- ID: F-310
+- Class: DEFECT
+- Where: unit-stage record checks.
+- Trigger: 314 diagnostics in (h), including repeated closure failures because reports were not recorded as qualifying later launches and five unquoted banned-word instances.
+- Violates: the recorded unit-stage requirements, including 14.3 and the conductor's form rules.
+- Raised by: the final AUDITOR, E-723, finding 11
+- Lens: audit of the audit
+
+### E-735 · 2026-12-14T23:52:14Z · DELIVERY · orchestrator
+
+- Status: DELIVERED — NOT DONE
+- Report: `DELIVERY-REPORT.md`
+- Final audit: `audits/final-audit-E-723.md`, not passed
+- Form check: `evidence/delivery-check-final.txt`: 0 failures in DELIVERY-REPORT.md; 319 record-form failures remain (F-309, F-310)
+- Reason: the USER asked to finish on this round and merge (messages of 2026-12-14 17:36 EST); open FINDINGs are listed in the report

@@ -6,17 +6,17 @@ Form required by section 19 of `hinshitsu-delivery`. Every claim ends with a cit
 
 1. Open PR #69 (https://github.com/CatCorner22/Claude_Skills_2/pull/69), tab "Files changed", file `plugins/code-sentinel-skills/README.md`. You see: what the plugin does at each hook, how to install it from the branch, and its stated limits [`AUDIT-LOG.md` E-10, need V1].
 2. Open the run https://app.devin.ai/sessions/84c70ae7d9e94fc5b71ad6c3cccc0baf (the adversarial AUDITOR, which raised the first BLOCKERs of the code) and compare its last message with `audits/WU1-adversarial-E-55.md`. You see: the same text.
-3. Open the run https://app.devin.ai/sessions/FINAL_ID (the final AUDITOR) and compare its last message with `audits/FINAL_REPORT`. You see: the same text, ending in the word `FINAL_WORD`.
+3. Open the run https://app.devin.ai/sessions/8a68941b5dca425db7bfddf49bb0c798 (the final AUDITOR) and compare its last message with `audits/final-audit-E-723.md`. You see: the same verdict and findings, and the saved report ends in the words `not passed`.
 
 The checker script tests the shape of the record; it does not prove that any check ran.
 
 ## Summary
 
-**What you got.** A Claude Code plugin, version 0.6.14, that cleans and checks each edit Claude makes and keeps Claude from stopping until the project's own tests pass [`plugins/code-sentinel-skills/README.md`].
+**What you got.** A Claude Code plugin, version 0.6.14, that cleans and checks each Write, Edit and NotebookEdit edit, not Bash edits [`plugins/code-sentinel-skills/README.md`]. In a trusted project it blocks stopping until the `verify:` commands pass, and after 3 identical blocks or a `WAITING ON USER:` line it lets Claude stop with `NOT DONE` [`plugins/code-sentinel-skills/README.md`].
 
-**What was proven.** The plugin's 396 tests and the 5 other repository checks pass 2 times in a row on the final code, commit 4abeb17 [`evidence/builder/checks-E719.txt`]. A new user installed it from the README in 2 clean setups [`audits/S8-recipient-stability-E-278.md`]. Independent checkers raised 299 faults over 11 rounds [`AUDIT-LOG.md`].
+**What was proven.** The plugin's 396 tests and the 5 other repository checks pass 2 times in a row on the final code, commit 4abeb17 [`evidence/builder/checks-E719.txt`]. 1 AUDITOR installed version 0.6.6 (commit 864507c) from the README in 2 clean setups; no recipient install of 0.6.14 ran [`audits/S8-recipient-stability-E-278.md`]. Checkers raised 310 faults [`AUDIT-LOG.md`].
 
-**What was not proven.** No real Claude Code session ran the plugin, because this run had no Claude login; the 5-minute checklist in `docs/LIVE-CHECK.md` is still to be run [`plugins/code-sentinel-skills/docs/LIVE-CHECK.md`]. 5 repairs of the last round (F-294, F-296 to F-299) were run by their tests but no independent checker re-ran their triggers, because you asked to finish on this round [E-719].
+**What was not proven.** No real Claude Code session ran it (no Claude login) [`plugins/code-sentinel-skills/docs/LIVE-CHECK.md`]. The last 5 repairs have tests but no re-audit [E-719]. The final audit came out `not passed`: 4 faults in this report, since corrected, and F-295 in the plugin [`audits/final-audit-E-723.md`].
 
 **What you need to decide next.** Run the live checklist once in your own Claude Code; if you do nothing, the plugin stays unproven in real use. Approve or reject the 3 proposed rule changes under LESSONS; if you do nothing, nothing changes.
 
@@ -24,8 +24,8 @@ You may stop reading here.
 
 ## Status
 
-DELIVERED — NOT DONE: DONE part 2 (17 BLOCKERS stay open: the USER accepted them as limits, and rule 14.4 lets no OVERRULE close a BLOCKER); part 1 (C10b is UNVERIFIED: no Claude login); FINAL_PART.
-TIER: FULL [E-51]. Mode: SWARM [E-2]. SUB-AGENT runs: 37 (and 1 more for the final AUDITOR).
+DELIVERED — NOT DONE. Not met: part 1 (8 CRITERION rows hold FAIL and C10b is UNVERIFIED: no Claude login); part 2 (22 FINDINGs stay open, listed below: 10 BLOCKERs the USER accepted as limits, which rule 14.4 does not let an OVERRULE close; 2 BLOCKERs not repaired; 5 BLOCKERs repaired without a re-audit; 4 BLOCKERs and 6 DEFECTs from the final audit); part 6 (the final audit reads `not passed`) [`audits/final-audit-E-723.md`] [`COVERAGE-LEDGER.md`].
+TIER: FULL [E-51]. Mode: SWARM [E-2]. SUB-AGENT runs: 34 before S10 as the final AUDITOR counted the record, and 1 for the final AUDITOR; the log holds 37 LAUNCH entries before S10, some of them identifier follow-ups [`audits/final-audit-E-723.md`].
 
 ### Open FINDINGS
 
@@ -33,8 +33,12 @@ TIER: FULL [E-51]. Mode: SWARM [E-2]. SUB-AGENT runs: 37 (and 1 more for the fin
 |---|---|---|---|---|
 | F-10, F-93, F-126, F-152, F-165 | BLOCKER | disguised Bash or a rewrite of the plugin's own records can add trust or silence the gate | the USER accepted it as a limit stated in the README; rule 14.4 lets no OVERRULE close a BLOCKER | [E-223] [`plugins/code-sentinel-skills/README.md`] |
 | F-49, F-168 | BLOCKER | cleanup of Markdown and markup keeps some invisible characters | the USER accepted it as a limit | [E-223] |
-| F-208, F-209, F-222 | BLOCKER | some model-style placeholders pass | the USER accepted it as a limit | [E-286] |
+| F-208, F-209 | BLOCKER | some model-style placeholders pass | the USER accepted it as a limit | [E-286] |
+| F-222 | BLOCKER | a bare `# ...` comment is refused as a placeholder (a refusal of text some write on purpose) | the USER accepted it as a limit | [E-286] |
 | F-287, F-295 | BLOCKER | a valid regex such as `1</a >\u3164/` after `<` is refused | not repaired: the USER asked to finish on this round | [E-705] [`audits/WU1-reaudit-11-F286-F293-E-703.md`] |
+| F-300, F-301, F-302, F-303 | BLOCKER | the final audit found 4 faults in this report's Summary and Status | corrected in this text; no AUDITOR re-ran the final audit | [`audits/final-audit-E-723.md`] |
+| F-304 | BLOCKER | the final audit re-ran F-295 | the same fault as F-295 | [`audits/final-audit-E-723.md`] |
+| F-305, F-306, F-307, F-308, F-309, F-310 | DEFECT | report wording, `checks-E719.txt` lacks 2 of the 6 C9 commands, maps, record form, ledger rows, 314 unit-check failures | not repaired: the USER asked to finish on this round | [`audits/final-audit-E-723.md`] [`evidence/unit-check-final.txt`] |
 | F-294, F-296, F-297, F-298, F-299 | BLOCKER | slow JSX hook; inline `<pre>` hid a question; nested-quote footnotes; 2 doc sentences | repaired in commit 4abeb17 with a test each that fails on the parent; no independent re-audit | [E-719] [`evidence/builder/parent-run-E719.txt`] [`evidence/builder/checks-E719.txt`] |
 
 
@@ -45,15 +49,15 @@ The needs of entry E-10, each with its state.
 | Need | State | Citation |
 |---|---|---|
 | V1 audit its own code character by character and fix in real time | met for the listed characters and patterns; the scanner reads code by pattern, not by parsing, and F-295 stays open | [`plugins/code-sentinel-skills/README.md`] [E-705] |
-| V2 keep the goal and the deliverable in view | met: the goal file is injected at session start and the stop gate holds Claude to it | [`plugins/code-sentinel-skills/skills/end-in-mind/SKILL.md`] [`audits/S8-recipient-stability-E-278.md`] |
+| V2 keep the goal and the deliverable in view | met in a trusted project: the goal file is injected at session start and the stop gate holds Claude to it; an untrusted project gets a pointer to the file | [`plugins/code-sentinel-skills/skills/end-in-mind/SKILL.md`] [`audits/S8-recipient-stability-E-278.md`] |
 | V3 no waiting on Claude to fix its own faults | met in tests: syntax and new lint faults block at the edit; the stop gate blocks until the proofs pass | [`evidence/builder/checks-E719.txt`] |
 | V4 begin with the end in mind | met: `end-in-mind` writes `.sentinel/GOAL.md` with end state, deliverable and proof commands | [`plugins/code-sentinel-skills/skills/end-in-mind/SKILL.md`] |
 | V5 ruthless about stray characters | met for trailing spaces, listed invisible characters, line endings, blank runs and the final newline; rarer invisible code points are kept, a limit the USER accepted | [E-686] [E-689] |
 | V6 all relevant languages, pros, cons and guardrails | met: 29 profiles, each with strengths, weaknesses, guardrails and sources | [`plugins/code-sentinel-skills/lib/languages.json`] [`audits/WU2-language-E-295.md`] |
 | V7 deep research and similar plugins | met | [`plugins/code-sentinel-skills/docs/atlas/REFERENCE.md`] |
-| V8 per-project mind map, living reference and index | met: `project-atlas` builds and checks all 3 | [`plugins/code-sentinel-skills/skills/project-atlas/SKILL.md`] [`audits/WU1-reaudit-11-F286-F293-E-703.md`] |
+| V8 per-project mind map, living reference and index | met in tests: `project-atlas` builds and checks all 3; F-297 (nested-quote footnotes) is repaired without a re-audit | [`plugins/code-sentinel-skills/skills/project-atlas/SKILL.md`] [`audits/WU1-reaudit-11-F286-F293-E-703.md`] |
 | V9 debug and review from scratch | met: 11 rounds of independent checkers | [`audits/`] |
-| V10 run all hinshitsu steps | met for S1 to S12, with the record faults listed under LESSONS | [`AUDIT-LOG.md`] |
+| V10 run all hinshitsu steps | run through S12; S10 came out `not passed`, and the record faults are F-308 to F-310 and LESSONS 2 | [`AUDIT-LOG.md`] |
 
 ## Gaps filled
 
@@ -65,7 +69,7 @@ The needs of entry E-10, each with its state.
 | G4 | an untrusted repository's `verify:` commands | explicit per-project trust; the USER chose it | [E-46] [E-47] |
 | G5 | private data in state | state stays outside the repository | [E-11] |
 | G6 | silent rewrites | cleanup limited to characters; formatters run only in a trusted project with its config | [E-11] [`plugins/code-sentinel-skills/README.md`] |
-| G7 | cost of the run | the USER was asked; the run used 37 (and 1 more for the final AUDITOR) child sessions | [E-11] |
+| G7 | cost of the run | the USER was asked; the run used 35 SUB-AGENT runs by the final AUDITOR's count | [E-11] |
 | G8 | Claude Code's hook reference changes | `REFERENCE.md` records the date it was read | [E-11] [`plugins/code-sentinel-skills/docs/atlas/REFERENCE.md`] |
 | G9 | what the RECIPIENT sees | every message starts `[code-sentinel]` and names the next action (C13) | [E-11] [`audits/S8-recipient-stability-E-278.md`] |
 | G10 | licenses | standard library; PyYAML optional, MIT | [E-11] |
