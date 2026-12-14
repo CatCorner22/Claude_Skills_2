@@ -84,7 +84,7 @@ session, and when Claude edited a file that a proof command runs.
 - On a line that holds a quote, invisible characters stay as written: they may be string data.
   Markdown and HTML keep them everywhere. Spaces at the end of a line outside a string still go.
 - Text over 2 million characters is checked for secrets and not cleaned; the hook says so.
-- A `verify:` line may be a list item, a numbered item, a checkbox, or bold. A line that says
+- A `verify:` line may be a list item, a numbered item, a checkbox, bold, or italic. A line that says
   `verify:` and gives no command blocks the Stop gate and is named.
 - When Claude must ask you something before it can finish, it ends its message with a line that
   starts `WAITING ON USER:`. The gate lets that turn end and shows you `NOT DONE`.
