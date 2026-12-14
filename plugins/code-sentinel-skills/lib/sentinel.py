@@ -92,9 +92,9 @@ PLACEHOLDER = re.compile(
     rf"|stays the same))?[ \t]*(?P<trail>{DOTS})?[ \t]*(?:\*/|-->)?[ \t]*\r?$",
     re.IGNORECASE | re.MULTILINE,
 )
-VERIFY_LINE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?\*{0,2}verify:", re.IGNORECASE)
+VERIFY_LINE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?[*_]{0,2}verify:", re.IGNORECASE)
 VERIFY = re.compile(  # the same pattern as in atlas.py; a test compares the 2 readers
-    r"^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?\*{0,2}verify:\*{0,2}[ \t]*"
+    r"^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?[*_]{0,2}verify:[*_]{0,2}[ \t]*"
     r"(?:`([^`\n]*)`[^\n]*|([^`\n]*?))[ \t]*$",
     re.IGNORECASE | re.MULTILINE,
 )

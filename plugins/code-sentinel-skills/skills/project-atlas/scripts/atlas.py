@@ -43,7 +43,7 @@ HEADING = re.compile(r"^[ >]{0,6}(#{1,6})\s+(.+?)\s*$|^(?=\S)([^\n]+)\n(=+|-{2,}
 INLINE = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)|<!--.*?-->", re.DOTALL)  # inline code, and comments
 # The same pattern as VERIFY in lib/sentinel.py; a test compares the 2 readers.
 VERIFY = re.compile(
-    r"^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?\*{0,2}verify:\*{0,2}[ \t]*"
+    r"^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?[*_]{0,2}verify:[*_]{0,2}[ \t]*"
     r"(?:`([^`\n]*)`[^\n]*|([^`\n]*?))[ \t]*$",
     re.IGNORECASE | re.MULTILINE,
 )

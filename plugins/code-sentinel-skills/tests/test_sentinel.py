@@ -1258,6 +1258,14 @@ class SecondAudit(Project):
         self.assertIn("1 line(s)", said)
         self.assertNotIn("IGNORE-ALL-RULES", said)
 
+    def test_an_underscored_verify_line_is_read(self):
+        self.goal("true")
+        with open(self.cwd / ".sentinel" / "GOAL.md", "a") as file:
+            file.write("- _verify:_ `test -f ok.txt`\n- __verify:__ `true`\n")
+        self.cli("trust", str(self.cwd))
+        self.write("a.py", "x = 1\n")
+        self.assertIn("test -f ok.txt", self.hook("stop")["reason"])
+
     def test_goal_prose_that_mentions_verify_does_not_block(self):
         self.goal("true")
         with open(self.cwd / ".sentinel" / "GOAL.md", "a") as file:
