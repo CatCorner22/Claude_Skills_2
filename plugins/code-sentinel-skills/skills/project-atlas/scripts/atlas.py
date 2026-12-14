@@ -58,10 +58,15 @@ QUOTED = re.compile(r" {0,3}(?:> ?)+")
 MARKER = re.compile(r" *(?:[-*+]|\d+[.)]) +")
 # The same table as FOLD in lib/sentinel.py: a space or colon that only looks plain must not hide a `verify:` line.
 FOLD = str.maketrans(
-    dict.fromkeys(
-        "\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000", " "
-    )
-    | {"\uff1a": ":", "\ufe55": ":", "\u200b": None, "\ufeff": None}
+    {
+        **dict.fromkeys(
+            "\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000", " "
+        ),
+        "\uff1a": ":",
+        "\ufe55": ":",
+        "\u200b": None,
+        "\ufeff": None,
+    }
 )
 HEADING = re.compile(r"^[ >]{0,6}(#{1,6})\s+(.+?)\s*$|^(?=\S)([^\n]+)\n(=+|-{2,})[ \t]*$", re.MULTILINE)
 INLINE = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)  # inline code

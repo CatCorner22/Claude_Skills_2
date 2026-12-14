@@ -1931,5 +1931,19 @@ class FourthAuditAtlas(ThirdAuditAtlas):
         self.assertEqual(done.returncode, 0, done.stderr)
 
 
+class FifthAudit(ThirdAudit):
+    def test_the_code_keeps_to_python_3_8(self):
+        import ast
+
+        for file in (ROOT / "lib/sentinel.py", ATLAS):
+            ast.parse(file.read_text(encoding="utf-8"), feature_version=(3, 8))
+            tree = ast.parse(file.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "zip":
+                    self.assertFalse([k for k in node.keywords if k.arg == "strict"], file)
+                if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+                    self.assertFalse(isinstance(node.left, ast.Dict) or isinstance(node.right, ast.Dict), file)
+
+
 if __name__ == "__main__":
     unittest.main()

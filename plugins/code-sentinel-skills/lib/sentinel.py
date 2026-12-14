@@ -420,10 +420,15 @@ def set_trust(cwd, on):
 
 # A space or colon that only looks like the plain one must not hide a `verify:` line from the gate.
 FOLD = str.maketrans(
-    dict.fromkeys(
-        "\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000", " "
-    )
-    | {"\uff1a": ":", "\ufe55": ":", "\u200b": None, "\ufeff": None}
+    {
+        **dict.fromkeys(
+            "\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000", " "
+        ),
+        "\uff1a": ":",
+        "\ufe55": ":",
+        "\u200b": None,
+        "\ufeff": None,
+    }
 )
 
 
@@ -1445,7 +1450,7 @@ def fitted(problems, room):
     heads = [f"- {problem.partition(chr(10))[0][: min(width, 300)]}" for problem in problems]
     share = max((room - sum(map(len, heads))) // max(len(problems), 1) - 20, 0)
     items = []
-    for head, problem in zip(heads, problems, strict=True):
+    for head, problem in zip(heads, problems):  # noqa: B905 (Python 3.8 has no `strict`)
         tail = problem.partition("\n")[2]
         items.append(head + (f"\n{ending(tail, share)}" if tail and share >= 80 else ""))
     return "\n".join(items)
