@@ -48,6 +48,8 @@ graph LR
 | skills/project-atlas/scripts/atlas.py | lib/sentinel.py | exit code of refresh | refresh exits non-zero on a sound atlas, or 0 on a broken one |
 | external linters and formatters | lib/sentinel.py | exit code and findings text | a tool's output form changes so that no line holds a place |
 | lib/sentinel.py | tests/test_sentinel.py | behavior the tests assert | a test fails |
+| skills/end-in-mind/assets/GOAL.template.md | tests/test_sentinel.py | a template with no proof command that the tests read | the template gains a `verify:` line with a command |
+| CLAUDE_PROJECT_DIR, CLAUDE_PLUGIN_DATA, SENTINEL_OFF | lib/sentinel.py | the governing folder, the state folder, the switch | a variable is renamed by Claude Code |
 | skills/project-atlas/scripts/atlas.py | tests/test_sentinel.py | behavior the tests assert | a test fails |
 | lib/sentinel.py | 4 SKILL.md files, README.md, docs/atlas/REFERENCE.md | behavior the words describe | a sentence states behavior the code does not have |
 | skills/project-atlas/scripts/atlas.py | docs/atlas/MINDMAP.md and INDEX.md | generated blocks | `atlas.py check` exits 1 |

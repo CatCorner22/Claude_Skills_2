@@ -46,31 +46,37 @@ BUDGET = {
 }
 START = time.monotonic()
 deadline = START + 20
-WAITING = re.compile(r"WAITING ON USER:[ \t]*\S")  # at the line's first column, with the question after it
+WAITING = re.compile(r"WAITING ON USER:[ \t]*[^\W_]")  # at the line's first column, with the question after it
 # Matched after quotes and backslashes are removed, so `"trust"` and `tr\ust` do not slip past.
 TRUST_CMD = re.compile(
     r"\.config/code-sentinel|code-sentinel\S*trust|sentinel\S*\s+(?:\S+\s+)*?(?:un)?trust\b|trust\.json"
 )
-# Claude Code's own words for a command it did not wait for; a test's output that mentions a background is not this.
+# Claude Code's own words for a command it did not wait for, or that failed; a test's output that
+# mentions a background is not this.
 BACKGROUND = re.compile(
-    r"^Command (?:was |has been |is )?(?:moved to|running in) the background", re.IGNORECASE | re.MULTILINE
+    r"^Command\b[^\n]{0,200}\b(?:moved to|running in)(?: the)? background"
+    r"|^Command (?:timed out|failed with exit code [1-9]|was (?:interrupted|cancelled|canceled|killed))"
+    r"|^[ \t]*Exit code [1-9]",
+    re.IGNORECASE | re.MULTILINE,
 )
-FAILED = (
-    "error",
-    "is_error",
-    "isError",
-    "interrupted",
-    "backgroundTaskId",
-    "timedOut",
-    "returnCodeInterpretation",
-    "exitCode",
-    "exit_code",
-    "returncode",
-    "returnCode",
-    "code",
-    "killed",
-    "signal",
-)  # in a Bash response, each means: not a proof
+# In a Bash response these fields say nothing of failure. Any other field that is set means: not a proof.
+HARMLESS = frozenset(
+    (
+        "stdout",
+        "stderr",
+        "success",
+        "status",
+        "isImage",
+        "noOutputExpected",
+        "stdoutLines",
+        "stderrLines",
+        "durationMs",
+        "dangerouslyDisableSandbox",
+        "persistedOutputPath",
+        "persistedOutputSize",
+    )
+)
+PASSED = ("success", "ok", "succeeded", "completed")  # `false` in one of these means: not a proof
 
 # Characters that are invisible in a diff and never belong in source.
 # Format controls, tag characters and fillers: not all of Unicode's `Cf`, which also holds visible Arabic signs.
@@ -82,12 +88,16 @@ NO_BREAK = "\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000"  # spaces that look lik
 ODD = re.compile(f"[{INVISIBLE}{NO_BREAK}]")
 GONE, SPACE = re.compile(f"[{INVISIBLE}]"), re.compile(f"[{NO_BREAK}]")
 JOINER = "\u200c\u200d"  # between 2 letters these join them: part of a name, an emoji or a word
+NESTS = re.compile(r"[$#]\{|\\\(|\{[^{}]*\}")  # where a string may hold code: `${x}`, `#{x}`, `\\(x)`, `{x}`
+TICKED = frozenset(("javascript", "typescript", "go", "shell", "kotlin", "scala", "sql", "markdown"))
 MAX_CLEAN = 2_000_000  # characters; longer text is checked for secrets and left as written
 MAX_BUILTIN = {"yaml": 500_000}  # bytes; PyYAML takes about 10 s for each million
 MAX_FINDINGS = 12
 BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
 # `=======` alone is a heading underline. A mark after a bare carriage return or an invisible character is one too.
-CONFLICT = re.compile(rf"(?:^|(?<=\r))[{INVISIBLE}]*(?:<{{7}}|>{{7}}|\|{{7}})(?:[ \r]|$)", re.MULTILINE)
+CONFLICT = re.compile(
+    rf"(?:^|(?<=\r))[{INVISIBLE}]*(?:<{{7}}|>{{7}}|\|{{7}})[{INVISIBLE}]*(?:[ \r{NO_BREAK}]|$)", re.MULTILINE
+)
 SECRETS = [
     ("private key", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY")),
     ("AWS access key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
@@ -96,23 +106,131 @@ SECRETS = [
     ("API secret key", re.compile(r"(?<![\w/.-])sk-(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Z])[A-Za-z0-9_-]{32,}\b")),
     ("Google API key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
 ]
-DOTS = r"(?:\.\.\.|…)"
-OPEN = r"^[ \t]*(?:\{?/\*+|#|//|--|<!--)[ \t]*"
-SHUT = r"[ \t]*(?:\*/\}?|-->)?[ \t]*\r?$"
-NOUN = r"(?:code|implementation|logic|methods?|functions?|imports?|file|class(?:es)?|component|quer(?:y|ies)|tests?)"
-STUB = r"(?:rest|remainder|remaining|existing|previous|unchanged|omitted|as before|same as (?:before|above))"
-# A stub is: a comment with an elision mark at either end that names what was left out; a comment that
-# is only an elision mark; "rest of the code" with a pointer after it; or any "... code here". A comment
-# that only talks about existing code ("the existing implementation remains unchanged") is sound.
-PLACEHOLDER = re.compile(
-    rf"{OPEN}(?:\(?{DOTS}[^\n]*?\b{STUB}\b[^\n]*|[^\n]*?\b{STUB}\b[^\n]*?{DOTS}[ \t)]*{SHUT}|{DOTS}{SHUT}"
-    r"|(?:the[ \t]+)?(?:(?:rest|remainder|remaining)\b(?:[ \t]+of)?(?:[ \t]+(?:the|your|this|that))?"
-    rf"(?:[ \t]+\w+){{0,2}}?[ \t]+{NOUN}\b[ \t]+(?:goes[ \t]+here|here|unchanged|omitted|as before|as above"
-    r"|remains?(?: the same| unchanged)?|stays? the same)"
-    r"|(?:existing|previous|other)\b(?:[ \t]+\w+){0,2}?[ \t]+"
-    rf"{NOUN}\b[ \t]+(?:goes[ \t]+)?here)[ \t]*\.?{SHUT})",
-    re.IGNORECASE | re.MULTILINE,
+DOTS = re.compile(r"\.{3,}|…")
+MAX_STUB = 200  # characters; a stub comment is short, and a longer line is not read for one
+# How a comment starts, in any language: a Python file may quote a `//` stub, and the word list keeps `a // b` sound.
+COMMENT = re.compile(r"(?:^|(?<=[ \t{]))(?:/\*+|//|#|--)|<!--")
+NOUNS = frozenset(
+    [
+        "code",
+        "implementation",
+        "implementations",
+        "logic",
+        "method",
+        "methods",
+        "function",
+        "functions",
+        "import",
+        "imports",
+        "file",
+        "files",
+        "class",
+        "classes",
+        "component",
+        "components",
+        "query",
+        "queries",
+        "test",
+        "tests",
+        "markup",
+        "content",
+        "contents",
+        "body",
+    ]
 )
+LEFT_OUT = frozenset(
+    ["rest", "remainder", "remaining", "existing", "previous", "other", "more", "omitted", "snip", "snipped"]
+)
+FILLER = frozenset(
+    [
+        "the",
+        "of",
+        "your",
+        "this",
+        "that",
+        "all",
+        "keep",
+        "kept",
+        "as",
+        "before",
+        "above",
+        "for",
+        "brevity",
+        "is",
+        "are",
+        "remain",
+        "remains",
+        "stay",
+        "stays",
+        "here",
+        "goes",
+        "go",
+        "same",
+        "unchanged",
+        "etc",
+        "and",
+        "so",
+        "on",
+    ]
+)
+# With no elision mark, only these shapes are a stub: "rest of the code here", "other methods go here".
+REST_OF = re.compile(
+    r"(?:the )?(?:rest|remainder) (?:of )?(?:(?:the|your|this|that) )?(?:\w+ )?"
+    r"(?:goes here|go here|here|unchanged|omitted|as before|as above|remains?(?: the same| unchanged)?|stays? the same)"
+)
+GO_HERE = re.compile(
+    r"(?:other|existing|previous|remaining|more|your) \w+ (?:go |goes )?here|(?:remaining|other) \w+ omitted"
+)
+WRAPS = {"(": ")", "[": "]", "<": ">"}
+
+
+def stubs(text, ends=True):
+    """Yield (where, comment) for each comment that stands where code was left out.
+
+    A stub is a short comment made only of an elision mark and words that name what was left out
+    ("... rest of the code", "[existing imports]"), "rest of the code here" and "other methods go here"
+    with no mark, a `snip` line, and a comment that is only an ellipsis at the end of its block.
+    A comment with any other word in it is a sentence about the code and is sound.
+    `ends`: the text is a whole file, so its last line ends a block.
+    """
+    lines = text.split("\n")
+    pos = -1
+    for number, line in enumerate(lines):
+        pos += 1
+        start, pos = pos, pos + len(line)
+        if len(line) > MAX_STUB or not (hit := COMMENT.search(line)):
+            continue
+        body = line[hit.end() :].strip()
+        body = re.sub(r"[ \t]*(?:\*+/\}?|-->)$", "", body).lstrip("*").strip()
+        body = body[:-1].strip() if body.endswith(".") and not body.endswith("..") else body
+        wrapped = len(body) > 1 and WRAPS.get(body[0]) == body[-1]
+        mark = wrapped or bool(DOTS.search(body)) or not body
+        bare = re.sub(r"[()\[\]<>]", " ", DOTS.sub(" ", body))
+        if re.search(r"[^A-Za-z \t,.:;'-]", bare):
+            continue
+        words = re.findall(r"[a-z']+", bare.lower())
+        said = " ".join(words)
+        if not words:
+            if not mark or line[: hit.start()].strip():
+                continue
+            after = next((later for later in lines[number + 1 :] if later.strip()), None)
+            depth = len(line) - len(line.lstrip(" \t"))
+            closes = after is not None and (
+                len(after) - len(after.lstrip(" \t")) < depth or after.lstrip()[:1] in ("}", ")", "]")
+            )
+            if not (closes or after is None and ends):
+                continue
+        elif set(words) <= {"snip", "snipped"}:
+            pass
+        elif mark:
+            names = LEFT_OUT & set(words) or "same as" in said or "unchanged" in words and NOUNS & set(words)
+            if not names or not set(words) <= NOUNS | LEFT_OUT | FILLER:
+                continue
+        elif not (REST_OF.fullmatch(said) or GO_HERE.fullmatch(said)):
+            continue
+        yield start + hit.start(), line[hit.start() :].strip()
+
+
 # A line that names `verify` as its label, in a form the reader below does not take: `verify :`, `Proof (verify):`.
 VERIFY_NEAR = re.compile(
     r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?[*_]{0,2}(?:\w+[ \t]*\([ \t]*)?verify[ \t]*\)?[ \t]*[*_]{0,2}:",
@@ -178,6 +296,7 @@ def load_state(cwd, session):
         "trust": None,
         "scripts": None,
         "base": None,
+        "had_goal": None,
     }
     try:
         saved = json.loads(state_path(cwd, session).read_text(encoding="utf-8"))
@@ -249,7 +368,7 @@ def merge(saved, before, state):
                 saved[part].pop(key, None)
                 if key in state[part]:
                     saved[part][key] = state[part][key]
-    for key in ("blocks", "goal", "skipped", "config", "trust", "scripts", "base"):
+    for key in ("blocks", "goal", "skipped", "config", "trust", "scripts", "base", "had_goal"):
         if state[key] != before[key]:
             saved[key] = state[key]
     return saved
@@ -266,8 +385,8 @@ def trust_file():
 
 def trust_record():
     try:
-        record = json.loads(trust_file().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        record = json.loads(trust_file().read_text(encoding="utf-8")) if is_file(trust_file()) else {}
+    except (OSError, ValueError, RecursionError):
         return {}
     return record if isinstance(record, dict) else {}
 
@@ -299,11 +418,20 @@ def set_trust(cwd, on):
         tmp.replace(trust_file())
 
 
+# A space or colon that only looks like the plain one must not hide a `verify:` line from the gate.
+FOLD = str.maketrans(
+    dict.fromkeys(
+        "\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000", " "
+    )
+    | {"\uff1a": ":", "\ufe55": ":", "\u200b": None, "\ufeff": None}
+)
+
+
 def goal(cwd):
     """Return (text, verify_commands) from .sentinel/GOAL.md; ('', []) when absent."""
     file = Path(cwd) / ".sentinel" / "GOAL.md"
     try:
-        text = file.read_text(encoding="utf-8", errors="replace") if is_file(file) else ""
+        text = file.read_text(encoding="utf-8", errors="replace").translate(FOLD) if is_file(file) else ""
     except OSError:
         return "", []
     cmds = [(hit.group(1) or hit.group(2) or "").strip() for hit in VERIFY.finditer(text)]
@@ -318,7 +446,13 @@ def unread(text):
 
 def goal_fault(cwd):
     """What is wrong with a goal file that is there and cannot be read as text; '' when nothing is."""
-    file = Path(cwd) / ".sentinel" / "GOAL.md"
+    folder = Path(cwd) / ".sentinel"
+    file = folder / "GOAL.md"
+    if os.path.lexists(folder) and not (folder.is_dir() and os.access(folder, os.R_OK | os.X_OK)):
+        return (
+            ".sentinel is not a folder that can be read, so its goal and proof commands cannot be read and "
+            "nothing is proven. Ask the user to restore it"
+        )
     try:
         if not os.path.lexists(file):
             return ""
@@ -414,17 +548,29 @@ EXOTIC = {
 def template_end(text, i):
     """Index just past the JavaScript template literal that opens at text[i], nested ones included."""
     i += 1
-    while i < len(text) and text[i] != "`":
-        if text[i] == "\\":
+    open_braces = []  # for each `${` that is open, the count of `{` open inside it; a template is open between them
+    while i < len(text):
+        char = text[i]
+        if open_braces and open_braces[-1] is not None:  # in the code of a `${ }`
+            if char == "`":
+                open_braces.append(None)
+            elif char == "{":
+                open_braces[-1] += 1
+            elif char == "}":
+                open_braces[-1] -= 1
+                if open_braces[-1] < 0:
+                    open_braces.pop()
+            i += 1
+        elif char == "\\":
             i += 2
+        elif char == "`":
+            if not open_braces:
+                break
+            open_braces.pop()
+            i += 1
         elif text.startswith("${", i):
-            depth, i = 1, i + 2
-            while i < len(text) and depth:
-                if text[i] == "`":
-                    i = template_end(text, i)
-                    continue
-                depth += {"{": 1, "}": -1}.get(text[i], 0)
-                i += 1
+            open_braces.append(0)
+            i += 2
         else:
             i += 1
     return min(i + 1, len(text))
@@ -496,8 +642,10 @@ def protected(text, key):
                 j += 2 if text[j] == "\\" else 1
             # Whether this is a regex or a division is a guess, so the whole line is kept (below, once
             # the scan has passed it). No closing `/`: a backtick on the line may open anything.
-            lines.append((begin, size if j >= end and ticks[begin] else end))
-            i = j + 1 if j < end else lines[-1][1]
+            upto = size if j >= end and ticks[begin] else end
+            if not lines or lines[-1] != (begin, upto):  # 1 entry for a line, however many `/` it holds
+                lines.append((begin, upto))
+            i = j + 1 if j < end else upto
         elif (
             char == '"'
             and key == "csharp"
@@ -528,7 +676,7 @@ def protected(text, key):
         ):
             i = text.find("\n", i) % (size + 1)
         elif key in SLASH | {"sql"} and text.startswith("/*", i):
-            i = (text.find("*/", i + 2) + 2 or size + 1) if "*/" in text[i + 2 :] else size
+            i = text.find("*/", i + 2) + 2 or size  # no end: the comment runs to the end of the text
         elif key in HEREDOCS and text.startswith("<<", i) and (hit := HEREDOCS[key].match(text, i)):
             body = text.find("\n", i) % (size + 1)
             upto = body  # a line may open several here-documents: their bodies follow in that order
@@ -589,9 +737,18 @@ def clean(full, start, end, key, whole, crlf):
             notes.append("stripped trailing whitespace")
         out = [full[pos:stop]]
         if not prose and ODD.search(full, pos, stop):  # inside a string (the mask) every character stays
-            # Between a line's first and last quote the scanner may misread a nested form: all of it stays.
-            marks = [pos + at for at, char in enumerate(line) if char in "\"'`"]
-            first, last = (marks[0], marks[-1]) if marks else (stop, stop)
+            # A line the scanner is known to misread stays whole: code set inside a string, a string
+            # left open at the line's end, a back quote where the language gives it no string.
+            inside = "".join(full[at] for at in range(pos, stop) if mask[at])
+            ticked = "`" in line and key not in TICKED
+            if (
+                NESTS.search(inside)
+                or ticked
+                or (stop < len(full) and mask[stop] and '"""' not in line and "'''" not in line)
+            ):
+                lines.append((full[pos:stop] + ("\r" if had_cr and crlf else ""), False))
+                pos += len(line) + 1
+                continue
             out = []
             for index in range(pos, stop):
                 char = full[index]
@@ -599,7 +756,7 @@ def clean(full, start, end, key, whole, crlf):
                     near.isalnum() or near == "_" or near > "\x7f"
                     for near in (full[index - 1 : index], full[index + 1 : index + 2])
                 )
-                if mask[index] or first <= index <= last or joins or not ODD.match(char):
+                if mask[index] or joins or not ODD.match(char):
                     out.append(char)
                 elif SPACE.match(char):
                     out.append(" ")
@@ -715,15 +872,19 @@ def hard_violations(text, code, key=None, full=None, start=0):
     def at(hit, base=0):
         return f"line {text.count(chr(10), 0, hit.start() - base) + 1} of the new text"
 
-    def plain(rx):
-        for hit in rx.finditer(whole):
-            if start <= hit.start() < max(start + len(text), start + 1):
+    def plain(hits):
+        """The first of (where, what) that lands in the new text and outside every string of the file."""
+        for where, what in hits:
+            if start <= where < max(start + len(text), start + 1):
                 if "mask" not in seen:  # scanned only when a mark is there to judge
                     known = key and full is not None and len(whole) <= 4 * MAX_CLEAN
                     seen["mask"] = protected(whole, key) if known else bytearray(len(whole) + 1)
-                if not seen["mask"][hit.start()]:
-                    return hit
+                if not seen["mask"][where]:
+                    return where, what
         return None
+
+    def line(where):
+        return f"line {text.count(chr(10), 0, max(where - start, 0)) + 1} of the new text"
 
     found, seen, whole = [], {}, text if full is None else full
     start = 0 if full is None else start
@@ -735,11 +896,10 @@ def hard_violations(text, code, key=None, full=None, start=0):
         found.append(("bidi", f"bidirectional control character, a Trojan Source risk ({at(hit)})"))
     if not code:
         return found
-    if hit := plain(CONFLICT):
-        found.append(("conflict", f"merge conflict marker ({at(hit, start)})"))
-    if hit := plain(PLACEHOLDER):
-        what = hit.group(0).strip()[:80]
-        found.append(("placeholder", f"placeholder instead of real code ({at(hit, start)}): {what!r}"))
+    if hit := plain((mark.start(), "") for mark in CONFLICT.finditer(whole)):
+        found.append(("conflict", f"merge conflict marker ({line(hit[0])})"))
+    if hit := plain(stubs(whole, full is not None)):
+        found.append(("placeholder", f"placeholder instead of real code ({line(hit[0])}): {hit[1][:80]!r}"))
     return found
 
 
@@ -752,6 +912,12 @@ def is_file(path):
 
 
 CHILDREN = []  # every process this hook started
+# Signals that do not end a process, or that cannot be caught.
+KEPT_SIGNALS = {
+    getattr(signal, name)
+    for name in ("SIGKILL", "SIGSTOP", "SIGCHLD", "SIGCONT", "SIGWINCH", "SIGURG", "SIGTSTP", "SIGTTIN", "SIGTTOU")
+    if hasattr(signal, name)
+}
 
 
 def end_children(*_):
@@ -1188,10 +1354,9 @@ def post_bash(ev, cwd, state, cfg):
         not ti.get("run_in_background")
         and isinstance(response, dict)
         and isinstance(response.get("stdout"), str)
-        and not any(response.get(key) for key in FAILED)
-        and response.get("success") is not False
+        and not any(value for key, value in response.items() if key not in HARMLESS and key not in PASSED)
+        and not any(response.get(key) is False for key in PASSED)
         and response.get("status") in (None, 0, "", "success", "completed", "ok")
-        and not re.search(r"^\s*Exit code [1-9]", str(response.get("stderr", "")), re.MULTILINE)
         and not BACKGROUND.search(f"{response.get('stdout')}\n{response.get('stderr')}")
         and Path(ev.get("cwd") if isinstance(ev.get("cwd"), str) else cwd).resolve() == Path(cwd).resolve()
     )
@@ -1275,20 +1440,18 @@ def ending(text, size):
 
 
 def fitted(problems, room):
-    """Every problem keeps its first line (the file or the command, and the fault); only the output below is cut."""
-    share = max(room // max(len(problems), 1) - 200, 120)
-    items, size = [], 0
-    for problem in problems:
-        head, _, tail = problem.partition("\n")
-        item = f"- {head[:300]}" + (f"\n{ending(tail, share)}" if tail else "")
-        if size + len(item) > room:
-            break
-        items.append(item)
-        size += len(item) + 1
-    more = len(problems) - len(items)
-    return "\n".join(items) + (f"\n- and {more} more problem(s), not shown" if more else "")
+    """Every problem keeps its first line (the fault, then the file or the command); only the output below is cut."""
+    width = max(room // max(len(problems), 1) - 3, 60)  # every first line fits, however many there are
+    heads = [f"- {problem.partition(chr(10))[0][: min(width, 300)]}" for problem in problems]
+    share = max((room - sum(map(len, heads))) // max(len(problems), 1) - 20, 0)
+    items = []
+    for head, problem in zip(heads, problems, strict=True):
+        tail = problem.partition("\n")[2]
+        items.append(head + (f"\n{ending(tail, share)}" if tail and share >= 80 else ""))
+    return "\n".join(items)
 
 
+MAX_PROOF_FILES = 400  # files named by the proof commands and watched for a change
 BUILD_FILES = {  # the files that say what a build tool's command runs
     "make": ("Makefile", "makefile", "GNUmakefile"),
     "npm": ("package.json",),
@@ -1306,22 +1469,32 @@ def proof_files(cwd, cmds):
     found = {}
     for cmd in cmds:
         words = [word for word in re.split(r"[\s'\"=;|&()<>]+", cmd) if word]
+        # A word that follows nothing, or a `;`, `|`, `&`, is a command looked up on PATH, not a file here.
+        heads = set(re.findall(r"(?:^|[;|&(])[ \t]*([^\s/'\"=;|&()<>]+)(?=[\s;|&)]|$)", cmd))
         for word in [*words, *[name for tool in words for name in BUILD_FILES.get(tool, ())]]:
             try:
                 file = (Path(cwd) / word).resolve()
                 inside = Path(cwd).resolve() in file.parents
+                below = sorted(file.rglob("*"))[:MAX_PROOF_FILES] if inside and file.is_dir() else ()
             except (OSError, ValueError):
                 continue
-            if inside and is_file(file) and len(found) < 50:
-                found[word] = digest(file)
+            for each in [file, *below] if inside and (word not in heads or word in BUILD_FILES.get(word, ())) else ():
+                if is_file(each) and len(found) < MAX_PROOF_FILES:
+                    found[word if each == file else str(Path(word) / each.relative_to(file))] = digest(each)
     return found
 
 
 def waiting(message):
     """True when the last line of Claude's message, outside any code fence, asks the user."""
     lines = [line for line in str(message or "").splitlines() if line.strip()]
-    fences = sum(line.lstrip().startswith(("```", "~~~")) for line in lines)
-    return bool(lines) and fences % 2 == 0 and bool(WAITING.match(lines[-1]))
+    fence = ""  # the mark of the fence that is open: only as many of the same character, or more, close it
+    for line in lines:
+        mark = re.match(r" {0,3}(`{3,}|~{3,})(.*)", line)
+        if mark and not fence:
+            fence = mark.group(1)
+        elif mark and mark.group(1).startswith(fence) and not mark.group(2).strip():
+            fence = ""
+    return bool(lines) and not fence and bool(WAITING.match(lines[-1]))
 
 
 def stop(ev, cwd, state, cfg):
@@ -1382,6 +1555,11 @@ def stop(ev, cwd, state, cfg):
         notice.append("[code-sentinel] " + "; ".join(dict.fromkeys(skipped)))
     if fault := goal_fault(cwd):
         problems.append(fault)
+    elif state["had_goal"] == "yes" and not text.strip():
+        problems.append(
+            ".sentinel/GOAL.md was there when this session began and is now gone or empty, so nothing "
+            "says what done means. Ask the user to restore it"
+        )
     if lost := unread(text):
         problems.append(
             "these lines of .sentinel/GOAL.md say `verify:` and give no command the gate can read, so "
@@ -1405,9 +1583,9 @@ def stop(ev, cwd, state, cfg):
             elif code is None and cut:
                 late.append(cmd)
             elif code is None:
-                problems.append(f"proof command {text} (`{cmd}`)")
+                problems.append(f"proof command {text}: `{cmd}`")
             else:
-                problems.append(f"proof command failed (`{cmd}`, exit {code}):\n{ending(text, 1200)}")
+                problems.append(f"proof command failed, exit {code}: `{cmd}`\n{ending(text, 1200)}")
     if late:
         problems.append(
             "code-sentinel ran out of time before it could finish: "
@@ -1478,7 +1656,7 @@ def project_dir(ev):
     here = ev.get("cwd") if isinstance(ev.get("cwd"), str) and ev.get("cwd") else start
     near = start if os.environ.get("CLAUDE_PROJECT_DIR") else here
     for folder in (Path(here), *Path(here).parents):
-        if (folder / ".sentinel").is_dir():
+        if os.path.lexists(folder / ".sentinel"):  # a file or a folder that cannot be read still governs, as a fault
             near = str(folder)
             break
     return anchored(near, ev.get("session_id"))
@@ -1491,20 +1669,30 @@ def anchored(near, session):
     """
     if not isinstance(session, str) or not session:
         return near
-    note = data_dir() / "sessions" / (re.sub(r"[^A-Za-z0-9_-]", "_", session)[:80] + ".json")
-    try:
-        seen = json.loads(note.read_text(encoding="utf-8"))
-        root, began, known = seen["root"], float(seen["began"]), list(seen["known"])
-    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+    name = re.sub(r"[^A-Za-z0-9_-]", "_", session)[:80] + ".json"
+    notes = [folder / "sessions" / name for folder in (data_dir(), trust_file().parent)]  # 2 copies: 1 may be lost
+    root = began = known = None
+    for note in notes:
+        try:
+            seen = json.loads(note.read_text(encoding="utf-8")) if is_file(note) else None
+            root, began, known = str(seen["root"]), float(seen["began"]), [str(folder) for folder in seen["known"]]
+            break
+        except (OSError, ValueError, KeyError, TypeError, RecursionError):
+            continue
+    if root is None:
         root, began, known = near, time.time(), []
     try:
         if near not in known:
-            if Path(root) in Path(near).parents and (Path(near) / ".sentinel").stat().st_ctime >= began:
+            # `lstat`: a link made in the session to an old folder is new, whatever the age of the folder.
+            if Path(root) in Path(near).parents and (Path(near) / ".sentinel").lstat().st_ctime >= began:
                 return root
-            note.parent.mkdir(parents=True, exist_ok=True)
-            tmp = note.with_suffix(f".{os.getpid()}.tmp")
-            tmp.write_text(json.dumps({"root": root, "began": began, "known": [*known, near]}), encoding="utf-8")
-            tmp.replace(note)
+            known.append(near)
+        for note in notes:
+            if not is_file(note) or near != known[0]:
+                note.parent.mkdir(parents=True, exist_ok=True)
+                tmp = note.with_suffix(f".{os.getpid()}.tmp")
+                tmp.write_text(json.dumps({"root": root, "began": began, "known": known}), encoding="utf-8")
+                tmp.replace(note)
     except OSError:
         pass
     return near
@@ -1545,14 +1733,15 @@ def hook(name):
         "trust": lambda cwd: str(on_record(cwd)),
         "base": lambda cwd: first_base(cwd, session),
         "scripts": lambda cwd: proof_files(cwd, goal(cwd)[1]),
+        "had_goal": lambda cwd: "yes" if goal(cwd)[0].strip() else "no",
     }
     for key, read in start.items():  # the first hook of a session records what the session started from
         if state[key] is None:
             state[key] = read(cwd)
     BASE = state["base"]
-    for sig in ("SIGTERM", "SIGINT", "SIGHUP", "SIGQUIT"):
-        if hasattr(signal, sig):
-            signal.signal(getattr(signal, sig), end_children)
+    for sig in signal.valid_signals() - KEPT_SIGNALS:  # whichever one ends the hook, its commands end too
+        with contextlib.suppress(OSError, ValueError):
+            signal.signal(sig, end_children)
     try:
         out = HOOKS[name](ev, cwd, state, config(cwd))
     finally:  # an edit that was counted stays counted; the lock is never held while a tool runs

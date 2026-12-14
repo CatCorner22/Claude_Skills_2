@@ -10,11 +10,14 @@ Stdlib only. Generated text lives between `<!-- atlas:begin NAME -->` and `<!-- 
 """
 
 import bisect
+import contextlib
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
+import threading
 from collections import Counter
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -36,15 +39,30 @@ LINK_DEF = re.compile(r"^ {0,3}\[(?!\^)([^\]\n]{1,200})\]:[ \t]*(<[^<>\n]*>|\S+)
 LINK_REF = re.compile(rf"(!?)\[{LABEL}\]\[([^\]\n]{{0,200}})\]")
 SPACED = re.compile(r"\]\(([^()<>\n\"']*\S[ \t]+[^()<>\n\"' \t]+\.\w{1,8})\)")
 # Bounded, so a file of `<img ` costs no more than its length.
+ATTRS = r"""(?:[^>"']|"[^"\n]{0,300}"|'[^'\n]{0,300}'){0,200}?"""  # a `>` inside a quoted value does not end the tag
 HTML_REF = re.compile(
-    r"""<(img|a)\b[^>]{0,500}?\b(?:src|href)\s*=\s*(?:["']([^"'\n]+)["']|([^\s"'<>]+))""", re.IGNORECASE
+    rf"""<(img|a|video|audio|source|track)\b{ATTRS}(?<![\w-])(src|href|poster)\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)'|([^\s"'<>]+))""",
+    re.IGNORECASE,
 )
-RAW = re.compile(r"<(pre|code)\b[^>]{0,500}>", re.IGNORECASE)
+SRCSET = re.compile(rf"""<(?:img|source)\b{ATTRS}(?<![\w-])srcset\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)')""", re.IGNORECASE)
+ANCHOR = re.compile(rf"""<\w+\b{ATTRS}(?<![\w-])(?:id|name)\s*=\s*["']?([^\s"'<>]+)""", re.IGNORECASE)
+RAW = re.compile(r"<(pre|code|script|style|textarea)\b[^>]{0,500}>", re.IGNORECASE)
 RANGE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9]-[A-Za-z0-9]|[^\w.-]")  # in `[^a-z]`: a pattern, not a footnote
 SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]+:")
 FOOT_DEF = re.compile(r"^[ >]{0,6}\[\^([^\]\n]{1,80})\]:[ \t]*(.*)$", re.MULTILINE)
-FOOT_REF = re.compile(r"\[\^([^\]\n]{1,80})\](?!:)")
-BLOCK = re.compile(r"<!-- atlas:begin (\w+) -->.*?<!-- atlas:end \1 -->", re.DOTALL)
+FOOT_REF = re.compile(r"(?<!\\)\[\^([^\]\n]{1,80})\](?!:)")
+BEGIN = re.compile(r"<!-- atlas:begin (\w+) -->")
+GIT_WAIT = 30  # seconds
+MAX_GIT = 50_000_000  # bytes of file names read from git; a project with more is mapped from the first of them
+QUOTED = re.compile(r" {0,3}(?:> ?)+")
+MARKER = re.compile(r" *(?:[-*+]|\d+[.)]) +")
+# The same table as FOLD in lib/sentinel.py: a space or colon that only looks plain must not hide a `verify:` line.
+FOLD = str.maketrans(
+    dict.fromkeys(
+        "\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000", " "
+    )
+    | {"\uff1a": ":", "\ufe55": ":", "\u200b": None, "\ufeff": None}
+)
 HEADING = re.compile(r"^[ >]{0,6}(#{1,6})\s+(.+?)\s*$|^(?=\S)([^\n]+)\n(=+|-{2,})[ \t]*$", re.MULTILINE)
 INLINE = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)  # inline code
 # The same pattern as VERIFY in lib/sentinel.py; a test compares the 2 readers.
@@ -101,32 +119,49 @@ Every document, heading, screenshot, citation, and footnote in the atlas. Genera
 
 
 def project_files(root):
-    try:  # `-c`: a repository's own configuration must not make git run a program
-        done = subprocess.run(
-            [
-                "git",
-                "-c",
-                "core.fsmonitor=false",
-                "-c",
-                "core.hooksPath=/dev/null",
-                "ls-files",
-                "-z",
-                "-co",
-                "--exclude-standard",
-            ],
+    cmd = [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+    ]  # `-c`: no program of the repository's
+    names = None
+    try:
+        with subprocess.Popen(
+            [*cmd, "ls-files", "-z", "-co", "--exclude-standard"],
             cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=30,
-        )
-    except (OSError, subprocess.SubprocessError):  # no git on this machine, or one that does not answer
-        done = None
-    if done and done.returncode == 0:
-        paths = [Path(p) for p in done.stdout.split("\0") if p]  # `-z`: names as they are, not quoted
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        ) as proc:
+            timer = threading.Timer(GIT_WAIT, end, [proc])  # a git that does not answer is ended, with what it started
+            timer.start()
+            try:
+                out = proc.stdout.read(MAX_GIT + 1)
+                if len(out) > MAX_GIT:  # more names than any map can show: stop reading, keep whole names
+                    end(proc)
+                    out = out[: out.rfind(b"\0") + 1]
+                    names = out
+                elif proc.wait() == 0 and timer.is_alive():
+                    names = out
+            finally:
+                timer.cancel()
+                end(proc)
+    except (OSError, subprocess.SubprocessError):  # no git on this machine
+        names = None
+    if names is not None:
+        paths = [Path(p) for p in names.decode("utf-8", "surrogateescape").split("\0") if p]  # `-z`: names as they are
     else:
         paths = [p.relative_to(root) for p in root.rglob("*") if p.is_file()]
     return sorted(p for p in paths if not SKIP & set(p.parts) and (root / p).is_file())
+
+
+def end(proc):
+    """End a process and every process it started."""
+    with contextlib.suppress(OSError):
+        os.killpg(proc.pid, signal.SIGKILL) if os.name == "posix" else proc.kill()
 
 
 def lang_of(path):
@@ -143,8 +178,11 @@ def clean(text):
 
 def goal(root):
     try:
-        text = (root / ".sentinel" / "GOAL.md").read_text(encoding="utf-8", errors="replace")
-    except OSError:
+        file = root / ".sentinel" / "GOAL.md"
+        if not file.is_file():  # a pipe or a folder is never opened
+            raise OSError
+        text = file.read_text(encoding="utf-8", errors="replace").translate(FOLD)
+    except (OSError, ValueError):
         return "No goal yet: run the end-in-mind skill", []
     lines = [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.startswith(("#", "<!--"))]
     cmds = [(hit.group(1) or hit.group(2) or "").strip() for hit in VERIFY.finditer(text)]
@@ -180,7 +218,7 @@ def mindmap(root, files):
 
 def prose(text):
     """Blank out fenced code so examples are not indexed as real links or footnotes."""
-    out, fence, item, bullet = [], None, 0, None  # bullet: indent of the list item we may be inside
+    out, fence, item, bullet, column = [], None, 0, None, 0  # bullet, column: the list item's indent and text column
     code, note, gap = False, False, True  # in an indented code block; in a footnote's text; after a blank line
     for line in text.split("\n"):
         hit = FENCE.match(line)
@@ -197,16 +235,20 @@ def prose(text):
         elif fence and hit and hit.group(1).startswith(fence) and not hit.group(2).strip():
             fence = None  # closed by the same character, at least as many, and nothing after
         elif fence is None:
-            if LIST_ITEM.match(line):
-                bullet = indent
-            elif line.strip() and bullet is not None and indent <= bullet:
+            quoted = QUOTED.match(line)
+            inner = line[quoted.end() :] if quoted else line  # a quote's text is measured from after its `>`
+            indent = len(inner) - len(inner.lstrip(" "))
+            if mark := MARKER.match(inner):
+                bullet, column = indent, len(mark.group(0))
+            elif inner.strip() and bullet is not None and indent <= bullet:
                 bullet = None
-            deep = line.startswith(("    ", "\t")) and bool(line.strip())
-            if line.strip() and not deep:
-                note = line.startswith("[^")
-            # 4 spaces after a blank line, outside a list and a footnote, is code, as a fence is
-            code = deep and bullet is None and not note and (code or gap)
-            gap = not line.strip()
+            base = column if bullet is not None else 0  # where the text of the item, or of the page, starts
+            deep = bool(inner.strip()) and (indent >= base + 4 or bullet is None and inner.startswith("\t"))
+            if inner.strip() and not deep:
+                note = inner.startswith("[^")
+            # 4 spaces past the text's column, after a blank line and outside a footnote, is code, as a fence is
+            code = deep and not mark and not note and (code or gap)
+            gap = not inner.strip()
             out.append("" if code else line)
             continue
         out.append("")
@@ -222,12 +264,54 @@ def blank(hit):
     return re.sub(r"[^\n]", " ", hit if isinstance(hit, str) else hit.group(0))
 
 
+def blocks(text):
+    """[(name, start, body_start, body_end, end)] of each generated block, found by plain search: no text can stall it."""
+    found, pos, ends = [], 0, {}
+    for hit in BEGIN.finditer(text):
+        name = hit.group(1)
+        if hit.start() < pos or ends.get(name, 0) < 0:
+            continue
+        close = f"<!-- atlas:end {name} -->"
+        at = text.find(close, hit.end())
+        ends[name] = at  # -1: no later block of this name can close either
+        if at >= 0:
+            found.append((name, hit.start(), hit.end(), at, at + len(close)))
+            pos = at + len(close)
+    return found
+
+
+def without_blocks(text, fill=blank):
+    for _, start, _, _, stop in reversed(blocks(text)):
+        text = text[:start] + fill(text[start:stop]) + text[stop:]
+    return text
+
+
+def slug(title):
+    """The fragment GitHub gives a heading."""
+    title = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", title).rstrip("#").strip()
+    return re.sub(r"[^\w\- ]", "", re.sub(r"[`*]|<[^>]*>", "", title).lower()).replace(" ", "-")
+
+
+def anchors(text):
+    """Every fragment a page answers to: its headings, numbered when repeated, and its `id=` and `name=`."""
+    seen, found = Counter(), set()
+    for hashes, title, under_title, _ in HEADING.findall(text):
+        name = slug(title if hashes else under_title)
+        found.add(f"{name}-{seen[name]}" if seen[name] else name)
+        seen[name] += 1
+    return found | {hit.group(1) for hit in ANCHOR.finditer(text)} | {""}
+
+
 def hide(text):
     """Blank comments, and what `<pre>` and `<code>` hold. Each is found by a plain search: no pattern can stall."""
     low, cuts, pos = text.lower(), [], 0
     while (start := text.find("<!--", pos)) >= 0 and (end := text.find("-->", start + 4)) >= 0:
         cuts.append((start, end + 3))
         pos = end + 3
+    pos = 0
+    while (start := text.find("$$", pos)) >= 0 and (end := text.find("$$", start + 2)) >= 0:  # display math
+        cuts.append((start, end + 2))
+        pos = end + 2
     open_ended = set()  # tags with no closing tag after some point: no later one of the kind can close
     for hit in RAW.finditer(text):
         tag = hit.group(1).lower()
@@ -256,6 +340,7 @@ def documents(atlas):
 def scan(atlas):
     """Return (rows per index table, problems)."""
     docs, heads, shots, cites, foots, problems = [], [], [], [], [], []
+    marks, jumps = {}, []  # the fragments each page answers to; the links that name one
     for doc in documents(atlas):
         name = doc.relative_to(atlas).as_posix()
         try:
@@ -263,8 +348,10 @@ def scan(atlas):
         except (OSError, UnicodeDecodeError) as err:
             problems.append(f"{name}: cannot be read as UTF-8 text ({type(err).__name__})")
             continue
-        size = len(BLOCK.sub("", text).splitlines())  # hand-written lines: the count must not depend on this index
-        text = INLINE.sub(blank, hide(prose(BLOCK.sub(blank, text))))
+        size = len(without_blocks(text, lambda _: "").splitlines())  # hand-written lines: not this index's own
+        text = hide(prose(without_blocks(text))).replace("\\\\", "  ")  # `\\\\` is a backslash and escapes nothing
+        marks[doc.resolve()] = anchors(text)
+        text = INLINE.sub(blank, text)
         breaks = [hit.start() for hit in re.finditer("\n", text)]
 
         def line_of(_, pos, breaks=breaks):
@@ -273,11 +360,16 @@ def scan(atlas):
         found = [(h or ("#" if under[0] == "=" else "##"), t or title) for h, t, title, under in HEADING.findall(text)]
         docs.append(f"| [{name}]({name}) | {len(found)} | {size} |")
         heads += [f"| {name} | {'&nbsp;' * 2 * (len(h) - 1)}{t.strip()} |" for h, t in found]
-        defs = FOOT_DEF.findall(text)
-        refs = Counter(FOOT_REF.findall(text))  # a note used inside another note's text is used
+        defs = [(mark.lower(), body) for mark, body in FOOT_DEF.findall(text)]  # labels match without case
+        refs = Counter(mark.lower() for mark in FOOT_REF.findall(text))
+        # Used: named in the text, or in the text of a note that is used. 2 notes that only name each other are not.
+        reached = [mark.lower() for mark in FOOT_REF.findall(FOOT_DEF.sub(blank, text))]
+        notes = {mark: [inner.lower() for inner in FOOT_REF.findall(body)] for mark, body in defs}
+        for mark in reached:
+            reached += [inner for inner in notes.get(mark, ()) if inner not in reached]
         for mark, body in dict(defs).items():
             foots.append(f"| `[^{mark}]` | {name} | {refs[mark]} | {body.replace('|', '/')} |")
-            if not refs[mark]:
+            if mark not in reached:
                 problems.append(f"{name}: footnote [^{mark}] is defined but never used")
         problems += [
             f"{name}: footnote [^{n}] is defined {c} times" for n, c in Counter(n for n, _ in defs).items() if c > 1
@@ -288,7 +380,10 @@ def scan(atlas):
             if n not in dict(defs) and not RANGE.search(n)
         ]
         named = {key.strip().lower(): target for key, target in LINK_DEF.findall(text)}
-        links = [(bool(h.group(1)), h.group(2), h.group(3), h.start()) for h in LINK.finditer(text)]
+        links = [
+            (bool(h.group(1)) and text[h.start() - 1 : h.start()] != "\\", h.group(2), h.group(3), h.start())
+            for h in LINK.finditer(text)
+        ]
         links += [  # an image that is the text of a link
             (True, inner.group(2), inner.group(3), h.start())
             for h in LINK.finditer(text)
@@ -297,7 +392,14 @@ def scan(atlas):
         ]
         links += [(False, "", target, h.start()) for h in LINK_DEF.finditer(text) for target in [h.group(2)]]
         links += [
-            (h.group(1).lower() == "img", "", h.group(2) or h.group(3), h.start()) for h in HTML_REF.finditer(text)
+            (h.group(1).lower() != "a", "", h.group(3) or h.group(4) or h.group(5), h.start())
+            for h in HTML_REF.finditer(text)
+        ]
+        links += [
+            (True, "", part.split()[0], h.start())
+            for h in SRCSET.finditer(text)
+            for part in (h.group(1) or h.group(2)).split(",")
+            if part.split()
         ]
         for hit in LINK_REF.finditer(text):
             key = (hit.group(3) or hit.group(2)).strip().lower()
@@ -306,9 +408,19 @@ def scan(atlas):
         for image, label, target, pos in links:
             where = f"{name}:{line_of(text, pos)}"
             target = target.strip("<>")
-            if target.startswith(("#", "//")) or SCHEME.match(target):
+            if target.startswith("//") or SCHEME.match(target):
                 continue
             kind = "image" if image else "link"
+            if "#" in target and not image:
+                jumps.append(
+                    (
+                        where,
+                        doc.parent / unquote(target.split("#")[0].split("?")[0]) if target[0] != "#" else doc,
+                        target,
+                    )
+                )
+            if target.startswith("#"):
+                continue
             file = (doc.parent / unquote(re.split(r"[#?]", target)[0])).resolve()
             if target.startswith("/") or atlas.parent.parent.resolve() not in (file, *file.parents):
                 problems.append(f"{where}: {kind} leaves the project -> {target}")
@@ -324,6 +436,9 @@ def scan(atlas):
             )
         for hit in URL.finditer(text):
             cites.append(f"| <{hit.group(0).rstrip('.,;:')}> | {name}:{line_of(text, hit.start())} |")
+    for where, file, target in jumps:  # a fragment must name a heading or an anchor of the page it points at
+        if (found := marks.get(file.resolve())) is not None and unquote(target.split("#", 1)[1]).lower() not in found:
+            problems.append(f"{where}: broken link -> {target} (no such heading)")
     used = "\n".join(shots)
     assets = atlas / "assets"
     for img in sorted(assets.rglob("*")) if assets.is_dir() else []:
@@ -352,19 +467,20 @@ def index(atlas):
 
 
 def put(text, name, body):
-    block = re.compile(rf"(<!-- atlas:begin {name} -->\r?\n).*?(<!-- atlas:end {name} -->)", re.DOTALL)
-    if not block.search(text):
+    span = next((found for found in blocks(text) if found[0] == name), None)
+    if not span:
         raise SystemExit(f"missing `<!-- atlas:begin {name} -->` block; restore it or re-run init")
     body = body.replace("<!--", "<!- -")  # generated text never ends its own block
-    return block.sub(lambda m: f"{m.group(1)}{body}\n{m.group(2)}", text, count=1)
+    start = span[2] + len(re.match(r"\r?\n?", text[span[2] : span[2] + 2]).group(0))
+    return f"{text[:start]}{body}\n{text[span[3] :]}"
 
 
 def build(root, use_git=True):
     """Return ({path: new_text}, problems) without writing."""
     atlas = root / "docs" / "atlas"
     old = read(atlas / "MINDMAP.md")
-    kept = re.search(r"<!-- atlas:begin mindmap -->\r?\n(.*?)\n?<!-- atlas:end mindmap -->", old, re.DOTALL)
-    body = mindmap(root, project_files(root)) if use_git else kept.group(1) if kept else ""  # no git: no new map
+    kept = next((old[found[2] : found[3]].strip("\r\n") for found in blocks(old) if found[0] == "mindmap"), "")
+    body = mindmap(root, project_files(root)) if use_git else kept  # no git: no new map
     new = {atlas / "MINDMAP.md": put(old, "mindmap", body)}
     body, problems = index(atlas)
     new[atlas / "INDEX.md"] = put(read(atlas / "INDEX.md"), "index", body)
@@ -379,7 +495,9 @@ def main(argv):
     argv = [arg for arg in argv if arg != "--no-git"]
     root = Path(argv[1] if argv[1:] else ".").resolve()
     atlas = root / "docs" / "atlas"
-    linked = [p for p in (atlas, *(documents(atlas) if atlas.is_dir() else [])) if root not in p.resolve().parents]
+    made = [atlas / name for name in ("assets", "MINDMAP.md", "REFERENCE.md", "INDEX.md")]  # a dangling link too
+    pages = {atlas, *made, *(documents(atlas) if atlas.is_dir() else [])}
+    linked = sorted(p for p in pages if os.path.lexists(p) and root not in p.resolve().parents)
     if linked:  # a link out of the project would make refresh write to someone else's file
         print(
             "\n".join(f"{p}: is a link that leaves the project; not read or written" for p in linked), file=sys.stderr
@@ -388,7 +506,7 @@ def main(argv):
     if argv[0] == "init":
         (atlas / "assets").mkdir(parents=True, exist_ok=True)
         for name, text in (("MINDMAP.md", MINDMAP), ("REFERENCE.md", REFERENCE), ("INDEX.md", INDEX)):
-            if not (atlas / name).exists():
+            if not os.path.lexists(atlas / name):
                 (atlas / name).write_text(text, encoding="utf-8")
     if not all((atlas / name).is_file() for name in ("MINDMAP.md", "INDEX.md")):
         print(f"no atlas at {atlas}; run `atlas.py init` first", file=sys.stderr)

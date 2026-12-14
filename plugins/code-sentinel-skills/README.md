@@ -86,10 +86,30 @@ session, and when a file that a proof command names, or its build file (`Makefil
 - Edits made through the Bash tool (`sed -i`, redirects) are not checked one by one. Any Bash
   command makes earlier proof stale, so the Stop gate still judges the result.
 - The hooks fix characters only. They report logic problems; Claude fixes them.
-- Invisible characters inside a string stay as written, and so do those between the first and
-  the last quote of a line: they may be string data. Those before or after go. A joiner between 2
-  letters stays, because it can be part of a name. Markdown and HTML keep them everywhere.
-  Spaces at the end of a line outside a string still go.
+- Invisible characters inside a string stay as written: they may be string data. Outside a string
+  they go, between 2 strings on one line too. A line the scanner can misread is left whole: one
+  with code set inside a string (`${x}`, `#{x}`, `{x}`), one that leaves a string open, and one
+  with a back quote in a language that gives it no string. A joiner between 2 letters stays,
+  because it can be part of a name. Markdown and HTML keep them everywhere.
+- Removed outside strings: the soft hyphen, zero-width spaces and joiners, the word joiner and
+  invisible operators, the byte-order mark, the Arabic letter mark, tag characters, Hangul
+  fillers, and musical format controls. Made a plain space: the non-breaking space and the other
+  Unicode spaces. Every other character is kept, rare format characters, variation selectors and
+  control characters among them.
+- A comment is refused as a placeholder only in these forms: a comment made of an elision mark
+  (`...`, or brackets around the whole comment) and words that name what was left out
+  (`# ... existing imports ...`, `# [rest of the implementation]`); `rest of the code here`,
+  `rest of the file remains the same` and the like; `other methods go here`, `your code here`;
+  a `snip` line; and a comment that is only `...` at the end of a block. A comment with any other
+  word in it is a sentence about the code and passes, so a stub written as a sentence
+  (`// existing code unchanged`) passes too. A line over 200 characters is not read for a stub.
+- The prompts before a Bash command match the command's text. A command that hides its words
+  (`T=tru; sentinel.py ${T}st .`) or deletes code-sentinel's own files under `~/.config` and
+  `~/.cache` gets no prompt. Those files belong to the same user as Claude's Bash tool, so the
+  plugin cannot protect them from it. The Stop notice still tells you when trust, the goal or
+  the gate settings changed.
+- At Stop you are told when a file that a proof command names changed, or a file under a folder
+  it names, or its build file. Files that such a script loads in turn are not followed.
 - A YAML file over 500,000 bytes is not parsed after an edit; the hook says so.
 - A goal file that is there and cannot be read as UTF-8 text blocks the Stop gate and is named.
 - Text over 2 million characters is checked for secrets and not cleaned; the hook says so.

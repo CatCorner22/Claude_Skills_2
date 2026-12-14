@@ -2461,3 +2461,14 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - F-103: add the missing fields, variables and edge to `FRAMEWORK.md` and `CONNECTIONS.md`; E-161's sentence that they were added was false at `a3cdc2b`.
   - F-126, F-86, F-117, F-118 (Bash that is disguised): put to the USER as a limit (message of this time). Built now, whatever the answer: when the goal file was there at the session's start and is gone at `stop`, `stop` blocks; when a session's state is lost, trust reads as "no" for that session.
   - F-49, F-75, F-14, F-24: with the USER.
+
+### E-217 · 2026-12-14T15:21:30Z · TRACE · builder
+
+- Change: the repairs planned in E-216, built. `lib/sentinel.py`, `skills/project-atlas/scripts/atlas.py`, `tests/test_sentinel.py` (classes `FourthAudit`, `FourthAuditAtlas`), `README.md` (limits: which characters are removed, which comment forms are refused, Bash that is disguised, files a proof script loads), `plugin.json` 0.6.0, `FRAMEWORK.md` and `CONNECTIONS.md` (F-103: the `tool_input` and `tool_response` fields, the 3 environment variables, the edge from `GOAL.template.md` to the tests).
+- Correction: E-161's sentence that the F-103 fields were added was false; they are added by this entry's commit.
+- Evidence (commands run by the builder, not by an AUDITOR):
+  - `python3 tests/test_sentinel.py`: "Ran 190 tests ... OK" (135 before).
+  - The new test file against the parent revision `f798ca6`'s code, classes `FourthAudit` and `FourthAuditAtlas`: "Ran 55 tests ... FAILED (failures=15, errors=7)". 55 counts tests inherited by the classes; which of the new tests pass at the parent was not listed.
+  - `ruff check`, `ruff format --check`, `atlas.py check .`, `claude plugin validate` (passed, 2 warnings: no author, no icon), `bash scripts/validate.sh` (0 errors), `gen-catalog.py` with `git diff --exit-code docs/` clean: each run 1 time after the last edit. The second run of the 6 checks (C9) is not yet done.
+- Not changed, with the USER: Bash that is disguised (F-126, F-141, F-142 in part), F-49, F-75, F-14, F-24. The README states each as a limit; that wording is PROPOSED until the USER answers.
+- State of FINDINGS: none closed. F-126 to F-147 and the older FINDINGS they vary wait for AUDITORS that did not raise them.

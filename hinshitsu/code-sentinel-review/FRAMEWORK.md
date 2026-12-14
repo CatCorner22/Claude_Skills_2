@@ -32,6 +32,8 @@ See `AUDIT-LOG.md` entry E-18 (`CRITERIA`, PROPOSED) and each later `CRITERIA` a
 | Provider | Consumer | What is promised |
 |---|---|---|
 | Claude Code hook runtime | `lib/sentinel.py` | 1 JSON event on standard input with `session_id`, `cwd`, `tool_name`, `tool_input`, `tool_response`, `stop_hook_active`, `last_assistant_message` |
+| Claude Code hook runtime | `lib/sentinel.py` | in `tool_input`: `file_path`, `content`, `new_string`, `edits`, `notebook_path`, `new_source`, `cell_type`, `command`, `run_in_background`; in `tool_response`: `stdout`, `stderr`, `interrupted`, `backgroundTaskId` |
+| the USER's environment | `lib/sentinel.py` | `CLAUDE_PROJECT_DIR` (the governing folder when the session's record is lost), `CLAUDE_PLUGIN_DATA` (where session state is kept), `SENTINEL_OFF` (set to 1, every hook returns at once) |
 | `lib/sentinel.py` | Claude Code hook runtime | exit 0 with 1 JSON object on standard output, or no output; exit 1 on a crash |
 | `hooks/hooks.json` | Claude Code hook runtime | 7 bindings on 5 events (SessionStart, PreToolUse ×2, PostToolUse ×2, PostToolUseFailure, Stop) and their timeouts |
 | `sentinel.py trust` (run by the USER) | `sentinel.py` `trusted()` | the trust record holds the project's path and the hash of its `verify:` commands |
