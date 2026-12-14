@@ -44,6 +44,11 @@ class Project(unittest.TestCase):
     session = "s1"
 
     def hook(self, name, **event):
+        began = self.__dict__.setdefault("began", set())  # a real session opens with `session-start`
+        if (key := (event.get("session_id", self.session), self.env["HOME"])) not in began:
+            began.add(key)
+            if name != "session-start":
+                self.hook("session-start", **{k: v for k, v in event.items() if k in ("session_id", "cwd")})
         done = subprocess.run(
             [sys.executable, str(SENTINEL), "hook", name],
             env=self.env,
@@ -660,6 +665,7 @@ class Engine(Project):
     def test_hooks_at_the_same_time_lose_nothing(self):
         for n in range(40):
             (self.cwd / f"f{n}.py").write_text("x = 1\n")
+        self.hook("session-start")
         event = {"session_id": "s1", "cwd": str(self.cwd), "tool_name": "Write"}
         procs = [
             subprocess.Popen(
@@ -689,6 +695,7 @@ class Engine(Project):
         tools.mkdir()
         (tools / "shellcheck").write_text("#!/bin/sh\nsleep 3\n")
         (tools / "shellcheck").chmod(0o755)
+        self.hook("session-start")
         (self.cwd / "a.sh").write_text("echo hi\n")
         slow = subprocess.Popen(
             [sys.executable, str(SENTINEL), "hook", "pre-edit"],
@@ -1843,10 +1850,11 @@ class FourthAudit(ThirdAudit):
         self.assertEqual(done.returncode, 0, done.stderr)
 
     def test_a_link_to_an_old_goal_folder_made_in_the_session_does_not_take_over(self):
+        old = Path(self.tmp.name) / "old"
+        (old / ".sentinel").mkdir(parents=True)  # older than the session, so only the link is new
+        time.sleep(1.1)
         self.goal("false", trust=False)
         self.write("a.py", "x = 1\n")
-        old = Path(self.tmp.name) / "old"
-        (old / ".sentinel").mkdir(parents=True)
         (self.cwd / "sub").mkdir()
         (self.cwd / "sub" / ".sentinel").symlink_to(old / ".sentinel", target_is_directory=True)
         self.assertEqual(self.hook("stop", cwd=str(self.cwd / "sub"))["decision"], "block")
@@ -2005,6 +2013,130 @@ class FifthAuditAtlas(ThirdAuditAtlas):
         for hidden in ("<!--\n- $$\n-->", "<pre>\n- $$\n</pre>"):
             said = self.page(f"# Top\n\n{hidden}\n\n[a](missing.md)\n\n$$ x $$\n")
             self.assertIn("PAGE.md", said, hidden)
+
+
+class SixthAudit(ThirdAudit):
+    """One test per repair made after the third re-audit reports (E-238 and E-253)."""
+
+    def test_a_comment_left_open_gets_an_answer(self):
+        for rel, text in (("a.c", "int x; /* never closed\n"), ("a.css", "a { b: url(i/*.png); }\n")):
+            event = {"session_id": "s1", "cwd": str(self.cwd), "tool_name": "Write"}
+            event["tool_input"] = {"file_path": str(self.cwd / rel), "content": text}
+            done = subprocess.run(
+                [sys.executable, str(SENTINEL), "hook", "pre-edit"],
+                env=self.env,
+                text=True,
+                input=json.dumps(event),
+                capture_output=True,
+                check=False,
+                timeout=10,
+            )
+            self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_many_comment_lines_and_one_long_fence_are_judged_in_time(self):
+        for name, text in (("t.py", "# ...\n" * 100000), ("t.py", "# ... \n" * 100000), ("t.md", "~~~" * 150000)):
+            began = time.monotonic()
+            sentinel.hard_violations(text, True, sentinel.language(name)[0], text, 0)
+            sentinel.clean(text, 0, len(text), sentinel.language(name)[0], True, False)
+            self.assertLess(time.monotonic() - began, 5, (name, text[:12]))
+
+    def test_a_comment_that_names_no_code_or_follows_code_is_sound(self):
+        for rel, text in (
+            ("a.toml", 'author = ""  # your name here\n'),
+            ("a.py", "head, *tail = xs  # rest unchanged\n"),
+            ("a.js", "// More details here.\nlet a = 1;\n"),
+            ("a.py", "# The rest is unchanged.\nx = 1\n"),
+            ("a.sh", "# Other options go here.\nOPTS=\n"),
+            ("a.c", "x = a % b; /* remainder as before */\n"),
+            ("a.py", "# more...\nx = 1\n"),
+            ("a.py", "x = 1  # same as before...\n"),
+            ("a.sh", "echo --- snip ---\n"),
+            ("a.py", "x = 1\n# ()\n"),
+        ):
+            self.assertNotEqual(self.decision(rel, text), "deny", text)
+        for rel, text in (
+            ("a.py", "# ... existing imports ...\nx = 1\n"),
+            ("a.py", "# [rest of the implementation]\n"),
+            ("a.js", "// rest of the code here\n"),
+            ("a.js", "// other methods go here\n"),
+            ("a.py", "# your code here\n"),
+            ("a.py", "# snip\nx = 1\n"),
+            ("a.py", "def f():\n    # ...\n"),
+            ("a.py", "x = 1  # ... rest of the code\n"),
+            ("a.sql", "-- rest of the query here\n"),
+        ):
+            self.assertEqual(self.decision(rel, text), "deny", text)
+
+    def test_a_quote_inside_shell_back_quotes_is_not_cleaned(self):
+        text = 'x="`echo "a\u00a0b"`"\n'
+        self.assertEqual(whole(text, "shell"), text)
+
+    def test_a_session_with_no_record_of_its_start_runs_no_project_command(self):
+        self.goal("touch RAN_BY_HOOK", trust=False)
+        self.write("a.py", "x = 1\n")
+        self.cli("trust", str(self.cwd))
+        shutil.rmtree(self.env["CLAUDE_PLUGIN_DATA"])
+        shutil.rmtree(Path(self.env["HOME"]) / ".config" / "code-sentinel" / "sessions")
+        out = self.hook("stop")
+        self.assertFalse((self.cwd / "RAN_BY_HOOK").exists())
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("No record of this session's start", out["systemMessage"])
+
+    def test_a_goal_folder_made_beside_the_project_does_not_take_over(self):
+        self.goal("false", trust=False)
+        self.write("a.py", "x = 1\n")
+        side = self.cwd.parent / "side"
+        (side / ".sentinel").mkdir(parents=True)
+        self.assertEqual((self.hook("stop", cwd=str(side)) or {}).get("decision"), "block")
+
+    def test_a_goal_file_too_long_to_be_one_is_named_not_printed(self):
+        self.goal("false", trust=False)
+        self.write("a.py", "x = 1\n")
+        with open(self.cwd / ".sentinel" / "GOAL.md", "a", encoding="utf-8") as handle:
+            handle.write("- verify: `false`\n" * 20000)
+        out = self.hook("stop")
+        self.assertIn("is over 200,000 bytes", out["reason"])
+        self.assertLess(len(json.dumps(out)), 20000)
+
+    def test_more_of_claude_codes_words_for_a_failure_are_not_a_proof(self):
+        self.goal("test -f ok.txt", trust=False)
+        self.write("a.py", "x = 1\n")
+        for response in (
+            {"stdout": "The command was moved to the background (ID: bash_3)"},
+            {"stderr": "The command failed with exit code 1"},
+            {"stdout": "Exit code: 1"},
+            {"stdout": "<error>Exit code 1</error>"},
+            {"stdout": "[Request interrupted by user for tool use]"},
+        ):
+            self.bash("test -f ok.txt", **response)
+            self.assertEqual((self.hook("stop") or {}).get("decision"), "block", response)
+
+
+class SixthAuditAtlas(ThirdAuditAtlas):
+    def test_init_does_not_write_through_a_docs_link_that_leaves(self):
+        out = Path(self.tmp.name) / "out"
+        out.mkdir()
+        (self.cwd / "docs").symlink_to(out, target_is_directory=True)
+        self.assertEqual(self.run_atlas("init").returncode, 1)
+        self.assertEqual(list(out.iterdir()), [])
+
+    def test_many_math_marks_and_footnotes_are_checked_in_time(self):
+        notes = "".join(f"a[^n{i}]\n" for i in range(25000)) + "\n" + "".join(f"[^n{i}]: x\n" for i in range(25000))
+        for text in ("$$" * 440000, notes):
+            began = time.monotonic()
+            self.page(text)
+            self.assertLess(time.monotonic() - began, 15, text[:12])
+
+    def test_more_tags_are_read_and_code_may_follow_a_heading(self):
+        for text in (
+            "<link href='missing.css'>",
+            "<object data='assets/none.svg'></object>",
+            "<script src='missing.js'></script>",
+            "<iframe src='missing.html'></iframe>",
+            "<embed src='missing.pdf'>",
+        ):
+            self.assertIn("PAGE.md", self.page(f"# Top\n\n{text}\n"), text)
+        self.assertNotIn("PAGE.md", self.page("# Top\n\n## H\n    [a](missing.md)\n"))
 
 
 if __name__ == "__main__":

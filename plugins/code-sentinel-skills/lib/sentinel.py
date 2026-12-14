@@ -54,9 +54,9 @@ TRUST_CMD = re.compile(
 # Claude Code's own words for a command it did not wait for, or that failed; a test's output that
 # mentions a background is not this.
 BACKGROUND = re.compile(
-    r"^Command\b[^\n]{0,200}\b(?:moved to|running in)(?: the)? background"
-    r"|^Command (?:timed out|failed with exit code [1-9]|was (?:interrupted|cancelled|canceled|killed))"
-    r"|^[ \t]*Exit code [1-9]",
+    r"^(?:The )?Command\b[^\n]{0,200}\b(?:moved to|running in)(?: the)? background"
+    r"|^(?:The )?Command (?:timed out|failed with exit code [1-9]|was (?:interrupted|cancelled|canceled|killed))"
+    r"|^[ \t]*(?:<error>)?Exit code:? [1-9]|^\[Request interrupted",
     re.IGNORECASE | re.MULTILINE,
 )
 # In a Bash response these fields say nothing of failure. Any other field that is set means: not a proof.
@@ -92,6 +92,7 @@ NESTS = re.compile(
     r"[$#]\{|\$\(|\\\(|\{[^{}]*\}"
 )  # where a string may hold code: `${x}`, `$(x)`, `#{x}`, `\\(x)`, `{x}`
 TICKED = frozenset(("javascript", "typescript", "go", "shell", "kotlin", "scala", "sql", "markdown"))
+MAX_GOAL = 200_000  # bytes; a longer goal file is not read, and the Stop gate names it
 MAX_CLEAN = 2_000_000  # characters; longer text is checked for secrets and left as written
 MAX_BUILTIN = {"yaml": 500_000}  # bytes; PyYAML takes about 10 s for each million
 MAX_FINDINGS = 12
@@ -186,49 +187,61 @@ GO_HERE = re.compile(
 WRAPS = {"(": ")", "[": "]", "<": ">"}
 
 
-def stubs(text, ends=True):
+def stubs(text, ends=True, key=None):
     """Yield (where, comment) for each comment that stands where code was left out.
 
     A stub is a short comment made only of an elision mark and words that name what was left out
     ("... rest of the code", "[existing imports]"), "rest of the code here" and "other methods go here"
     with no mark, a `snip` line, and a comment that is only an ellipsis at the end of its block.
-    A comment with any other word in it is a sentence about the code and is sound.
+    A comment with any other word in it is a sentence about the code and is sound. So is one that names no
+    code ("# the rest is unchanged"), and one after code on its line, unless it has a mark and names code.
     `ends`: the text is a whole file, so its last line ends a block.
     """
     lines = text.split("\n")
+    after, later = [None] * len(lines), None  # the next line that is not blank, found in 1 pass
+    for number in range(len(lines) - 1, -1, -1):
+        after[number] = later
+        if lines[number].strip():
+            later = lines[number]
     pos = -1
     for number, line in enumerate(lines):
         pos += 1
         start, pos = pos, pos + len(line)
         if len(line) > MAX_STUB or not (hit := COMMENT.search(line)):
             continue
+        if hit.group(0) == "--" and key in HASH | SLASH:
+            continue  # `--` opens no comment there: `echo --- snip ---`
+        alone = not line[: hit.start()].strip()
         body = line[hit.end() :].strip()
         body = re.sub(r"[ \t]*(?:\*+/\}?|-->)$", "", body).lstrip("*").strip()
         body = body[:-1].strip() if body.endswith(".") and not body.endswith("..") else body
         wrapped = len(body) > 1 and WRAPS.get(body[0]) == body[-1]
-        mark = wrapped or bool(DOTS.search(body))
+        dots = bool(DOTS.search(body))
+        mark = wrapped or dots
         bare = re.sub(r"[()\[\]<>]", " ", DOTS.sub(" ", body))
         if re.search(r"[^A-Za-z \t,.:;'-]", bare):
             continue
         words = re.findall(r"[a-z']+", bare.lower())
         said = " ".join(words)
+        named = bool(NOUNS & set(words))
         if not words:
-            if not mark or line[: hit.start()].strip():
+            if not dots or not alone:
                 continue
-            after = next((later for later in lines[number + 1 :] if later.strip()), None)
+            below = after[number]
             depth = len(line) - len(line.lstrip(" \t"))
-            closes = after is not None and (
-                len(after) - len(after.lstrip(" \t")) < depth or after.lstrip()[:1] in ("}", ")", "]")
+            closes = below is not None and (
+                len(below) - len(below.lstrip(" \t")) < depth or below.lstrip()[:1] in ("}", ")", "]")
             )
-            if not (closes or after is None and ends):
+            if not (closes or below is None and ends):
                 continue
         elif set(words) <= {"snip", "snipped"}:
-            pass
-        elif mark:
-            names = LEFT_OUT & set(words) or "same as" in said or "unchanged" in words and NOUNS & set(words)
-            if not names or not set(words) <= NOUNS | LEFT_OUT | FILLER:
+            if not alone:
                 continue
-        elif not (REST_OF.fullmatch(said) or GO_HERE.fullmatch(said)):
+        elif mark:
+            names = LEFT_OUT & set(words) or "same as" in said or "unchanged" in words
+            if not names or not named or not set(words) <= NOUNS | LEFT_OUT | FILLER:
+                continue
+        elif not (alone and named and (REST_OF.fullmatch(said) or GO_HERE.fullmatch(said))):
             continue
         yield start + hit.start(), line[hit.start() :].strip()
 
@@ -299,6 +312,7 @@ def load_state(cwd, session):
         "scripts": None,
         "base": None,
         "had_goal": None,
+        "lost": None,
     }
     try:
         saved = json.loads(state_path(cwd, session).read_text(encoding="utf-8"))
@@ -370,7 +384,7 @@ def merge(saved, before, state):
                 saved[part].pop(key, None)
                 if key in state[part]:
                     saved[part][key] = state[part][key]
-    for key in ("blocks", "goal", "skipped", "config", "trust", "scripts", "base", "had_goal"):
+    for key in ("blocks", "goal", "skipped", "config", "trust", "scripts", "base", "had_goal", "lost"):
         if state[key] != before[key]:
             saved[key] = state[key]
     return saved
@@ -454,7 +468,9 @@ def goal(cwd):
     """Return (text, verify_commands) from .sentinel/GOAL.md; ('', []) when absent."""
     file = Path(cwd) / ".sentinel" / "GOAL.md"
     try:
-        text = fold_labels(file.read_text(encoding="utf-8", errors="replace")) if is_file(file) else ""
+        if not is_file(file) or file.stat().st_size > MAX_GOAL:
+            return "", []  # too long to be a goal: `goal_fault` names it
+        text = fold_labels(file.read_text(encoding="utf-8", errors="replace"))
     except OSError:
         return "", []
     cmds = [(hit.group(1) or hit.group(2) or "").strip() for hit in VERIFY.finditer(text)]
@@ -479,10 +495,13 @@ def goal_fault(cwd):
     try:
         if not os.path.lexists(file):
             return ""
-        if is_file(file):
+        if is_file(file) and file.stat().st_size > MAX_GOAL:
+            why = f"is over {MAX_GOAL:,} bytes"
+        elif is_file(file):
             file.read_bytes().decode("utf-8")
             return ""
-        why = "is not a regular file"
+        else:
+            why = "is not a regular file"
     except OSError as err:
         why = f"cannot be opened ({err.strerror or err})"
     except ValueError:
@@ -552,7 +571,7 @@ YAML_BLOCK = re.compile(r"^([ \t]*)(?:-[ \t]+)*(?:[^#\n]*:[ \t]+)?[|>][-+0-9]*[ 
 # Whole regions that are data, found before the scan. `(?:...|\Z)`: an open region runs to the end.
 REGIONS = {
     "html": re.compile(r"<(pre|textarea|script|style)\b.*?(?:</\1\s*>|\Z)", re.DOTALL | re.IGNORECASE),
-    "markdown": re.compile(r"^[ \t]*(```+|~~~+)[^\n]*\n.*?(?:^[ \t]*\1[ \t]*$|\Z)", re.DOTALL | re.MULTILINE),
+    "markdown": re.compile(r"^[ \t]*((`|~)\2{2,})(?!\2)[^\n]*\n.*?(?:^[ \t]*\1[ \t]*$|\Z)", re.DOTALL | re.MULTILINE),
     "sql": re.compile(r"\$(\w*)\$.*?(?:\$\1\$|\Z)", re.DOTALL),
     "cpp": re.compile(r"R\"([^(\s]*)\(.*?(?:\)\1\"|\Z)", re.DOTALL),
     "lua": re.compile(r"\[(=*)\[.*?(?:\]\1\]|\Z)", re.DOTALL),
@@ -699,7 +718,8 @@ def protected(text, key):
         ):
             i = text.find("\n", i) % (size + 1)
         elif key in SLASH | {"sql"} and text.startswith("/*", i):
-            i = text.find("*/", i + 2) + 2 or size  # no end: the comment runs to the end of the text
+            end = text.find("*/", i + 2)
+            i = size if end < 0 else end + 2  # no end: the comment runs to the end of the text
         elif key in HEREDOCS and text.startswith("<<", i) and (hit := HEREDOCS[key].match(text, i)):
             body = text.find("\n", i) % (size + 1)
             upto = body  # a line may open several here-documents: their bodies follow in that order
@@ -763,7 +783,7 @@ def clean(full, start, end, key, whole, crlf):
             # A line the scanner is known to misread stays whole: code set inside a string, a string
             # left open at the line's end, a back quote where the language gives it no string.
             inside = "".join(full[at] for at in range(pos, stop) if mask[at])
-            ticked = "`" in line and key not in TICKED
+            ticked = "`" in line and (key not in TICKED or key == "shell" and ('"' in line or "'" in line))
             if (
                 NESTS.search(inside)
                 or ticked
@@ -921,7 +941,7 @@ def hard_violations(text, code, key=None, full=None, start=0):
         return found
     if hit := plain((mark.start(), "") for mark in CONFLICT.finditer(whole)):
         found.append(("conflict", f"merge conflict marker ({line(hit[0])})"))
-    if hit := plain(stubs(whole, full is not None)):
+    if hit := plain(stubs(whole, full is not None, key)):
         found.append(("placeholder", f"placeholder instead of real code ({line(hit[0])}): {hit[1][:80]!r}"))
     return found
 
@@ -1547,6 +1567,13 @@ def stop(ev, cwd, state, cfg):
             else "[code-sentinel] During this session this project stopped being trusted: code-sentinel no longer "
             "runs its proof commands itself. To trust it again, run /code-sentinel-skills:trust."
         )
+    if state["lost"] == "yes":
+        state["lost"] = "told"
+        notice.append(
+            "[code-sentinel] No record of this session's start was found: code-sentinel was switched on after "
+            "the session began, or its records were deleted. In this session the project counts as not trusted "
+            "and nothing counts as proven. Start a new session to have code-sentinel run the proof commands itself."
+        )
     scripts = proof_files(cwd, cmds)
     if runs := sorted(name for name, mark in scripts.items() if (state["scripts"] or {}).get(name) != mark):
         notice.append(
@@ -1686,7 +1713,7 @@ def project_dir(ev):
 
 
 def anchored(near, session):
-    """The governing folder, kept from a `.sentinel/` made during the session below the folder that governed first.
+    """The governing folder, kept from a `.sentinel/` made during the session in a folder that did not govern first.
 
     Without this, Claude could make `sub/.sentinel/`, step into `sub`, and stop with nothing to prove.
     """
@@ -1707,7 +1734,7 @@ def anchored(near, session):
     try:
         if near not in known:
             # `lstat`: a link made in the session to an old folder is new, whatever the age of the folder.
-            if Path(root) in Path(near).parents and (Path(near) / ".sentinel").lstat().st_ctime >= began:
+            if (Path(near) / ".sentinel").lstat().st_ctime >= began:  # below the first folder or beside it
                 return root
             known.append(near)
         for note in notes:
@@ -1721,14 +1748,15 @@ def anchored(near, session):
     return near
 
 
-def first_base(cwd, session):
+def first_base(cwd, session, opening=True):
     """The proof commands trusted when the session began, as a hash. Kept beside the trust record too, so
-    that a deleted cache does not turn trust gained in the session into trust the session began with."""
+    that a deleted cache does not turn trust gained in the session into trust the session began with.
+    `opening`: this hook is `session-start`. Any other hook that finds no mark began with no trust."""
     mark = edited_mark(cwd, session).with_name(edited_mark(cwd, session).name + ".base")
     try:
         if os.path.lexists(mark):
             return mark.read_text(encoding="utf-8")[:64] if is_file(mark) else ""
-        base = goal_hash(cwd) if on_record(cwd) else ""
+        base = goal_hash(cwd) if opening and on_record(cwd) else ""
         mark.parent.mkdir(parents=True, exist_ok=True)
         mark.write_text(base, encoding="utf-8")
     except (OSError, ValueError):
@@ -1750,11 +1778,15 @@ def hook(name):
     with locked(lock):
         before = load_state(cwd, session)
     state = copy.deepcopy(before)
+    mark = edited_mark(cwd, session)
+    if name != "session-start" and before["base"] is None and not os.path.lexists(mark.with_name(mark.name + ".base")):
+        # Every session opens with `session-start`. No record of it: the records were lost, or deleted.
+        state["lost"], state["edits"] = "yes", max(state["edits"], 1)
     start = {
         "goal": goal_hash,
         "config": lambda cwd: digest(Path(cwd) / ".sentinel" / "config.json"),
         "trust": lambda cwd: str(on_record(cwd)),
-        "base": lambda cwd: first_base(cwd, session),
+        "base": lambda cwd: first_base(cwd, session, name == "session-start"),
         "scripts": lambda cwd: proof_files(cwd, goal(cwd)[1]),
         "had_goal": lambda cwd: "yes" if goal(cwd)[0].strip() else "no",
     }

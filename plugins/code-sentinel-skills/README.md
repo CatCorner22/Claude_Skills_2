@@ -90,24 +90,52 @@ session, and when a file that a proof command names, or its build file (`Makefil
   they go, between 2 strings on one line too. A line the scanner can misread is left whole: one
   with code set inside a string (`${x}`, `#{x}`, `{x}`), one that leaves a string open, and one
   with a back quote in a language that gives it no string. A joiner between 2 letters stays,
-  because it can be part of a name. Markdown and HTML keep them everywhere.
-- Removed outside strings: the soft hyphen, zero-width spaces and joiners, the word joiner and
-  invisible operators, the byte-order mark, the Arabic letter mark, tag characters, Hangul
-  fillers, and musical format controls. Made a plain space: the non-breaking space and the other
-  Unicode spaces. Every other character is kept, rare format characters, variation selectors and
-  control characters among them.
-- A comment is refused as a placeholder only in these forms: a comment made of an elision mark
-  (`...`, or brackets around the whole comment) and words that name what was left out
-  (`# ... existing imports ...`, `# [rest of the implementation]`); `rest of the code here`,
-  `rest of the file remains the same` and the like; `other methods go here`, `your code here`;
-  a `snip` line; and a comment that is only `...` at the end of a block. A comment with any other
-  word in it is a sentence about the code and passes, so a stub written as a sentence
-  (`// existing code unchanged`) passes too. A line over 200 characters is not read for a stub.
+  because it can be part of a name.
+- Markdown, HTML and YAML keep invisible characters and non-breaking spaces everywhere, because
+  text with no quotes around it is data there. So does a JavaScript or TypeScript file that holds
+  JSX (`/>`, `</div>`, `<>`). Spaces at the end of a line still go, except in Markdown. A file of
+  a kind with no language profile, XML for one, is not cleaned at all.
+- Refused as bidirectional controls: U+202A to U+202E and U+2066 to U+2069. The direction marks
+  U+200E, U+200F and U+061C are not refused: outside a string they are removed, and inside a
+  string they stay, because right-to-left text needs them.
+- Removed outside strings: the soft hyphen (U+00AD), the Arabic letter mark (U+061C), the Mongolian
+  vowel separator (U+180E), zero-width spaces, joiners and direction marks (U+200B to U+200F), the
+  word joiner and invisible operators (U+2060 to U+2064), deprecated format characters (U+206A to
+  U+206F), the byte-order mark (U+FEFF), interlinear annotation marks (U+FFF9 to U+FFFB), musical
+  format controls (U+1D173 to U+1D17A), tag characters (U+E0001, U+E0020 to U+E007F), and Hangul
+  fillers (U+115F, U+1160, U+3164, U+FFA0). Made a plain space: U+00A0, U+1680, U+2000 to U+200A,
+  U+202F, U+205F and U+3000. Every other character is kept, rare format characters, variation
+  selectors and control characters among them.
+- A comment is refused as a placeholder only in these forms. (1) A comment made of an elision
+  mark (`...`, `…`, or brackets around the whole comment) and words that name what was left out,
+  one of them a word for code such as `code`, `imports`, `methods`, `implementation`, `file`:
+  `# ... existing imports ...`, `# [rest of the implementation]`, `x = 1  # ... rest of the code`.
+  (2) A comment alone on its line, with no mark, that says `rest of the code here`,
+  `rest of the file remains the same`, `other methods go here`, `your code here` and the like,
+  again with a word for code. (3) A comment alone on its line that is only `snip` or `snipped`.
+  (4) A comment alone on its line that is only `...` or `…`, where its block or the file ends.
+  Everything else passes: a comment with any other word in it, one that names no code
+  (`# the rest is unchanged`, `# your name here`), an empty comment, and so a stub written as a
+  sentence (`// existing code unchanged`, `# TODO: implement the rest`). A line over 200
+  characters is not read for a stub.
 - The prompts before a Bash command match the command's text. A command that hides its words
   (`T=tru; sentinel.py ${T}st .`) or deletes code-sentinel's own files under `~/.config` and
   `~/.cache` gets no prompt. Those files belong to the same user as Claude's Bash tool, so the
-  plugin cannot protect them from it. The Stop notice still tells you when trust, the goal or
-  the gate settings changed.
+  plugin cannot protect them from it. What follows from that:
+  - A command that hides the word `trust` can put the project on the trust record. In that
+    session code-sentinel still runs none of the project's commands, and the Stop notice says the
+    project became trusted. From your next session on it runs them, with no step from you. If
+    you see that notice and did not run the trust command, run `/code-sentinel-skills:untrust`.
+  - A command that deletes code-sentinel's records of the session leaves it with no record of the
+    session's start. It then counts the project as not trusted and nothing as proven, and says so
+    at Stop. The same happens when the plugin is switched on in the middle of a session.
+  - A command that rewrites those records, and not only deletes them, can make them say that the
+    project was trusted when the session began or that the proofs passed. The plugin cannot tell.
+    Then it can run the project's proof commands, or let Claude stop with no notice.
+- A Bash run counts as proof by the fields of the response Claude Code sends and by a fixed set
+  of its sentences (`Command timed out`, `Exit code 1`, `moved to the background`). A failure
+  that Claude Code words another way is not seen.
+- A `GOAL.md` over 200,000 bytes is not read; the Stop gate blocks and names it.
 - At Stop you are told when a file that a proof command names changed, or a file under a folder
   it names, or its build file. Files that such a script loads in turn are not followed.
 - A YAML file over 500,000 bytes is not parsed after an edit; the hook says so.

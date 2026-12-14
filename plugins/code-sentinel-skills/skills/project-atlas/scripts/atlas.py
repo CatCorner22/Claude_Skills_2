@@ -42,7 +42,10 @@ SPACED = re.compile(r"\]\(([^()<>\n\"']*\S[ \t]+[^()<>\n\"' \t]+\.\w{1,8})\)")
 ATTRS = r"""(?:[^>"']|"[^"]{0,2000}"|'[^']{0,2000}'){0,200}?"""  # a `>` inside a quoted value does not end the tag
 MATH_LEAD = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?")  # what may stand before `$$`: quote and list marks
 WRAP = re.compile(r"[\t\r\n]")  # a browser drops these from a URL, so a wrapped value is one address
-HTML_TAG = re.compile(rf"""<(img|a|video|audio|source|track)\b({ATTRS})/?>""", re.IGNORECASE)
+HTML_TAG = re.compile(
+    rf"""<(img|a|video|audio|source|track|link|script|iframe|embed|object)\b({ATTRS})/?>""", re.IGNORECASE
+)
+MEDIA = ("img", "video", "audio", "source", "track")  # what these name is listed with the screenshots
 ATTR = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))""")  # each attribute in turn, with its value
 SRCSET = re.compile(rf"""<(?:img|source)\b{ATTRS}(?<![\w-])srcset\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)')""", re.IGNORECASE)
 ANCHOR = re.compile(rf"""<\w+\b{ATTRS}(?<![\w-])(?:id|name)\s*=\s*["']?([^\s"'<>]+)""", re.IGNORECASE)
@@ -54,6 +57,7 @@ FOOT_REF = re.compile(r"(?<!\\)\[\^([^\]\n]{1,80})\](?!:)")
 BEGIN = re.compile(r"<!-- atlas:begin (\w+) -->")
 GIT_WAIT = 30  # seconds
 MAX_GIT = 50_000_000  # bytes of file names read from git; a project with more is mapped from the first of them
+HEAD_LINE = re.compile(r" {0,3}#{1,6}(?:[ \t]|$)")
 QUOTED = re.compile(r" {0,3}(?:> ?)+")
 MARKER = re.compile(r" *(?:[-*+]|\d+[.)]) +")
 # The same table as FOLD in lib/sentinel.py: a space or colon that only looks plain must not hide a `verify:` line.
@@ -271,7 +275,7 @@ def prose(text):
                 note = inner.startswith("[^")
             # 4 spaces past the text's column, after a blank line and outside a footnote, is code, as a fence is
             code = deep and not mark and not note and (code or gap)
-            gap = not inner.strip()
+            gap = not inner.strip() or bool(HEAD_LINE.match(inner))  # code may follow a heading with no blank line
             out.append("" if code else line)
             continue
         out.append("")
@@ -339,18 +343,27 @@ def hide(text):
             open_ended.add(tag)
         else:
             cuts.append((hit.end(), end))
-    seen, pos = text, 0  # `$$` inside a comment or raw text opens no math
-    for start, end in cuts:
-        seen = seen[:start] + blank(seen[start:end]) + seen[end:]
+    seen, pos, line, bad = blanked(text, cuts), 0, 0, -1  # `$$` inside a comment or raw text opens no math
     while (start := seen.find("$$", pos)) >= 0 and (end := seen.find("$$", start + 2)) >= 0:  # display math
-        if not MATH_LEAD.fullmatch(seen, seen.rfind("\n", 0, start) + 1, start):  # `echo $$` in a sentence is not math
-            pos = start + 2
+        if (at := seen.rfind("\n", line, start) + 1) > 0:
+            line = at  # the start of this line, sought from the last one found: 1 pass over the text
+        if line == bad or not MATH_LEAD.fullmatch(seen, line, start):  # `echo $$` in a sentence is not math
+            pos, bad = start + 2, line  # nor is any later `$$` of that line
             continue
         cuts.append((start, end + 2))
         pos = end + 2
-    for start, end in cuts:
-        text = text[:start] + blank(text[start:end]) + text[end:]
-    return text
+    return blanked(text, cuts)
+
+
+def blanked(text, cuts):
+    """The text with each (start, end) blanked, built once: its cost is the length of the text."""
+    out, pos = [], 0
+    for start, end in sorted(cuts):
+        start = max(start, pos)
+        if end > start:
+            out += [text[pos:start], blank(text[start:end])]
+            pos = end
+    return "".join(out) + text[pos:]
 
 
 def read(path):
@@ -389,13 +402,17 @@ def scan(atlas):
         docs.append(f"| [{name}]({name}) | {len(found)} | {size} |")
         heads += [f"| {name} | {'&nbsp;' * 2 * (len(h) - 1)}{t.strip()} |" for h, t in found]
         defs = [(mark.lower(), body) for mark, body in FOOT_DEF.findall(text)]  # labels match without case
+        notes_text = dict(defs)
         refs = Counter(mark.lower() for mark in FOOT_REF.findall(text))
         # Used: named in the text, or in the text of a note that is used. 2 notes that only name each other are not.
-        reached = [mark.lower() for mark in FOOT_REF.findall(FOOT_DEF.sub(blank, text))]
+        todo = [mark.lower() for mark in FOOT_REF.findall(FOOT_DEF.sub(blank, text))]
         notes = {mark: [inner.lower() for inner in FOOT_REF.findall(body)] for mark, body in defs}
-        for mark in reached:
-            reached += [inner for inner in notes.get(mark, ()) if inner not in reached]
-        for mark, body in dict(defs).items():
+        reached = set(todo)
+        while todo:
+            more = [inner for inner in notes.get(todo.pop(), ()) if inner not in reached]
+            reached.update(more)
+            todo += more
+        for mark, body in notes_text.items():
             foots.append(f"| `[^{mark}]` | {name} | {refs[mark]} | {body.replace('|', '/')} |")
             if mark not in reached:
                 problems.append(f"{name}: footnote [^{mark}] is defined but never used")
@@ -405,7 +422,7 @@ def scan(atlas):
         problems += [
             f"{name}: footnote [^{n}] is used but never defined"
             for n in refs
-            if n not in dict(defs) and not RANGE.search(n)
+            if n not in notes_text and not RANGE.search(n)
         ]
         named = {key.strip().lower(): target for key, target in LINK_DEF.findall(text)}
         links = [
@@ -421,14 +438,14 @@ def scan(atlas):
         links += [(False, "", target, h.start()) for h in LINK_DEF.finditer(text) for target in [h.group(2)]]
         links += [
             (
-                h.group(1).lower() != "a",
+                h.group(1).lower() in MEDIA,
                 "",
                 WRAP.sub("", attr.group(2) or attr.group(3) or attr.group(4) or ""),
                 h.start(),
             )
             for h in HTML_TAG.finditer(text)
             for attr in ATTR.finditer(h.group(2))
-            if attr.group(1).lower() in ("src", "href", "poster")
+            if attr.group(1).lower() in ("src", "href", "poster") + ("data",) * (h.group(1).lower() == "object")
         ]
         links += [
             (True, "", part.split()[0], h.start())
@@ -533,7 +550,7 @@ def main(argv):
     atlas = root / "docs" / "atlas"
     made = [atlas / name for name in ("assets", "MINDMAP.md", "REFERENCE.md", "INDEX.md")]  # a dangling link too
     pages = {atlas, *made, *(documents(atlas) if atlas.is_dir() else [])}
-    linked = sorted(p for p in pages if os.path.lexists(p) and root not in p.resolve().parents)
+    linked = sorted(p for p in pages if root not in p.resolve().parents)  # one not made yet too: `docs` may be a link
     if linked:  # a link out of the project would make refresh write to someone else's file
         print(
             "\n".join(f"{p}: is a link that leaves the project; not read or written" for p in linked), file=sys.stderr
