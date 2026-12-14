@@ -628,8 +628,11 @@ class Engine(Project):
             with self.subTest(text=text):
                 self.assertEqual(whole(text, key), text)
         text = 'const r = /x/.test(s) ? `a\u00a0\n` : `b\n\u200bc`;\nconst t = "\u00a0";  \n'
-        self.assertEqual(whole(text, "javascript"), text)  # a template that opens on a regex line and runs on
+        # A template that opens on a regex line and runs on is kept to its end; the code after it is cleaned.
+        self.assertEqual(whole(text, "javascript"), text.replace(";  \n", ";\n"))
         self.assertEqual(whole("const a = b / c;  \nconst d = 1;\u00a0\n", "javascript"), "const a = b / c;\nconst d = 1;\n")
+        closed = "const r = /x/.test(s) ? `a` : `b`;\nconst d = 1;\u00a0\n"  # templates that close on the regex line
+        self.assertEqual(whole(closed, "javascript"), closed.replace("\u00a0", ""))
         self.assertEqual(whole("a: 1  \n", "yaml"), "a: 1\n")
 
     def test_r_files_of_either_case_have_a_profile(self):

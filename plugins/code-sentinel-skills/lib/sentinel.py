@@ -302,8 +302,10 @@ def protected(text, key):
         elif (char == "/" and key in ("javascript", "typescript") and text[i + 1:i + 2] not in ("/", "*")
               and REGEX_AHEAD.search(text, max(text.rfind("\n", 0, i) + 1, i - 40), i)):
             begin, end = text.rfind("\n", 0, i) + 1, text.find("\n", i) % (size + 1)
-            # The whole line; and the rest of the file when a template may open on it and run on.
-            i = guard(begin, size if "`" in text[begin:end] else end)
+            # The whole line, and every template that opens on it, to that template's end.
+            while (tick := text.find("`", begin, end)) != -1:
+                begin = template_end(text, tick)
+            i = guard(text.rfind("\n", 0, i) + 1, max(begin, end))
         elif char == '"' and key == "csharp" and text[max(i - 2, 0):i].endswith("@") | (text[max(i - 2, 0):i] == "@$"):
             j = i + 1  # verbatim string: `\` is a plain character and `""` is a quote
             while j < size and (text[j] != '"' or text.startswith('""', j)):
