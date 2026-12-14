@@ -2973,3 +2973,9 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - `ruff check` "All checks passed!"; `atlas.py check` exit 0; `claude plugin validate` "Validation passed with warnings"; `validate.sh` "0 error(s), 0 warning(s), 26 note(s)"; `git diff --exit-code docs/` exit 0: each run twice.
   - With `lib/sentinel.py` and `atlas.py` of the parent `3dbfb36`: the 2 new tests and the 2 lengthened ones fail (`test_a_placeholder_hidden_by_a_character_that_cleanup_removes_is_refused` FAIL, `test_a_nested_project_does_not_take_the_gate_from_the_first` ERROR, `test_more_of_claude_codes_words_for_a_failure_are_not_a_proof` FAIL, `test_more_tags_are_read_and_code_may_follow_a_heading` FAIL).
 - No FINDING is FIXED by this entry: none has been re-run by an AUDITOR that did not raise it.
+
+### E-262 · 2026-12-14T17:30:26Z · LAUNCH · orchestrator
+
+- Role: fifth re-audit (rule 14.3(a)) of the repairs in commits `fac9d9a` and `da33b62` (F-175 to F-183), by 1 AUDITOR that did not raise the FINDINGS and did not build.
+- Scope: `prompts/S7-WU1-reaudit-5-F175-F183.md`.
+- SUB-AGENT identifier: recorded in the next entry, once the runtime gives it.
