@@ -68,6 +68,24 @@ FOLD = str.maketrans(
         "\ufeff": None,
     }
 )
+
+SEEMS = "".join(chr(code) for code, to in FOLD.items() if to != ":")  # spaces that only look plain, and what is unseen
+
+
+def fold_labels(text):
+    """Fold what only looks plain in each line up to its first colon and just after it: a command stays as written."""
+    lines = []
+    for line in text.split("\n"):
+        cut = next((at for at, char in enumerate(line) if char in ":\uff1a\ufe55"), -1)
+        if cut < 0:
+            lines.append(line)
+            continue
+        tail = line[cut + 1 :]
+        lead = len(tail) - len(tail.lstrip(SEEMS + "*_ \t"))
+        lines.append(line[:cut].translate(FOLD) + ":" + tail[:lead].translate(FOLD) + tail[lead:])
+    return "\n".join(lines)
+
+
 HEADING = re.compile(r"^[ >]{0,6}(#{1,6})\s+(.+?)\s*$|^(?=\S)([^\n]+)\n(=+|-{2,})[ \t]*$", re.MULTILINE)
 INLINE = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)  # inline code
 # The same pattern as VERIFY in lib/sentinel.py; a test compares the 2 readers.
@@ -186,7 +204,7 @@ def goal(root):
         file = root / ".sentinel" / "GOAL.md"
         if not file.is_file():  # a pipe or a folder is never opened
             raise OSError
-        text = file.read_text(encoding="utf-8", errors="replace").translate(FOLD)
+        text = fold_labels(file.read_text(encoding="utf-8", errors="replace"))
     except (OSError, ValueError):
         return "No goal yet: run the end-in-mind skill", []
     lines = [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.startswith(("#", "<!--"))]

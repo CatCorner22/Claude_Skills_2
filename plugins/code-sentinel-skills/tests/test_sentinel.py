@@ -1948,6 +1948,17 @@ class FifthAudit(ThirdAudit):
         text = 'x="$(printf "%s" "a\u00a0b")"\n'
         self.assertEqual(whole(text, "shell"), text)
 
+    def test_a_proof_command_is_read_as_written(self):
+        (self.cwd / ".sentinel").mkdir()
+        (self.cwd / ".sentinel" / "GOAL.md").write_text(
+            "# Goal\n- verify\uff1a\u00a0`grep 'a\u00a0b' f`\n", encoding="utf-8"
+        )
+        spec = importlib.util.spec_from_file_location("atlas", ATLAS)
+        atlas = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(atlas)
+        self.assertEqual(sentinel.goal(self.cwd)[1], ["grep 'a\u00a0b' f"])
+        self.assertEqual(atlas.goal(self.cwd)[1], ["grep 'a\u00a0b' f"])
+
 
 if __name__ == "__main__":
     unittest.main()

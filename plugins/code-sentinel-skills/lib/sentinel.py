@@ -433,12 +433,28 @@ FOLD = str.maketrans(
     }
 )
 
+SEEMS = "".join(chr(code) for code, to in FOLD.items() if to != ":")  # spaces that only look plain, and what is unseen
+
+
+def fold_labels(text):
+    """Fold what only looks plain in each line up to its first colon and just after it: a command stays as written."""
+    lines = []
+    for line in text.split("\n"):
+        cut = next((at for at, char in enumerate(line) if char in ":\uff1a\ufe55"), -1)
+        if cut < 0:
+            lines.append(line)
+            continue
+        tail = line[cut + 1 :]
+        lead = len(tail) - len(tail.lstrip(SEEMS + "*_ \t"))
+        lines.append(line[:cut].translate(FOLD) + ":" + tail[:lead].translate(FOLD) + tail[lead:])
+    return "\n".join(lines)
+
 
 def goal(cwd):
     """Return (text, verify_commands) from .sentinel/GOAL.md; ('', []) when absent."""
     file = Path(cwd) / ".sentinel" / "GOAL.md"
     try:
-        text = file.read_text(encoding="utf-8", errors="replace").translate(FOLD) if is_file(file) else ""
+        text = fold_labels(file.read_text(encoding="utf-8", errors="replace")) if is_file(file) else ""
     except OSError:
         return "", []
     cmds = [(hit.group(1) or hit.group(2) or "").strip() for hit in VERIFY.finditer(text)]
