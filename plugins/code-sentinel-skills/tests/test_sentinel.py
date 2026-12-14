@@ -1968,5 +1968,10 @@ class FifthAudit(ThirdAudit):
             self.assertNotEqual(self.decision(rel, text), "deny", text)
 
 
+class FifthAuditAtlas(ThirdAuditAtlas):
+    def test_an_anchor_in_mixed_case_is_found(self):
+        self.assertNotIn("PAGE.md", self.page("# Top\n\n<a id='MyPart'></a>[x](#MyPart) [y](#mypart)\n"))
+
+
 if __name__ == "__main__":
     unittest.main()

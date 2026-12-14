@@ -322,7 +322,7 @@ def anchors(text):
         name = slug(title if hashes else under_title)
         found.add(f"{name}-{seen[name]}" if seen[name] else name)
         seen[name] += 1
-    return found | {hit.group(1) for hit in ANCHOR.finditer(text)} | {""}
+    return found | {hit.group(1).lower() for hit in ANCHOR.finditer(text)} | {""}
 
 
 def hide(text):
