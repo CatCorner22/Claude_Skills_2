@@ -421,6 +421,32 @@ class PostEdit(Project):
                 _, post = self.write(name, good)
                 self.assertIsNone(post)
 
+    def test_yaml_without_pyyaml_is_noted_and_syntax_errors_still_block(self):
+        valid = self.cwd / "valid.yaml"
+        valid.write_text("key: value\n", encoding="utf-8")
+        state = {"edits": 0, "files": {}, "touched": []}
+        event = {"cwd": str(self.cwd), "tool_input": {"file_path": str(valid)}}
+        with mock.patch.dict(sys.modules, {"yaml": None}), mock.patch.object(sentinel, "left", return_value=60):
+            note = sentinel.post_edit(event, str(self.cwd), state, sentinel.DEFAULTS)
+        self.assertIn(
+            "YAML syntax was not checked because PyYAML is not installed",
+            note["systemMessage"],
+        )
+
+        if importlib.util.find_spec("yaml") is None:
+            return
+        invalid = self.cwd / "invalid.yaml"
+        invalid.write_text("key: [\n", encoding="utf-8")
+        with mock.patch.object(sentinel, "left", return_value=60):
+            result = sentinel.post_edit(
+                {"cwd": str(self.cwd), "tool_input": {"file_path": str(invalid)}},
+                str(self.cwd),
+                {"edits": 0, "files": {}, "touched": []},
+                sentinel.DEFAULTS,
+            )
+        self.assertEqual(result["decision"], "block")
+        self.assertIn("invalid.yaml", result["reason"])
+
 
 class Stop(Project):
     def test_no_edits_no_gate(self):
@@ -437,6 +463,33 @@ class Stop(Project):
         self.write("check.py", "raise SystemExit(0)\n")
         self.assertIn("check.py", self.hook("stop")["systemMessage"])  # it changed again: said again
         self.assertIsNone(self.hook("stop"))  # and not at a stop it did not change before
+
+    def test_stop_warns_about_changed_test_files_and_not_other_files(self):
+        self.goal("python3 -m unittest")
+        self.write(
+            "test_calc.py",
+            "import unittest\n\n\nclass TestCalc(unittest.TestCase):\n    def test_add(self):\n        pass\n",
+        )
+        out = self.hook("stop") or {}
+        self.assertNotEqual(out.get("decision"), "block", out)
+        self.assertIn("test_calc.py", out.get("systemMessage", ""))
+        self.assertIn("A passing proof does not show that the tests still test the goal.", out["systemMessage"])
+        again = self.hook("stop") or {}
+        self.assertNotIn("Test files changed in this session", again.get("systemMessage", ""))
+
+        clean = Path(self.tmp.name) / "no-test-change"
+        clean.mkdir()
+        self.cwd = clean
+        self.env.update(
+            CLAUDE_PROJECT_DIR=str(clean),
+            CLAUDE_PLUGIN_DATA=str(Path(self.tmp.name) / "data-clean"),
+            HOME=str(Path(self.tmp.name) / "home-clean"),
+        )
+        self.began = set()
+        self.goal("python3 -m unittest")
+        self.write("calc.py", "value = 1\n")
+        out = self.hook("stop") or {}
+        self.assertNotIn("Test files changed in this session", out.get("systemMessage", ""))
 
     def test_fresh_passing_bash_run_is_trusted_until_next_edit(self):
         self.goal("python3 check.py")
@@ -1268,22 +1321,43 @@ class SecondAudit(Project):
         time.sleep(0.3)  # what the stand-in started is ended with it
         self.assertFalse(subprocess.run(["pgrep", "-f", word], capture_output=True, check=False).stdout)
 
-    def test_findings_are_counted_in_full_and_old_ones_behind_a_syntax_error_are_not_new(self):
-        many = ["a.py:1:1: E1 x"] * 30
-        self.assertIn("and 18 more, not shown", sentinel.listed(many))
-        real = sentinel.check_file
-        try:
-            entry = {"baseline": [], "findings": [], "broken": True}
-            sentinel.check_file = lambda *a, **k: {"syntax": [], "lint": ["a.py:1:1: F401 old"], "skipped": []}
+    def test_post_edit_lists_all_25_new_undefined_names(self):
+        path = str(self.cwd / "many.py")
+        names = [f"undefined_{number}" for number in range(25)]
+        findings = [f"{path}:{number + 1}:1: F821 Undefined name `{name}`" for number, name in enumerate(names)]
+        state = {"edits": 0, "files": {}, "touched": []}
+        with mock.patch.object(
+            sentinel,
+            "check_file",
+            return_value={"syntax": [], "lint": findings, "skipped": []},
+        ):
+            result = sentinel.post_edit(
+                {"cwd": str(self.cwd), "tool_input": {"file_path": path}},
+                str(self.cwd),
+                state,
+                sentinel.DEFAULTS,
+            )
+        self.assertEqual(state["files"][path]["findings"], findings)
+        for finding in findings:
+            self.assertIn(finding, result["reason"])
+        self.assertEqual(sum(name in result["reason"] for name in names), 25)
+
+    def test_old_findings_behind_a_syntax_error_are_not_new(self):
+        entry = {"baseline": [], "findings": [], "broken": True}
+        with mock.patch.object(
+            sentinel, "check_file", return_value={"syntax": [], "lint": ["a.py:1:1: F401 old"], "skipped": []}
+        ):
             self.assertEqual(sentinel.new_findings("a.py", ".", entry, []), [])
-            sentinel.check_file = lambda *a, **k: {
+        with mock.patch.object(
+            sentinel,
+            "check_file",
+            return_value={
                 "syntax": [],
                 "lint": ["a.py:1:1: F401 old", "a.py:2:1: F1 new"],
                 "skipped": [],
-            }
+            },
+        ):
             self.assertEqual(sentinel.new_findings("a.py", ".", entry, []), ["a.py:2:1: F1 new"])
-        finally:
-            sentinel.check_file = real
 
     def test_a_hook_that_is_ended_ends_its_proof_command(self):
         self.goal("sleep 30; touch late.txt")
@@ -2407,6 +2481,21 @@ class SeventhAudit(ThirdAudit):
         sentinel.protected(text, "html", comments)
         self.assertEqual([text[start:end] for start, end in comments], ["<!-- \u3164 -->"])
 
+    def test_hangul_fillers_are_kept_in_invisible_preservation_profiles(self):
+        for rel, text in (
+            ("a.md", "안녕\u3164하세요\n"),
+            ("a.html", "<p>안녕\u3164하세요</p>\n"),
+            ("a.yaml", "name: 안녕\u3164하세요\n"),
+            ("a.jsx.js", "const x = <p>안녕\u3164하세요</p>;\n"),
+        ):
+            self.write(rel, text)
+            self.assertEqual((self.cwd / rel).read_text(encoding="utf-8"), text)
+        for rel, text in (
+            ("a.py", "\u3164x = 1\n"),
+            ("a.js", "const \u3164x = 1;\n"),
+        ):
+            self.assertEqual(self.decision(rel, text), "deny")
+
     def test_uncertain_glued_block_comments_preserve_text_and_plain_comments_clean(self):
         cases = (
             ("a.js", 'const/* " */ x = "x\u00a0y";\n', "javascript"),
@@ -2424,6 +2513,66 @@ class SeventhAudit(ThirdAudit):
             whole('const/* " */\u00a0x = "x\u00a0y";\n', "javascript"),
             'const/* " */ x = "x\u00a0y";\n',
         )
+
+    def test_uncertain_glued_spans_still_report_conflicts_and_placeholders(self):
+        for rel in ("a.css", "a.c", "a.js", "a.sql", "a.go"):
+            conflict = 'x/* "\n<<<<<<< HEAD\n*/\n'
+            placeholder = 'x/* "\n// ... rest of the code here\n*/\n'
+            self.assertEqual(self.decision(rel, conflict), "deny", rel)
+            self.assertEqual(self.decision(rel, placeholder), "deny", rel)
+
+    def test_carriage_return_inside_a_go_raw_string_is_preserved(self):
+        go = "var s = `first\r\nsecond`\nvar n = 1\n"
+        self.write("a.go", go)
+        self.assertEqual((self.cwd / "a.go").read_bytes().decode("utf-8"), go)
+
+    def test_carriage_return_inside_an_uncertain_javascript_span_is_preserved(self):
+        javascript = 'const/* "\r\ncontinued */ x = "x\u00a0y";\n'
+        self.write("a.js", javascript)
+        self.assertEqual((self.cwd / "a.js").read_bytes().decode("utf-8"), javascript)
+
+    def test_clean_python_does_not_reparse_or_report_parser_memory(self):
+        path = str(self.cwd / "a.py")
+        event = {
+            "cwd": str(self.cwd),
+            "tool_name": "Write",
+            "tool_input": {"file_path": path, "content": "x = 1\n"},
+        }
+        with mock.patch.object(sentinel.ast, "parse", side_effect=MemoryError) as parse:
+            result = sentinel.pre_edit(event, str(self.cwd), {"files": {}, "langs": []}, sentinel.DEFAULTS)
+        parse.assert_not_called()
+        spec = (result or {}).get("hookSpecificOutput", {})
+        self.assertNotIn("updatedInput", spec)
+        self.assertNotIn("too complex", spec.get("additionalContext", ""))
+
+    def test_unterminated_glued_comments_are_fast_in_every_profile(self):
+        content = "a/*" * 145000
+        for rel in ("a.css", "a.c", "a.js", "a.sql", "a.go"):
+            event = {
+                "session_id": "s1",
+                "cwd": str(self.cwd),
+                "tool_name": "Write",
+                "tool_input": {"file_path": str(self.cwd / rel), "content": content},
+            }
+            began = time.monotonic()
+            try:
+                done = subprocess.run(
+                    [sys.executable, str(SENTINEL), "hook", "pre-edit"],
+                    env=self.env,
+                    text=True,
+                    input=json.dumps(event),
+                    capture_output=True,
+                    check=False,
+                    timeout=8,
+                )
+            except subprocess.TimeoutExpired:
+                self.fail(f"{rel} pre-edit exceeded its 8-second subprocess timeout")
+            elapsed = time.monotonic() - began
+            print(f"F-214 {rel} pre-edit: {elapsed:.3f}s")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertLess(elapsed, 5, rel)
+            self.assertTrue(done.stdout.strip(), done.stderr)
+            json.loads(done.stdout)
 
     def test_python_parser_memory_error_is_reported_and_text_stays_whole(self):
         content = "x = " + "not " * 400000 + "1 \n"
@@ -2475,6 +2624,35 @@ class SeventhAuditAtlas(ThirdAuditAtlas):
         done = self.run_atlas("refresh")
         self.assertIn("leaves the project -> escape/target.md", done.stderr)
         self.assertIn("leaves the project -> ../../../outside/target.md", done.stderr)
+
+    def mixed_symlink_parent_target(self, exists, twin=True):
+        self.run_atlas("init")
+        atlas = self.cwd / "docs" / "atlas"
+        outside_dir = self.cwd.parent / "outside"
+        outside_dir.mkdir()
+        (atlas / "link").symlink_to(outside_dir, target_is_directory=True)
+        if twin:
+            (atlas / "outside.md").write_text("lexical in-project twin\n", encoding="utf-8")
+        outside_file = self.cwd.parent / "outside.md"
+        if exists:
+            outside_file.write_text("resolved outside target\n", encoding="utf-8")
+        elif outside_file.exists():
+            outside_file.unlink()
+        (atlas / "PAGE.md").write_text("[target](link/../outside.md)\n", encoding="utf-8")
+
+        for command in ("check", "refresh"):
+            done = self.run_atlas(command)
+            self.assertEqual(done.returncode, 1, done.stderr)
+            self.assertIn("leaves the project -> link/../outside.md", done.stderr)
+
+    def test_existing_symlink_parent_step_target_leaves_the_project(self):
+        self.mixed_symlink_parent_target(True)
+
+    def test_missing_symlink_parent_step_target_leaves_the_project(self):
+        self.mixed_symlink_parent_target(False)
+
+    def test_missing_symlink_parent_step_without_a_lexical_twin_leaves_the_project(self):
+        self.mixed_symlink_parent_target(False, twin=False)
 
 
 if __name__ == "__main__":

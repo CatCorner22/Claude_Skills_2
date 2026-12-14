@@ -6,7 +6,7 @@ Claude Code audits its own code while it writes. Defects get fixed at the edit, 
 
 | When | What happens |
 |---|---|
-| Session start | Loads the goal, open findings, and the atlas pointer into context |
+| Session start | In a trusted project, loads the goal into context; otherwise points Claude to `.sentinel/GOAL.md` to read as project data. If there is no goal file, points to `end-in-mind`. Also includes open findings and the atlas pointer when present |
 | Before each write | Strips stray whitespace and invisible characters, and never changes text inside a string. Blocks secrets, placeholder code, conflict markers, and bidi controls |
 | After each write | Checks syntax and lint on that file. Reports only problems the edit added |
 | When Claude tries to finish | Re-checks touched files, runs the goal's proof commands, refreshes the atlas. Sends Claude back until all pass. After 3 identical failures it lets Claude stop and shows you `NOT DONE` |
@@ -47,8 +47,9 @@ Check it: `claude plugin list` must show `code-sentinel-skills` as enabled.
 
 The hooks need `python3`, version 3.8 or later, on PATH (3.11 for TOML checks), and Claude Code's
 Bash tool. They run on macOS, Linux, and WSL. On Windows without WSL there is no `python3`
-command, so the hooks fail and Claude Code goes on without them: nothing is checked. No packages
-are needed. Linters are optional: the hooks use what is installed.
+command, so the hooks fail and Claude Code goes on without them: nothing is checked. PyYAML is
+optional, but required for YAML syntax checks; without it, the hook says YAML syntax was not
+checked. Other packages are not needed. Linters are optional: the hooks use what is installed.
 
 ## First use in a project
 
@@ -68,7 +69,10 @@ A project's files can name commands to run. So the plugin runs none of them unti
 
 - Trust a project: `/code-sentinel-skills:trust`
 - Stop trusting it: `/code-sentinel-skills:untrust`
-- See the state: `python3 lib/sentinel.py status <project>`
+- See the state from the project directory:
+  `python3 "$(find "$HOME/.claude/plugins/cache" -type f -path '*/code-sentinel-skills/*/lib/sentinel.py' -print -quit)" status "$PWD"`
+  (the cached script is under `~/.claude/plugins/cache/<marketplace>/code-sentinel-skills/<version>/lib/sentinel.py`;
+  for a checkout install, use the `Read from` path shown by `claude plugin list`).
 
 Trust ends by itself when a `verify:` line in `.sentinel/GOAL.md` is added, removed, or changed.
 Trust you give while a Claude Code session is open counts from the next session: in the open
@@ -112,17 +116,20 @@ session, and when a file that a proof command names, or its build file (`Makefil
   plain space: U+00A0, U+1680, U+2000 to U+200A,
   U+202F, U+205F and U+3000. Every other character is kept, rare format characters, variation
   selectors and control characters among them. Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) are
-  refused outside strings and comments in code files because one can be an invisible variable name.
+  not removed by cleanup: they are refused outside strings and comments in code files because one can
+  be an invisible variable name. Markdown, HTML, YAML and JSX keep them.
 - A comment is refused as a placeholder only in these forms. (1) A comment made of an elision
   mark (`...`, `…`, or brackets around the whole comment) and words that name what was left out,
   one of them a word for code such as `code`, `imports`, `methods`, `implementation`, `file`:
   `# ... existing imports ...`, `# [rest of the implementation]`. Every form below is a comment
   alone on its line, unless the code before it is `pass`, `...`, `{}`, `{ }`, `{`, `return`,
-  `return;`, or `;`, or a block-opening header ending in `{`; a comment after other code on its line
-  always passes.
+  `return;`, or `;`, or a block header whose code before the comment ends in `)` followed by optional
+  whitespace and `{` (for example, `function f() {`); a comment after other code on its line always
+  passes.
   (2) A comment alone on its line, with no mark, that says `rest of the code here`,
   `rest of the file remains the same`, `other methods go here`, `your code here` and the like,
-  again with a word for code. (3) A comment alone on its line that is only `snip` or `snipped`.
+  again with a word for code; this form is refused only when its block or the file ends after it.
+  (3) A comment alone on its line that is only `snip` or `snipped`.
   (4) A comment alone on its line that is only `...` or `…`, where its block or the file ends. A
   bare `...` after a comment line passes only when it has at least two spaces or tabs between the
   comment opener and `...`. A line ending in `,` or a `- ` list item still passes.
@@ -130,12 +137,15 @@ session, and when a file that a proof command names, or its build file (`Makefil
   (`# the rest is unchanged`, `# your name here`), an empty comment, and so a stub written as a
   sentence (`// existing code unchanged`, `# TODO: implement the rest`). A line over 200
   characters is not read for a stub.
-- The prompts before a Bash command match the command's text. A command that hides its words
-  (`T=tru; sentinel.py ${T}st .`) or reaches code-sentinel's own files under `~/.config` and
-  `~/.cache` without naming those code-sentinel folders (through a variable or glob) gets no
-  prompt. A command that names either code-sentinel folder gets a prompt. Those files belong to
-  the same user as Claude's Bash tool, so the plugin cannot protect them from it. What follows
-  from that:
+- A failed Bash command triggers the `PostToolUseFailure` hook (`bash-failed`), which makes earlier
+  proofs stale. A matching `post-bash` whose response reports a failure is not counted and leaves
+  earlier proofs unchanged. The prompts before a Bash command match the command's text. A command
+  that hides its words (`T=tru; sentinel.py ${T}st .`) or reaches code-sentinel's files through a
+  variable or glob without naming the folder gets no prompt. The trust folder is
+  `~/.config/code-sentinel`; the session-state folder is `CLAUDE_PLUGIN_DATA` when set, otherwise
+  `~/.cache/code-sentinel`. A command that names either configured folder gets a prompt. Those
+  files belong to the same user as Claude's Bash tool, so the plugin cannot protect them from it.
+  What follows from that:
   - A command that hides the word `trust` can put the project on the trust record. In that
     session code-sentinel still runs none of the project's commands, and the Stop notice says the
     project became trusted. From your next session on it runs them, with no step from you. If
@@ -148,12 +158,25 @@ session, and when a file that a proof command names, or its build file (`Makefil
     Then it can run the project's proof commands, or let Claude stop with no notice.
 - A proof run is accepted from Claude Code's response fields and the failure sentences the hook
   recognizes; an unrecognized way of reporting failure may be missed.
+- A passing proof does not show that the tests still test the goal. At Stop, the hook names test
+  files changed in the session.
+- If cleanup would change a Python file but the parser cannot confirm that its meaning stays the
+  same (for example, because it runs out of memory), the file is left uncleaned and the hook says so.
+- Placeholder detection is by pattern, so some omissions can pass: `TODO: implement the rest` or
+  `existing code unchanged` after partial code; a no-mark comment followed by a stand-in such as
+  `return None`; an inline `/* ... */` as a whole function body; an annotated TypeScript header
+  (`): T {`) with an inline omission; and a bare `...` indented by two or more spaces inside its
+  comment. In brace languages, an indented heading comment directly above code at a shallower depth
+  may be refused as a stub.
+- A bare `# ...` comment is refused even when it is meant as an ellipsis.
 - The scanner does not parse JSX. A back quote in JSX text (``<p>run `make`</p>``) can make the
   scanner read the lines after it as the start of a template string; where it does, those lines
   are not cleaned, and a placeholder comment or conflict marker in them is not refused.
-- A `/*` glued to a word, path or glob character with a quote or a line break before the next
-  `*/` is uncertain; that text is left as written, and a placeholder or conflict marker inside it
-  is not refused.
+- A `/*` glued to a word, path or glob character with a quote, back quote or line break before the
+  next `*/` is uncertain: cleanup leaves that text, including carriage returns, as written, but
+  conflict markers and placeholder comments inside it are still refused.
+- The atlas reads `$$` math blocks only at the start of a line or list item; inline `$...$` is not
+  read as math.
 - A `GOAL.md` over 200,000 bytes is not read; the Stop gate blocks and names it.
 - A session is governed by the goal of the folder it began in, whatever folder Claude steps into:
   a nested project with its own `.sentinel/`, a `.sentinel/` that appears during the session, a

@@ -10,7 +10,7 @@ description: >-
   reference, citation index, index of screenshots, footnotes, project documentation, document the
   architecture, record this decision, check the links.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Project atlas
@@ -23,7 +23,7 @@ metadata:
 - Not for: the goal itself → see `code-sentinel-skills:end-in-mind`.
 
 ## Do it
-1. Create the atlas. This never overwrites text you wrote:
+1. Create the atlas (Claude Code only). This never overwrites text you wrote:
    ```
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" init
    ```
@@ -37,7 +37,7 @@ metadata:
    shows: `![Login page after fix](assets/login-fixed.png)`.
 4. Add your own branches under "Notes" in `MINDMAP.md`. The generated block above it rebuilds
    from the code and `.sentinel/GOAL.md`.
-5. Rebuild the map and the index:
+5. Rebuild the map and the index (Claude Code only):
    ```
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" refresh
    ```
@@ -45,7 +45,8 @@ metadata:
    not defined, or a footnote defined but not used.
 7. Update `REFERENCE.md` in the same change as the code it describes. The Stop hook refreshes the
    atlas and blocks on broken links or footnotes.
-8. Before delivery, run `check`, then open each outside URL in the Citations table once:
+8. Before delivery, run `check` (Claude Code only), then open each outside URL in the Citations
+   table once:
    ```
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" check
    ```
@@ -87,9 +88,12 @@ own rather than in a cache you may not realise is disposable.
 - references/your-environment.md: your documentation conventions (fill in)
 
 ## Scripts
-- `python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" init [dir]`: creates `docs/atlas/` and builds the map and index.
-- `... atlas.py refresh [dir]`: rebuilds the generated blocks; prints problems; exits 1 if any.
-- `... atlas.py check [dir]`: writes nothing; exits 1 if a block is stale or anything is broken.
+- (Claude Code only) `python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" init [dir]`:
+  creates `docs/atlas/` and builds the map and index.
+- (Claude Code only) `... atlas.py refresh [dir]`: rebuilds the generated blocks; prints problems;
+  exits 1 if any.
+- (Claude Code only) `... atlas.py check [dir]`: writes nothing; exits 1 if a block is stale or
+  anything is broken.
 - Links it reads: Markdown links, images and reference definitions, and in HTML the `src`, `href`
   and `poster` of any tag, the `srcset` of `img` and `source`, and the `data` of `object`. No
   other attribute is read.

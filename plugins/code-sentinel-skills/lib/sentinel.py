@@ -100,7 +100,6 @@ TICKED = frozenset(("javascript", "typescript", "go", "shell", "kotlin", "scala"
 MAX_GOAL = 200_000  # bytes; a longer goal file is not read, and the Stop gate names it
 MAX_CLEAN = 2_000_000  # characters; longer text is checked for secrets and left as written
 MAX_BUILTIN = {"yaml": 500_000}  # bytes; PyYAML takes about 10 s for each million
-MAX_FINDINGS = 12
 BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
 HANGUL_FILLER = re.compile("[\u115f\u1160\u3164\uffa0]")
 # `=======` alone is a heading underline. A mark after a bare carriage return or an invisible character is one too.
@@ -337,6 +336,8 @@ def state_path(cwd, session):
 def load_state(cwd, session):
     blank = {
         "files": {},
+        "touched": [],
+        "test_notices": {},
         "langs": [],
         "edits": 0,
         "verified": {},
@@ -374,6 +375,10 @@ def load_state(cwd, session):
         }
         for path, entry in blank["files"].items()
         if isinstance(entry, dict) and all(isinstance(entry.get(part) or [], list) for part in ("baseline", "findings"))
+    }
+    blank["touched"] = list(dict.fromkeys(path for path in blank["touched"] if isinstance(path, str)))
+    blank["test_notices"] = {
+        path: mark for path, mark in blank["test_notices"].items() if isinstance(path, str) and isinstance(mark, str)
     }
     return blank
 
@@ -414,7 +419,8 @@ def merge(saved, before, state):
     """Apply what this hook changed (state against before) to the state another hook may have saved."""
     saved["edits"] += state["edits"] - before["edits"]
     saved["langs"] += [key for key in state["langs"] if key not in saved["langs"]]
-    for part in ("files", "verified"):
+    saved["touched"] += [path for path in state["touched"] if path not in saved["touched"]]
+    for part in ("files", "verified", "test_notices"):
         for key in set(before[part]) | set(state[part]):
             if state[part].get(key) != before[part].get(key):
                 saved[part].pop(key, None)
@@ -657,12 +663,12 @@ def template_end(text, i):
 
 
 def protected(text, key, comments=None):
-    """Return a mask: 1 for each character that is, or may be, inside a string literal."""
+    """Return a mask: 1 for a string literal, 2 for a glued span whose meaning is uncertain."""
     size = len(text)
     mask = bytearray(size)
 
-    def guard(start, end):
-        mask[start:end] = b"\x01" * (min(end, size) - start)
+    def guard(start, end, value=1):
+        mask[start:end] = bytes((value,)) * (min(end, size) - start)
         return min(end, size)
 
     if key in EXOTIC and EXOTIC[key].search(text):
@@ -699,7 +705,7 @@ def protected(text, key, comments=None):
         n = bisect.bisect_left(breaks, at)
         return (breaks[n - 1] + 1 if n else 0), (breaks[n] if n < len(breaks) else size)
 
-    endless = False
+    endless, glued_end = False, None
     while i < size:
         if mask[i]:
             i += 1
@@ -769,11 +775,13 @@ def protected(text, key, comments=None):
             i = end
         elif key in SLASH | {"sql"} and text.startswith("/*", i):
             if i and COMMENT_GLUE.match(text, i - 1):
-                end = text.find("*/", i + 2)
+                if glued_end is None or glued_end >= 0 and glued_end < i + 2:
+                    glued_end = text.find("*/", i + 2)
+                end = glued_end
                 if end < 0:
                     i += 2
                 elif any(char in text[i : end + 2] for char in ('"', "'", "`", "\n")):
-                    i = guard(i, end + 2)
+                    i = guard(i, end + 2, 2)
                 else:
                     if comments is not None:
                         comments.append((i, end + 2))
@@ -823,6 +831,11 @@ def same_meaning(key, before, after, skipped=None):
         return True
 
 
+def keeps_invisible(key, text):
+    """Whether this profile treats invisible characters as data instead of cleanup targets."""
+    return key in TEXTUAL or key == "yaml" or key in ("javascript", "typescript") and bool(text and JSX.search(text))
+
+
 def clean(full, start, end, key, whole, crlf):
     """Clean full[start:end], the new text of 1 edit, seen in the file it lands in.
 
@@ -833,13 +846,13 @@ def clean(full, start, end, key, whole, crlf):
         text = "\r\n" if crlf and "\n" in full else "\n" if "\n" in full else ""
         return text, [] if text == full else ["set exactly one final newline"]
     mask = protected(full, key)
-    prose = key in TEXTUAL or key == "yaml" or key in ("javascript", "typescript") and bool(JSX.search(full))
+    prose = keeps_invisible(key, full)
     notes, lines, pos = [], [], start
     parts = full[start:end].split("\n")
     for number, line in enumerate(parts):
         last = number == len(parts) - 1
         stop = pos + len(line)
-        had_cr = line.endswith("\r") and not last
+        had_cr = line.endswith("\r") and not last and not mask[stop - 1]
         if had_cr:
             stop -= 1
             notes += [] if crlf else ["converted CRLF to LF"]
@@ -902,6 +915,8 @@ def clean(full, start, end, key, whole, crlf):
             notes.append("set exactly one final newline")
     else:
         text = "\n".join(line for line, _ in lines)
+    if text == full[start:end]:
+        return text, list(dict.fromkeys(notes))
     skipped = []
     if not same_meaning(key, full, full[:start] + text + full[end:], skipped):
         return full[start:end], skipped
@@ -1001,7 +1016,7 @@ def hard_violations(text, code, key=None, full=None, start=0):
                     seen["comments"] = spans
                     seen["comment_starts"] = [begin for begin, _ in spans]
                     seen["comments_known"] = known
-                if not seen["mask"][where]:
+                if seen["mask"][where] != 1:
                     if ignore_comments and seen["comments_known"]:
                         at = bisect.bisect_right(seen["comment_starts"], where) - 1
                         if at >= 0 and where < seen["comments"][at][1]:
@@ -1022,9 +1037,11 @@ def hard_violations(text, code, key=None, full=None, start=0):
         found.append(("bidi", f"bidirectional control character, a Trojan Source risk ({at(hit)})"))
     if not code:
         return found
-    if hit := plain(
-        ((mark.start(), mark.group(0)) for mark in HANGUL_FILLER.finditer(whole)),
-        ignore_comments=True,
+    if not keeps_invisible(key, full) and (
+        hit := plain(
+            ((mark.start(), mark.group(0)) for mark in HANGUL_FILLER.finditer(whole)),
+            ignore_comments=True,
+        )
     ):
         found.append(("filler", f"invisible Hangul filler, which can make an invisible name ({line(hit[0])})"))
     if hit := plain((mark.start(), "") for mark in CONFLICT.finditer(whole)):
@@ -1092,7 +1109,7 @@ def run(cmd, cwd, timeout=20):
     return proc.returncode, text.strip()
 
 
-def builtin_check(kind, path):
+def builtin_check(kind, path, skipped=None):
     """Syntax checks that need no external tool. Return an error string or ''."""
     try:
         if kind == "python":  # bytes: Python applies its own BOM and encoding-declaration rules
@@ -1110,6 +1127,8 @@ def builtin_check(kind, path):
 
             list(yaml.compose_all(text))  # syntax only: custom tags such as !Ref are valid
     except ImportError:
+        if kind == "yaml" and skipped is not None:
+            skipped.append(f"{path}: YAML syntax was not checked because PyYAML is not installed")
         return ""
     except SyntaxError as err:
         return f"{path}:{err.lineno}: {err.msg}" if err.lineno else f"{path}: {err.msg}"
@@ -1162,13 +1181,24 @@ def check_file(path, cwd, kinds=("syntax", "lint")):
         ):
             continue  # `trust`: the tool loads code from the project's own configuration
         if "builtin" in check:
-            if check["builtin"] != "python" and Path(path).stat().st_size > MAX_BUILTIN.get(
+            too_long = check["builtin"] != "python" and Path(path).stat().st_size > MAX_BUILTIN.get(
                 check["builtin"], MAX_CLEAN
-            ):
-                out["skipped"].append(
-                    f"{path} is too long for the built-in {check['builtin']} check; check it with the Bash tool"
-                )
-            elif err := builtin_check(check["builtin"], path):
+            )
+            if too_long:
+                if check["builtin"] == "yaml":
+                    try:
+                        __import__("yaml")
+                    except ImportError:
+                        out["skipped"].append(f"{path}: YAML syntax was not checked because PyYAML is not installed")
+                    else:
+                        out["skipped"].append(
+                            f"{path} is too long for the built-in yaml check; check it with the Bash tool"
+                        )
+                else:
+                    out["skipped"].append(
+                        f"{path} is too long for the built-in {check['builtin']} check; check it with the Bash tool"
+                    )
+            elif err := builtin_check(check["builtin"], path, out["skipped"]):
                 out[check["kind"]].append(err)
             continue
         tool = resolve(check["cmd"][0], cwd)
@@ -1241,11 +1271,8 @@ def new_findings(path, cwd, entry, skipped):
 
 
 def listed(findings):
-    """The first findings as a list, and a true count of the rest."""
-    more = len(findings) - MAX_FINDINGS
-    return "\n".join(f"- {f}" for f in findings[:MAX_FINDINGS]) + (
-        f"\n- and {more} more, not shown" if more > 0 else ""
-    )
+    """Every new finding, with its location and message."""
+    return "\n".join(f"- {finding}" for finding in findings)
 
 
 def card(lang):
@@ -1470,13 +1497,33 @@ def pre_bash(ev, cwd, state, cfg):
     }
 
 
+def test_path(path):
+    """Whether a path follows a common test filename or directory convention."""
+    candidate = Path(path)
+    name = candidate.name.lower()
+    parts = {part.lower() for part in candidate.parts}
+    return (
+        name.startswith("test_")
+        and name.endswith(".py")
+        or name.endswith(("_test.py", "_test.go"))
+        or ".test." in name
+        or ".spec." in name
+        or bool(parts & {"tests", "test", "__tests__", "spec"})
+    )
+
+
 def post_edit(ev, cwd, state, cfg):
     ti = ev.get("tool_input") or {}
     path = ti.get("file_path") or ti.get("notebook_path")
     state["edits"] += 1  # every edit, profiled or not, makes earlier proof stale
-    if not isinstance(path, str) or not path or not language(path)[0]:
+    if not isinstance(path, str) or not path:
         return None
     path = str(Path(ev.get("cwd") if isinstance(ev.get("cwd"), str) else cwd, path))
+    touched = state.setdefault("touched", [])
+    if path not in touched:
+        touched.append(path)
+    if not language(path)[0]:
+        return None
     entry = state["files"].setdefault(path, {"baseline": [], "findings": [], "broken": False, "lines": None})
     skipped = []
     entry["findings"] = new_findings(path, cwd, entry, skipped)
@@ -1685,12 +1732,31 @@ def stop(ev, cwd, state, cfg):
             "and nothing counts as proven. Start a new session to have code-sentinel run the proof commands itself."
         )
     scripts = proof_files(cwd, cmds)
-    if runs := sorted(name for name, mark in scripts.items() if (state["scripts"] or {}).get(name) != mark):
+    runs = sorted(name for name, mark in scripts.items() if (state["scripts"] or {}).get(name) != mark)
+    if runs:
         notice.append(
             f"[code-sentinel] Changed in this session, and run by a proof command: {', '.join(runs)}. "
             "A proof that passes now may pass because its own script changed."
         )
     state["scripts"] = {**(state["scripts"] or {}), **scripts}
+    run_paths = {os.path.realpath(name if os.path.isabs(name) else os.path.join(cwd, name)) for name in runs}
+    test_notices = state.setdefault("test_notices", {})
+    changed_tests = []
+    for path in sorted(set(state.get("touched") or [])):
+        if not test_path(path):
+            continue
+        mark = digest(path)
+        if test_notices.get(path) == mark:
+            continue
+        test_notices[path] = mark
+        if os.path.realpath(path) not in run_paths:
+            changed_tests.append(os.path.relpath(path, cwd))
+    if changed_tests:
+        notice.append(
+            "[code-sentinel] Test files changed in this session: "
+            + ", ".join(changed_tests)
+            + ". A passing proof does not show that the tests still test the goal."
+        )
     if not state["edits"]:
         return {"systemMessage": "\n".join(notice)} if notice else None
     stale = [cmd for cmd in cmds if state["verified"].get(cmd) != state["edits"]]
@@ -1708,9 +1774,7 @@ def stop(ev, cwd, state, cfg):
     for path in files:
         entry = state["files"][path]
         entry["findings"] = new_findings(path, cwd, entry, skipped)
-        problems += [f"{path}: {f}" for f in entry["findings"][:MAX_FINDINGS]]
-        if len(entry["findings"]) > MAX_FINDINGS:
-            problems.append(f"{path}: and {len(entry['findings']) - MAX_FINDINGS} more, not shown")
+        problems += [f"{path}: {finding}" for finding in entry["findings"]]
     if skipped:
         notice.append("[code-sentinel] " + "; ".join(dict.fromkeys(skipped)))
     if fault := goal_fault(cwd):

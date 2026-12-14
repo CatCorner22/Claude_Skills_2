@@ -9,7 +9,7 @@ description: >-
   language and how to prevent it. Triggers: which language should I use, pros and cons of,
   language pitfalls, set up linting, strict mode, type checker, footguns, guardrails for, compare languages.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Language guardrails
@@ -70,5 +70,7 @@ own rather than in a cache you may not realise is disposable.
 - references/your-environment.md: your stack and exceptions (fill in)
 
 ## Scripts
-- `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" langs`: lists each language and its file types.
-- `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" langs --markdown`: prints the full reference.
+- (Claude Code only) `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" langs`: lists each language
+  and its file types.
+- (Claude Code only) `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" langs --markdown`: prints the
+  full reference.

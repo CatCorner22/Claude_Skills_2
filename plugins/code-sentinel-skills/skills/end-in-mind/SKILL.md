@@ -9,7 +9,7 @@ description: >-
   begin with the end in mind, define the goal, what does done look like, definition of done,
   goal contract, write GOAL.md, keep the end state in view, forest not trees, are we on track.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # End in mind
@@ -23,7 +23,7 @@ metadata:
 
 ## Do it
 1. Read the request. Read the code it touches. If `docs/atlas/REFERENCE.md` exists, read it.
-2. Copy the template into the project:
+2. Copy the template into the project (Claude Code only):
    ```
    mkdir -p .sentinel
    cp "${CLAUDE_PLUGIN_ROOT}/skills/end-in-mind/assets/GOAL.template.md" .sentinel/GOAL.md

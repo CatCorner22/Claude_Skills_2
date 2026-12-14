@@ -385,7 +385,7 @@ def documents(atlas):
 def scan(atlas):
     """Return (rows per index table, problems)."""
     docs, heads, shots, cites, foots, problems = [], [], [], [], [], []
-    marks, jumps, target_cache, anchor_cache = {}, {}, {}, {}
+    marks, jumps, target_cache, candidate_cache, anchor_cache = {}, {}, {}, {}, {}
     project_root = os.path.realpath(os.fspath(atlas.parent.parent))
 
     def inside(path):
@@ -393,6 +393,20 @@ def scan(atlas):
             return os.path.commonpath((project_root, path)) == project_root
         except ValueError:
             return False
+
+    def has_symlink(parent, target, include_final):
+        path = os.path.sep if os.path.isabs(target) else parent
+        parts = target.split(os.path.sep)
+        for index, part in enumerate(parts):
+            if not part or part == ".":
+                continue
+            if part == "..":
+                path = os.path.dirname(path)
+                continue
+            path = os.path.join(path, part)
+            if (include_final or index < len(parts) - 1) and os.path.islink(path):
+                return True
+        return False
 
     for doc in documents(atlas):
         name = doc.relative_to(atlas).as_posix()
@@ -404,6 +418,7 @@ def scan(atlas):
         size = len(without_blocks(text, lambda _: "").splitlines())  # hand-written lines: not this index's own
         text = hide(prose(without_blocks(text))).replace("\\\\", "  ")  # `\\\\` is a backslash and escapes nothing
         doc_path = doc.resolve()
+        doc_parent = os.path.realpath(os.fspath(doc.parent))
         marks[doc_path] = anchors(text)
         text = INLINE.sub(blank, text)
         breaks = [hit.start() for hit in re.finditer("\n", text)]
@@ -487,14 +502,22 @@ def scan(atlas):
             target_key = (doc_path, target)
             if target_key not in target_cache:
                 target_path = unquote(re.split(r"[#?]", target)[0])
-                candidate = os.path.normpath(os.path.join(os.fspath(doc.parent), target_path))
-                outside = target.startswith("/") or not inside(candidate)
-                exists = os.path.exists(candidate) if not outside else False
-                path = candidate
-                if exists:
-                    path = os.path.realpath(candidate)
-                    outside = outside or not inside(path)
-                    exists = not outside
+                candidate = os.path.join(doc_parent, target_path)
+                absolute = target.startswith("/")
+                candidate_key = (candidate, absolute)
+                if candidate_key not in candidate_cache:
+                    normalized = os.path.normpath(candidate)
+                    outside = absolute or not inside(normalized)
+                    linked = False if absolute else has_symlink(doc_parent, target_path, outside)
+                    resolve = linked or not outside and os.path.lexists(normalized)
+                    if resolve:
+                        path = os.path.realpath(candidate)
+                        outside = absolute or not inside(path)
+                        exists = os.path.exists(path) if not outside else False
+                    else:
+                        path, exists = normalized, False
+                    candidate_cache[candidate_key] = (path, outside, exists)
+                path, outside, exists = candidate_cache[candidate_key]
                 file = Path(path)
                 target_cache[target_key] = [file, outside, exists, None]
             file, outside, exists, regular = target_cache[target_key]
