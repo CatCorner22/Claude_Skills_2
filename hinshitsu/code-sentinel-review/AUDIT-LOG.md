@@ -3315,3 +3315,7 @@ Plan for E-298 continuation: reconcile F-236–F-242 docs with F-243–F-246 cod
 ### E-304 · 2026-12-14T21:33:46Z · TRACE · builder
 
 Plan: finish E-298 documentation corrections from WU-2 findings F-236–F-242 and F-247–F-285 except F-265–F-271; complete F-243–F-246 Sentinel fixes and tests; add DocsAudit and Atlas/language generator regressions; regenerate catalogs and atlas references; run parent-baseline proofs and requested checks; save and copy evidence, bump plugin to 0.6.11, review, commit, fetch, inspect remote tip, and push without monitoring CI. Files: Sentinel sources/tests, plugin README/skills/docs/evals/language data and generated catalogs, root catalog outputs, plugin manifest, and permitted E-298 evidence/log files.
+
+### E-305 · 2026-12-14T22:03:59Z · TRACE · builder
+
+E-301 plan: diagnose the failed E-298 evidence; keep the Atlas test aligned to the deliberately changed singular count template; preserve string masks and fix any remaining test/document mismatch; sync plugin and marketplace descriptions and bump plugin version to 0.6.12. Regenerate language/catalog/Atlas outputs, run C6 and all requested checks twice, save checks-E301.txt and copy it into evidence/builder/, then make one explicit-path commit, fetch, inspect the remote tip separately, and push without CI monitoring.
