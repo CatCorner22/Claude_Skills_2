@@ -1986,6 +1986,10 @@ class FifthAuditAtlas(ThirdAuditAtlas):
         self.assertIn("PAGE.md:3: broken", said)
         self.assertNotIn("Traceback", said)
 
+    def test_a_tag_with_a_long_or_broken_line_value_is_still_read(self):
+        for alt in ("two\nlines", "w" * 400):
+            self.assertIn("PAGE.md", self.page(f"# Top\n\n<img alt='{alt}' src='assets/none.png'>\n"), alt[:9])
+
 
 if __name__ == "__main__":
     unittest.main()
