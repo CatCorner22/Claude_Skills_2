@@ -1981,6 +1981,11 @@ class FifthAuditAtlas(ThirdAuditAtlas):
         self.assertIn("PAGE.md", self.page("# Top\n\n<video poster='assets/p.png' src='assets/none.mp4'></video>\n"))
         self.assertNotIn("PAGE.md", self.page("# Top\n\n<img alt='src=assets/none.png' src='assets/p.png'>\n"))
 
+    def test_an_empty_href_does_not_end_the_check(self):
+        said = self.page('# Top\n\n<a href="">x</a> [a](missing.md)\n')
+        self.assertIn("PAGE.md:3: broken", said)
+        self.assertNotIn("Traceback", said)
+
 
 if __name__ == "__main__":
     unittest.main()

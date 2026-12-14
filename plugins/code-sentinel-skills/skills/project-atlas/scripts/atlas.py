@@ -418,7 +418,7 @@ def scan(atlas):
         ]
         links += [(False, "", target, h.start()) for h in LINK_DEF.finditer(text) for target in [h.group(2)]]
         links += [
-            (h.group(1).lower() != "a", "", attr.group(2) or attr.group(3) or attr.group(4), h.start())
+            (h.group(1).lower() != "a", "", attr.group(2) or attr.group(3) or attr.group(4) or "", h.start())
             for h in HTML_TAG.finditer(text)
             for attr in ATTR.finditer(h.group(2))
             if attr.group(1).lower() in ("src", "href", "poster")
