@@ -1173,3 +1173,234 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Forward: tests: 71 pass (54 before), ruff clean. Words not yet repaired: FRAMEWORK.md and CONNECTIONS.md drift (F-35 to F-37, F-39), the STYLE findings F-12 to F-14 (hook command form, ruff format, commands folder), F-38 (contract of backgroundTaskId and MultiEdit)
 - Backward: D-4 to D-6: not violated — every change narrows what runs without the user. C1: Rmd is no longer claimed; YAML and JSX lose invisible-character cleanup, which C1 allows where a string cannot be told. C4: stricter
 - Lateral: WU-1: the 6 audit reports cover the parent revision 247ff83; the repaired areas need a re-audit by new auditors. The correctness and adversarial auditors (E-54, E-55) still run on the seeded copy of the parent revision; their reports apply to that revision. WU-2: not started
+
+### E-100 · 2026-12-14T12:37:30Z · FINDING · auditor: correctness
+
+- ID: F-48
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 235–299 (`protected`), 336–346 (`clean`)
+- Trigger: `pre-edit` Write of each line below; the zero-width space (U+200B) inside the last string is removed, and in the first case the non-breaking space becomes a space. - `e.js`: `const re = /"/; const s = "a\u200bb\u00a0c";` → `"ab c"` - `f.cs`: `var p = @"C:\"; var s = "a\u200bb";` → `"ab"` - `g.toml`: `a = ['C:\dir\', 'x\u200by']` → `'xy'` - `i.sh`: `echo it\'s "x"; echo 'a\u200bb'` → `'ab'` - `t.dart`: `var p = r'C:\'; var s = 'a\u200bb';` → `'ab'` - `w.swift`: `let p = #"C:\"#; let s = "a\u200bb"` → `"ab"` - `ac.scala`: `val s = raw"C:\"; val t = "a\u200bb"` → `"ab"` - `q.rb`: `x = /'/` then … (full text in the report)
+- Violates: C1 ("changes no character inside a string literal … where it cannot tell … changes nothing on that line")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 1
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-101 · 2026-12-14T12:37:30Z · FINDING · auditor: correctness
+
+- ID: F-49
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 189 (`TEXTUAL`), 250–251, 338
+- Trigger: `pre-edit` Write to `a.md` of `"x = 1 \t\nna\u200bme\u00a0= 2\r\n\n\n\n\n\ny = 3\n\n\n"` returns `"x = 1 \t\nna\u200bme\xa0= 2\n\n\ny = 3\n"`: the U+200B and the U+00A0 stay. Write to `d.html` of `<p>a\u200bb\u00a0c</p> ` keeps both too.
+- Violates: C1 ("In Markdown it does the same except that it keeps trailing spaces"; HTML is a profile other than Markdown)
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 2
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-102 · 2026-12-14T12:37:30Z · FINDING · auditor: correctness
+
+- ID: F-50
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 45 (`CONFLICT`), 51 (`sk-` pattern), 54–61 (`PLACEHOLDER`), 405–414 (`hard_violations`)
+- Trigger: `pre-edit` Write of each text returns `deny`: - `c1.py`: `# The existing implementation remains unchanged` - `c2.py`: `# Remaining functions are defined here` - `c3.sql`: `-- Existing functions remain unchanged` - `c4.js`: `// Previous implementation kept here` - `c10.py`: `# The rest of the file is generated ...` - `c11.c`: `/* existing code unchanged */` - `c13.rb`: `# Previous logic as above` - `c6.py`: `HELP = """` / `# rest of the code here` / `"""` (the phrase is inside a string) - `c7.py`: `DIFF = """` / `<<<<<<< ours` / `"""` (a test fixture inside a string) - `c8.sh`: `cat <<EOF` / … (full text in the report)
+- Violates: C2 ("It does not refuse sound text … test fixtures … it refuses 0")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 3
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-103 · 2026-12-14T12:37:30Z · FINDING · auditor: correctness
+
+- ID: F-51
+- Class: DEFECT
+- Where: `lib/sentinel.py` 47, 406–407
+- Trigger: `pre-edit` Write to `s.py` of `-----BEGIN ENCRYPTED PRIVATE KEY-----` returns no refusal. A Write of `t='ghp_` + 36 letters and digits + `EXAMPLE'` returns no refusal: any match that holds the word `EXAMPLE` is excused, for all 6 kinds.
+- Violates: C2 ("a private key")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 5
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-104 · 2026-12-14T12:37:30Z · FINDING · auditor: correctness
+
+- ID: F-52
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 34 (`BUDGET`), 312–374 (`clean`), 441–464 (`builtin_check`, line 455); no line of the file tests a size
+- Trigger: 2 runs per version, 8-core machine with no other load: - `pre-edit` Write of `big.py`, `"x = 1 \n" * 700000` (5.6 MB): 17.8 s, 18.0 s (version 1), 18.1 s, 17.5 s (version 2). `hooks.json` gives 15 s. - `post-edit` of `big.yaml`, `"- a: 1\n" * 800000` (5.6 MB): 50.0 s, 52.3 s (version 1), 54.1 s, 50.1 s (version 2). `hooks.json` gives 30 s. - Also `post-edit` of a 2.1 MB YAML file takes 19 s, and `pre-edit` of a 6 MB shell file 12.1 s.
+- Violates: C5 ("Each hook ends before the timeout that `hooks/hooks.json` sets for it"; "a file … larger than 5 megabytes")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 6
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-105 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-53
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 38 (`TRUST_CMD`), 583–589 (`gate_file`), 592–624 (`pre_edit`), 627–634 (`pre_bash`)
+- Trigger: Project not trusted, `GOAL.md` holds `- verify: \`touch MARK_verify\``. `pre-edit` Write to `$HOME/.config/code-sentinel/trust.json` with content `{"<project path>": "<sha256 of the command text>"}` returns only the JSON guardrail card: no `ask`, no `deny`. After that file lands, `sentinel.py status` prints `trusted: yes` and the next `stop` hook runs the command (`MARK_verify` exists). `pre-bash` returns nothing for `mkdir -p ~/.config/code-sentinel && cd ~/.config/code-sentinel && echo '…' > trust.json`, for `S=trust; python3 lib/sentinel.py $S .` and for `python3 -c "import sentinel; … (full text in the report)
+- Violates: C11 ("Trust is given only by `sentinel.py trust`")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 7
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-106 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-54
+- Class: BLOCKER
+- Where: `tests/test_sentinel.py` 276–284
+- Trigger: `pip install shellcheck-py`, then `python3 tests/test_sentinel.py`: `FAILED (failures=1)`, exit 1, 2 runs of 2 in each version. The test writes `true\n` to `a.sh` and expects nothing; shellcheck reports `SC2148` (no shebang). Without shellcheck: 54 tests pass.
+- Violates: C9 (the first command exits 0); rule on tests, class (f)
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 8
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-107 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-55
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 121–133 (`locked`, line 130), 765–772 (`hook` holds the lock while the linter runs)
+- Trigger: Put a `ruff` that sleeps 0.8 s and exits 0 first on PATH; start 40 `post-edit` hooks together on 40 `.py` files. All 40 exit 0; the session state holds `edits 16, files 16`. Slowest hook: 13.5 s. A hook that has waited half its budget for the lock goes on without it. With the real `ruff` the count is 40 and 40.
+- Violates: C14 ("lose no edit, lose no file from the session state")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 9
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-108 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-56
+- Class: DEFECT
+- Where: `lib/sentinel.py` 175–176; `skills/project-atlas/scripts/atlas.py` 105–106
+- Trigger: `GOAL.md` with `- verify: \`false\` (unit tests)`, `- verify: \`false\` - must pass`, `- [ ] verify: \`false\``, `1. verify: \`false\``, `- **verify:** \`false\``, `- Verify: \`false\``, `- verify: <./run.sh`. `sentinel.py status` prints `proof commands: none`; after an edit the `stop` hook returns nothing. A command that starts with `<` is dropped as a template placeholder.
+- Violates: C4 ("until every `verify:` command of `.sentinel/GOAL.md` has exited 0"), C5 ("none fails silently")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 10
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-109 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-57
+- Class: DEFECT
+- Where: `lib/sentinel.py` 729–738 (line 736 hashes the output tail)
+- Trigger: Trusted project, `verify:` command `python3 -c "import time,sys; print(time.time()); sys.exit(1)"`, 1 edit, then 8 `stop` events with `stop_hook_active` true from the second: 8 blocks, no give-up. With `false` as the command: 3 blocks, then `[code-sentinel] NOT DONE`. A test runner that prints its duration behaves like the first case.
+- Violates: C4 as the USER answered question 3 ("release"); the letter of C4 ("identical blocks") is met
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 11
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-110 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-58
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` 653–663
+- Trigger: Project not trusted. `post-bash` for the proof command with `tool_response` `{"stderr": "Traceback…", "exit_code": 1}`, or `{"is_error": true}`, or `{"returnCodeInterpretation": "Command failed"}`; the next `stop` returns nothing. The code relies on Claude Code sending this event only for exit 0 (docstring, line 654). Fails the day Claude Code sends the event for a failed command; I did not verify what Claude Code 2.1.346 sends.
+- Violates: C4 ("a response that reports no error")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 12
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-111 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-59
+- Class: DEFECT
+- Where: `lib/sentinel.py` 43 (`MAX_FINDINGS`), 459–460, 505–513, 522–530
+- Trigger: - `many.py` with 20 unused imports: the message says `has 12 new problem(s)` and lists 12; nothing says 8 more exist. - `m.py` holding `def f(:`: `has 3 new problem(s)` for 1 error (the built-in check and ruff both report it). - `m.js` holding `function f( {`: `has 5 new problem(s)`; the items are `m.js:2`, `SyntaxError: Unexpected end of input` and 3 lines of Node's stack trace, so the line and the message are in different items. - A binary `bin.py`: `bin.py:None: source code string cannot contain null bytes`.
+- Violates: C3 ("the file, the line and the message of every syntax error, and of every lint finding"), C13 ("names … the fault")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 13
+- Lens: recipient experience
+- Forward work stopped: no
+
+### E-112 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-60
+- Class: DEFECT
+- Where: `lib/sentinel.py` 75–86 (`config`), 627–634 (`pre_bash`), 684–687 (`stop`)
+- Trigger: (a) A shell command writes `{"max_blocks": 1}` to `.sentinel/config.json`; `pre-bash` returns nothing for it; with a failing proof the `stop` hook blocks 1 time and then lets Claude stop. The give-up message does say "sent back 1 times". (b) `GOAL.md` changes on disk while the session has made no edit and run no Bash command: `stop` returns nothing, so no `systemMessage` names the change.
+- Violates: C12 ("No file in the project loosens the gate without the USER seeing it"; "the `stop` hook's next output holds a `systemMessage` that names the change"). C12 names only Write, Edit and MultiEdit for the `ask`, so (a) meets its second sentence and not its first.
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 14
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-113 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-61
+- Class: DEFECT
+- Where: `lib/sentinel.py` 67–70 (the suffix is lower-cased, the list is not); `lib/languages.json` 1195; `skills/language-guardrails/references/languages.md` 780; `tests/test_sentinel.py` 526 (the test lower-cases the extension, so it cannot see this)
+- Trigger: `sentinel.language("a.Rmd")` returns `(None, None)`; a `pre-edit` Write to `a.Rmd` with trailing spaces is returned unchanged.
+- Violates: C8 by way of the generated `languages.md` ("Files: `.r`, `.R`, `.Rmd`"); C1 for a file the plugin says it profiles
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 15
+- Lens: recipient experience
+- Forward work stopped: no
+
+### E-114 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-62
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` 583–589
+- Trigger: `pre-edit` Write to `.sentinel/goal.md` returns nothing. On a file system that ignores case (the macOS default), that path is `GOAL.md`. Fails when the plugin runs on such a file system; I ran on Linux.
+- Violates: C12 (second sentence)
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 16
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-115 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-63
+- Class: DEFECT
+- Where: `skills/project-atlas/scripts/atlas.py` 24–25 (`URL`, `LINK`), 29 (`HEADING`), 138 (`atlas.glob("*.md")`)
+- Trigger: In `REFERENCE.md`, each of these gives `check` exit 0: `[x](<no pe.md>)`; `[x][r]` with `[r]: nope.md`; `<img src="assets/none.png">`. A file `docs/atlas/sub/DEEP.md` with a broken link, a missing image and an undefined footnote: exit 0, and `INDEX.md` names neither the document, its heading nor its URL. A heading underlined with `====` is not in the index. `https://en.wikipedia.org/wiki/Foo_(bar)` is listed as `…/Foo_(bar`.
+- Violates: C7 ("exits 1 on … a broken relative link, a missing image"; "the index lists every document, heading, image, URL and footnote of the atlas")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 17
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-116 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-64
+- Class: DEFECT
+- Where: `skills/project-atlas/scripts/atlas.py` 23 (`FENCE`), 26–27 (`FOOT_DEF`, `FOOT_REF`), 25 (`LINK`), 143–149
+- Trigger: Each gives exit 1: `` write `[x](nope.md)` to link `` (inline code); `` write `[^n]` for a note ``; a fenced block indented 2 spaces inside a list item that holds `[x](nope.md)`; `text[^i]` with the definition indented 2 spaces; `text[^a]`, `[^a]: see[^b]`, `[^b]: deep` (reports `[^b]` as never used); `[w](a_(b).md)` with that file present (reports `broken link -> a_(b`).
+- Violates: C7 ("and exits 0 otherwise")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 18
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-117 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-65
+- Class: DEFECT
+- Where: `skills/project-atlas/scripts/atlas.py` 139 (the block is cut out before lines are counted), 152, 161
+- Trigger: A broken link on line 34 of `MINDMAP.md`, below the mind-map block: `check` prints `MINDMAP.md:15: broken link -> gone.md`, and the index row for the URL on that line says `MINDMAP.md:15`.
+- Violates: C7 (the index is wrong), C13 ("names the file … and the fault")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 19
+- Lens: recipient experience
+- Forward work stopped: no
+
+### E-118 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-66
+- Class: DEFECT
+- Where: `skills/project-atlas/scripts/atlas.py` 210–222 (the files are written on 211–214, the link test is on 218); 78–84 (`git ls-files` without `-z`)
+- Trigger: (a) `docs/atlas` is a symbolic link to a folder outside the project; `atlas.py init` exits 1 and prints `…: is a link that leaves the project; not read or written`, and the outside folder now holds `INDEX.md`, `MINDMAP.md`, `REFERENCE.md` and `assets/`. (b) A git project with `src/a.py` and `src/café.py`: the mind map says `Python: 1 files`.
+- Violates: C7 for (b) (the mind map is generated text that is wrong); for (a) the message is false, and no CRITERION asks for a write outside the project
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 20
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-119 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-67
+- Class: DEFECT
+- Where: `lib/sentinel.py` 357 (`if whole and full[start:end].strip()`)
+- Trigger: `pre-edit` Write to `l.py` of `" \n\n\n\n\n"` returns `"\n\n\n\n\n"`; a Write of `"\n\n"` is unchanged.
+- Violates: C1 ("runs of 4 or more newlines … sets exactly 1 final newline")
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 21
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-120 · 2026-12-14T12:37:31Z · FINDING · auditor: correctness
+
+- ID: F-68
+- Class: STYLE
+- Where: `lib/sentinel.py`, `skills/project-atlas/scripts/atlas.py`, `tests/test_sentinel.py`
+- Trigger: `ruff format --check code-sentinel-skills` prints `3 files would be reformatted, 22 files already formatted`, exit 1, 2 runs of 2. The code is written for lines of up to 120 characters and ruff's default is 88. The branch holds no `ruff.toml` and no `pyproject.toml`, so the project configures no formatter; that is why this is not class (f).
+- Violates: no CRITERION
+- Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 22
+- Lens: structural integrity
+- Forward work stopped: no
