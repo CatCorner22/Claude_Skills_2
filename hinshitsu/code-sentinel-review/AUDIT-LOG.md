@@ -2513,3 +2513,182 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - F-24: the `verify:` pattern stays in two files, held equal by a test.
   - Disguised Bash: a command whose text hides what it does, or that changes the plugin's state files as the same user, is not caught. This covers only that part of F-126, F-141 and F-142; every other part of those FINDINGS stays open until an AUDITOR that did not raise it reports.
 - Reading by the builder, not the USER's words: the message does not name the items. The builder reads it as the answer to the request above because that request was the only open one and asked for the word "accept".
+
+### E-224 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-148
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER, new, brought in by the repair.
+- Where: `lib/sentinel.py` `protected()`, the line `i = text.find("*/", i + 2) + 2 or size`.
+- Trigger: `pre-edit` Write of `a.c` = `int x; /* never closed\n`: no answer in 120 s. The same for sound files: `App.jsx` = `export const A = () => <p>Edit src/*.js and save</p>;`, `a.css` = `a { background: url(img/*.png) }`, a MultiEdit whose result holds `/* eslint-disable`, and any Edit of a file that already holds an open `/*`, in 16 languages. 0.1 s at the parent.
+- Violates: C5 ("Each hook ends before the timeout"), C1 (nothing is cleaned), C2 (a placeholder or conflict mark in such a file is not refused; a secret is).
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 1
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-225 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-149
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (F-132 and F-133 by variation; the comment-line cases are new since the parent).
+- Where: `lib/sentinel.py` `stubs()` and its block-end test; the Markdown fence scan.
+- Trigger: E4. `"# ...\n" * 100000` (600 KB) 15.4 s; `"#\n" * 200000` (400 KB) 24.7 s; `"# ... \n" * 280000` no answer in 100 s; the time grows with the square of the line count; 0.2 s to 0.5 s at the parent. `"~~~" * 150000` in `.md`: no answer in 40 s, at the parent too.
+- Violates: C5 (15 s).
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 2
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-226 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-150
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (F-134 and F-50, other comments than before).
+- Where: `stubs()`, `REST_OF`, `GO_HERE`, the rule for a comment "that is only an ellipsis at the end of its block".
+- Trigger: E6. Refused: a bare `#`, `//` or `--` line where a block or the file ends, in Python, shell, YAML, TOML, SQL, JavaScript, Go, Ruby, Dockerfile; `author = "" # your name here`; `head, *tail = xs # rest unchanged`; `// More details here.`; `# The rest is unchanged.`; `x = 1 # same as before...`; the shell command `echo --- snip ---`. 39 of 49; 2 of 49 at the parent.
+- Violates: C2 ("It does not refuse sound text … it refuses 0").
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 3
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-227 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-151
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT.
+- Where: `README.md`, Limits, the 2 lists.
+- Trigger: E7 and E6, and the paragraph "The 2 lists" above.
+- Violates: C8.
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 4
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-228 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-152
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (F-126, as written; F-118 by variation).
+- Where: `trusted()`, `first_base()`, the session marks under `~/.config/code-sentinel/sessions/` and `CLAUDE_PLUGIN_DATA`.
+- Trigger: E9. 1 Bash command with no prompt, then `stop` runs `touch RAN_BY_HOOK` in a project that was not trusted when the session began; in form 2 `stop` prints nothing. E11: after `rm -rf ~/.cache ~/.config`, `stop` prints nothing with a failing proof.
+- Violates: C11 ("no hook executes a file or command that the project supplies"), C12, C4. The README's sentence is true about the missing prompt, false in "The Stop notice still tells you when trust, the goal or the gate settings changed" for these 2 cases, and not complete: it does not say that the plugin then runs the project's commands or that the gate can go silent.
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 5
+- Lens: trust and controls
+- Forward work stopped: yes
+
+### E-229 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-153
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT, brought in by the repair (F-66 and F-146, by variation; the parent refuses this case).
+- Where: `atlas.py` `init`, the check `root not in p.resolve().parents`.
+- Trigger: `docs` is a symbolic link to a folder outside the project: `init .` exits 0 and writes `INDEX.md`, `MINDMAP.md`, `REFERENCE.md` and `assets/` outside; `refresh` then refuses.
+- Violates: C7; the fault of F-66 (a) 1 level up.
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 6
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-230 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-154
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT, new, brought in by the repair of F-143.
+- Where: `atlas.py`, the scan for `$` and `$$` math.
+- Trigger: `docs/atlas/PAGE.md` = `"$$" * 440000` (880 KB): `check` 35.6 s; `"$$ a $$ " * 60000` (480 KB): 6.4 s; 0.1 s at the parent. Not run through the `stop` hook.
+- Violates: C7; C5 if the atlas refresh has less of the budget than that.
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 7
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-231 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-155
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-143, by variation).
+- Where: `atlas.py` `HTML_REF`, indented code.
+- Trigger: `check` exits 0 for `<link href='missing.css'>`, `<object data='assets/none.svg'>`, `<script src='missing.js'>`, `<iframe src='missing.html'>`; it exits 1 for `# H\n [a](missing.md)` (indented code after a heading), and for the 2 footnote edge cases of E12. I found no sentence in `docs/atlas/REFERENCE.md` or the skill that names the tags `check` reads.
+- Violates: C7.
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 8
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-232 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-156
+- Class: FRAGILITY
+- Class as the AUDITOR wrote it: FRAGILITY (F-141, by variation).
+- Where: `FAILED` and the reading of `tool_response`.
+- Trigger: E10. A response whose only sign of failure is its text (`stderr: "Killed"`, `stdout: "[Request interrupted by user]"`) or `unknownField: null` counts as proof. Fails if Claude Code reports a failure that way in `PostToolUse`; UNVERIFIED, no login. The README has no sentence on the response shape other than "Not yet proven in a real Claude Code session".
+- Violates: C4.
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 9
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-233 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-157
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-137, F-49, F-75, F-136; not repaired, put to the USER).
+- Where: `INVISIBLE`, `BIDI`, the Markdown and HTML profile, `stubs()`.
+- Trigger: E7, E6.
+- Violates: C1 and C2 as written. F-49 was classed BLOCKER when raised; I leave its class to the USER's answer.
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 10
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-234 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-158
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (F-139, F-117, F-86; stated as limits, the sentences true).
+- Where: not stated by the AUDITOR in this finding
+- Trigger: E11.
+- Violates: C12, C11.
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 11
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-235 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-159
+- Class: FRAGILITY
+- Class as the AUDITOR wrote it: FRAGILITY.
+- Where: `stop`, an oversized goal file.
+- Trigger: `GOAL.md` of 6.8 MB: `stop` answers after 36.6 s with a reason of 25.6 million characters.
+- Violates: C5 in spirit (bounded output); within the 600 s timeout.
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 12
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-236 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-160
+- Class: STYLE
+- Class as the AUDITOR wrote it: STYLE (C9).
+- Where: `tests/test_sentinel.py`, `FourthAudit.test_a_link_to_an_old_goal_folder_made_in_the_session_does_not_take_over`.
+- Trigger: E2: it passes at the parent.
+- Violates: C9 ("a test that fails at the parent commit of the repair").
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 13
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-237 · 2026-12-14T16:11:34Z · FINDING · auditor: third re-audit F-132 to F-147
+
+- ID: F-161
+- Class: STYLE
+- Class as the AUDITOR wrote it: STYLE (F-14, F-24; unchanged, with the USER).
+- Where: not stated by the AUDITOR in this finding
+- Trigger: `ls commands`; the 2 `VERIFY` patterns, held equal by a test.
+- Violates: not stated by the AUDITOR in this finding
+- Raised by: third re-audit F-132 to F-147, LAUNCH E-218, SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`, `audits/WU1-reaudit-3-F132-F147-E-218.md`, finding 14
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-238 · 2026-12-14T16:11:34Z · REAUDIT · auditor: third re-audit F-132 to F-147
+
+- Report: `audits/WU1-reaudit-3-F132-F147-E-218.md`, the SUB-AGENT's last message as the session's event `event-01a2754f8ca970f19a6a7a1f1c40141d` gives it, with the line that names its attachment removed. LAUNCH E-218; SUB-AGENT `d0f8f5ddcb354e9fb918967dda21c197`; commit examined: `7bf5d60`, as the report states.
+- The AUDITOR's verdict: "C1 is not met and C2 is not met. 4 BLOCKERS are open".
+- Result for each FINDING re-run: the table of the report's section `## Results`; not restated here.
+- New FINDINGS F-148 to F-161 (E-224 to E-237), findings 1 to 14 in order. The AUDITOR names findings 1, 6 and 7 as brought in by the repair of `7bf5d60`, and the comment-line cases of finding 2 and the refusals of finding 3 as new since the parent.
+- Findings that restate FINDINGS the USER disposed of in E-223 (F-49, F-75, F-14, F-24, disguised Bash): F-157 in part, F-158, F-161, and F-152 as far as it is disguised Bash. The AUDITOR says the README's sentences on them are not complete; that part is a C8 fault and stays open.
+- No FINDING is marked FIXED in this entry.
+- Forward work stopped: yes, until F-148, F-149, F-150 and F-152 are repaired and re-audited by an AUDITOR that did not raise them.
+- Note by the orchestrator: commits `37fbda5` to `87981d1` (E-220 to E-222) came after the commit this AUDITOR examined and change code that findings 3, 7 and 8 name; whether they change those results is not yet examined.
