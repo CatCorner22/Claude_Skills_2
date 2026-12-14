@@ -1975,6 +1975,12 @@ class FifthAuditAtlas(ThirdAuditAtlas):
     def test_two_dollars_in_a_sentence_do_not_hide_a_link(self):
         self.assertIn("PAGE.md", self.page("# Top\n\nRun `echo $$` then [a](missing.md) then `echo $$`.\n"))
 
+    def test_every_file_a_tag_names_is_checked(self):
+        (self.cwd / "docs/atlas/assets").mkdir(parents=True, exist_ok=True)
+        (self.cwd / "docs/atlas/assets/p.png").write_bytes(b"x")
+        self.assertIn("PAGE.md", self.page("# Top\n\n<video poster='assets/p.png' src='assets/none.mp4'></video>\n"))
+        self.assertNotIn("PAGE.md", self.page("# Top\n\n<img alt='src=assets/none.png' src='assets/p.png'>\n"))
+
 
 if __name__ == "__main__":
     unittest.main()

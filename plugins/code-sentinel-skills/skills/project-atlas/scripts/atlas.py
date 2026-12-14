@@ -40,10 +40,10 @@ LINK_REF = re.compile(rf"(!?)\[{LABEL}\]\[([^\]\n]{{0,200}})\]")
 SPACED = re.compile(r"\]\(([^()<>\n\"']*\S[ \t]+[^()<>\n\"' \t]+\.\w{1,8})\)")
 # Bounded, so a file of `<img ` costs no more than its length.
 ATTRS = r"""(?:[^>"']|"[^"\n]{0,300}"|'[^'\n]{0,300}'){0,200}?"""  # a `>` inside a quoted value does not end the tag
-HTML_REF = re.compile(
-    rf"""<(img|a|video|audio|source|track)\b{ATTRS}(?<![\w-])(src|href|poster)\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)'|([^\s"'<>]+))""",
-    re.IGNORECASE,
-)
+HTML_TAG = re.compile(rf"""<(img|a|video|audio|source|track)\b({ATTRS})/?>""", re.IGNORECASE)
+ATTR = re.compile(
+    r"""([\w:-]+)\s*=\s*(?:"([^"\n]*)"|'([^'\n]*)'|([^\s"'<>]+))"""
+)  # each attribute in turn, with its value
 SRCSET = re.compile(rf"""<(?:img|source)\b{ATTRS}(?<![\w-])srcset\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)')""", re.IGNORECASE)
 ANCHOR = re.compile(rf"""<\w+\b{ATTRS}(?<![\w-])(?:id|name)\s*=\s*["']?([^\s"'<>]+)""", re.IGNORECASE)
 RAW = re.compile(r"<(pre|code|script|style|textarea)\b[^>]{0,500}>", re.IGNORECASE)
@@ -418,8 +418,10 @@ def scan(atlas):
         ]
         links += [(False, "", target, h.start()) for h in LINK_DEF.finditer(text) for target in [h.group(2)]]
         links += [
-            (h.group(1).lower() != "a", "", h.group(3) or h.group(4) or h.group(5), h.start())
-            for h in HTML_REF.finditer(text)
+            (h.group(1).lower() != "a", "", attr.group(2) or attr.group(3) or attr.group(4), h.start())
+            for h in HTML_TAG.finditer(text)
+            for attr in ATTR.finditer(h.group(2))
+            if attr.group(1).lower() in ("src", "href", "poster")
         ]
         links += [
             (True, "", part.split()[0], h.start())
