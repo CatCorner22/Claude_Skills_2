@@ -45,9 +45,9 @@ See `AUDIT-LOG.md` entry E-18 (`CRITERIA`, PROPOSED) and each later `CRITERIA` a
 
 | ID | Content | Status | LENS memo | Swarm reports |
 |---|---|---|---|---|
-| WU-1 | Hook engine: `lib/sentinel.py`, `lib/languages.json`, `hooks/hooks.json`, `.claude-plugin/plugin.json`, `tests/test_sentinel.py` (hook tests) | built before the run; pending audit | — | — |
-| WU-2 | Atlas generator: `skills/project-atlas/scripts/atlas.py` and its tests | built before the run; pending audit | — | — |
-| WU-3 | Words: the 4 skills and their references, `README.md`, `docs/atlas/`, `.sentinel/GOAL.md`, `evals/code-sentinel-skills/`, marketplace and catalog lines | built before the run; pending audit | — | — |
+| WU-0 | Build (D-4, E-40): the repairs for F-1 to F-8 and the CRITERIA of E-47; no swarm of its own | built (E-44, E-48) | — | — |
+| WU-1 | Code: `lib/`, `hooks/`, `.claude-plugin/`, `commands/`, `skills/project-atlas/scripts/atlas.py`, `tests/` | in audit | — | — |
+| WU-2 | Words: the 4 skills and their references, `README.md`, `docs/`, `.sentinel/GOAL.md`, `evals/code-sentinel-skills/`, marketplace and catalog lines | pending audit | — | — |
 
 ## 7. Existing implementations checked
 
@@ -58,5 +58,5 @@ See `AUDIT-LOG.md` entry E-18 (`CRITERIA`, PROPOSED) and each later `CRITERIA` a
 
 <!-- from the log: start -->
 Rebuilt by `scripts/hinshitsu_log.py state`. Do not edit between the marks.
-- Newest CRITERIA entry: E-42 (PROPOSED)
+- Newest CRITERIA entry: E-47 (FROZEN)
 <!-- from the log: end -->

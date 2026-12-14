@@ -13,7 +13,7 @@ Last rewritten: at the end of S4 — log entry E-19
 
 <!-- from the log: start -->
 Rebuilt by `scripts/hinshitsu_log.py state`. Do not edit between the marks.
-- Newest CRITERIA entry: E-42 (PROPOSED)
-- STAGE now running: S6
+- Newest CRITERIA entry: E-47 (FROZEN)
+- STAGE now running: S7
 - Open FINDINGS: F-1 (BLOCKER), F-2 (BLOCKER), F-3 (BLOCKER), F-4 (BLOCKER), F-5 (BLOCKER), F-6 (BLOCKER), F-7 (BLOCKER), F-8 (BLOCKER)
 <!-- from the log: end -->
