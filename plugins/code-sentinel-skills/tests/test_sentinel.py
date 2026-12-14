@@ -1959,6 +1959,14 @@ class FifthAudit(ThirdAudit):
         self.assertEqual(sentinel.goal(self.cwd)[1], ["grep 'a\u00a0b' f"])
         self.assertEqual(atlas.goal(self.cwd)[1], ["grep 'a\u00a0b' f"])
 
+    def test_an_empty_comment_is_not_a_placeholder(self):
+        for rel, text in (
+            ("a.py", "x = 1\n#\n"),
+            ("a.js", "let x = 1;\n//\n"),
+            ("a.py", "def f():\n    #\n    return 1\n"),
+        ):
+            self.assertNotEqual(self.decision(rel, text), "deny", text)
+
 
 if __name__ == "__main__":
     unittest.main()

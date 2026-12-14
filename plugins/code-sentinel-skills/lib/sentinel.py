@@ -206,7 +206,7 @@ def stubs(text, ends=True):
         body = re.sub(r"[ \t]*(?:\*+/\}?|-->)$", "", body).lstrip("*").strip()
         body = body[:-1].strip() if body.endswith(".") and not body.endswith("..") else body
         wrapped = len(body) > 1 and WRAPS.get(body[0]) == body[-1]
-        mark = wrapped or bool(DOTS.search(body)) or not body
+        mark = wrapped or bool(DOTS.search(body))
         bare = re.sub(r"[()\[\]<>]", " ", DOTS.sub(" ", body))
         if re.search(r"[^A-Za-z \t,.:;'-]", bare):
             continue
