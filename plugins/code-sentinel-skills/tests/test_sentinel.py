@@ -1995,6 +1995,14 @@ class FifthAuditAtlas(ThirdAuditAtlas):
         for lead in ("- ", "1. ", "> - ", "  * "):
             self.assertNotIn("PAGE.md", self.page(f"# Top\n\n{lead}$$ f[x](y) $$\n"), lead)
 
+    def test_a_wrapped_html_address_is_read_as_one(self):
+        (self.cwd / "docs/atlas/assets").mkdir(parents=True, exist_ok=True)
+        (self.cwd / "docs/atlas/assets/p.png").write_bytes(b"x")
+        self.assertNotIn(
+            "PAGE.md", self.page("# Top\n\n<img alt='x' src='assets/\n  p.png'>\n".replace("\n  p", "\np"))
+        )
+        self.assertIn("PAGE.md", self.page("# Top\n\n<img alt='x' src='assets/\nnone.png'>\n"))
+
 
 if __name__ == "__main__":
     unittest.main()

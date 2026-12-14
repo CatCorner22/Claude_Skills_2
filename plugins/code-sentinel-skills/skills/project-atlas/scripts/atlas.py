@@ -41,6 +41,7 @@ SPACED = re.compile(r"\]\(([^()<>\n\"']*\S[ \t]+[^()<>\n\"' \t]+\.\w{1,8})\)")
 # Bounded, so a file of `<img ` costs no more than its length.
 ATTRS = r"""(?:[^>"']|"[^"]{0,2000}"|'[^']{0,2000}'){0,200}?"""  # a `>` inside a quoted value does not end the tag
 MATH_LEAD = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?")  # what may stand before `$$`: quote and list marks
+WRAP = re.compile(r"[\t\r\n]")  # a browser drops these from a URL, so a wrapped value is one address
 HTML_TAG = re.compile(rf"""<(img|a|video|audio|source|track)\b({ATTRS})/?>""", re.IGNORECASE)
 ATTR = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))""")  # each attribute in turn, with its value
 SRCSET = re.compile(rf"""<(?:img|source)\b{ATTRS}(?<![\w-])srcset\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)')""", re.IGNORECASE)
@@ -417,7 +418,12 @@ def scan(atlas):
         ]
         links += [(False, "", target, h.start()) for h in LINK_DEF.finditer(text) for target in [h.group(2)]]
         links += [
-            (h.group(1).lower() != "a", "", attr.group(2) or attr.group(3) or attr.group(4) or "", h.start())
+            (
+                h.group(1).lower() != "a",
+                "",
+                WRAP.sub("", attr.group(2) or attr.group(3) or attr.group(4) or ""),
+                h.start(),
+            )
             for h in HTML_TAG.finditer(text)
             for attr in ATTR.finditer(h.group(2))
             if attr.group(1).lower() in ("src", "href", "poster")
