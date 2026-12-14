@@ -2495,3 +2495,9 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Change: 3 atlas faults that the automated review of commit `bdef31a` named, each confirmed by a failing test at `bdef31a` (3 of 3 FAIL there), each in its own commit: an empty `href` ended the check with an error; a tag whose value was long or spanned lines was skipped; `$$` after a list mark was not read as math. A fourth commit reworks `b9ec366` of E-220: an HTML id is now matched by case, as a browser does, and a heading fragment without case.
 - Evidence (run by the builder): `python3 tests/test_sentinel.py`: "Ran 233 tests ... OK"; `ruff check`: "All checks passed!"; atlas check, plugin validate, `validate.sh` and `gen-catalog.py` each exit 0 with `docs/` unchanged.
 - Not yet examined by an AUDITOR.
+
+### E-222 · 2026-12-14T15:45:45Z · TRACE · builder
+
+- Change: 3 faults that the automated review of commit `d10cf03` named: an HTML address wrapped over lines was read with its line end and reported broken; `$$` inside a comment or raw text opened math and hid a later broken link; the version stayed 0.6.0 though the atlas script changed (now 0.6.1). The 2 atlas tests FAIL at `d10cf03`.
+- Evidence (run by the builder): `python3 tests/test_sentinel.py`: "Ran 235 tests ... OK"; `ruff check`: "All checks passed!"; atlas check, plugin validate, `validate.sh` and `gen-catalog.py` each exit 0 with `docs/` unchanged.
+- Not yet examined by an AUDITOR.
