@@ -2146,3 +2146,11 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Commit under review: a3cdc2b7d3108ab46120ae677897e6d8f807749d
 - SUB-AGENT identifier: recorded in the RESOLUTION entries that cite this launch
 - Report: `audits/WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-190 · 2026-12-14T14:29:32Z · TRACE · orchestrator
+
+- Lens: trust and controls
+- Work unit: WU-1
+- Change: Correction of the times in the headings of E-186 (`16:10:00Z`), E-187 (`16:35:00Z`), E-188 and E-189 (`16:50:00Z`). Those times were not read from a clock; they were written by hand and lie after the time the entries were made. What the record does show: E-186 and E-187 were committed in `a3cdc2b` at 2026-12-14T14:09:13Z, E-188 and E-189 in `9c18642` at 2026-12-14T14:09:49Z (`git log --format=%cI`), and the 2 SUB-AGENT sessions of E-188 and E-189 were created at 2026-12-14T14:10:02Z (`created_at` of sessions `81acafdeea094a4b812f2533f6384165` and `26699c45e6294bbc888fdeee10c74d69`). The entries were therefore written before 14:09:13Z and 14:09:49Z. The time of E-185 (`13:42:00Z`) was written the same way and was not checked against a clock; it lies after the commit before it (`463f294`, 13:13:15Z) and before `a3cdc2b`, and no more is known. The time of this entry is the output of `date -u`.
+- SUB-AGENT identifiers: E-188 → `81acafdeea094a4b812f2533f6384165`; E-189 → `26699c45e6294bbc888fdeee10c74d69`.
+- Rule going forward: each entry's time is taken from `date -u` at the moment it is appended.
