@@ -2128,3 +2128,21 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Work unit: WU-1
 - Change: Correction of the Checks line of E-186, which counted wrongly and gave a cause that was not observed. The 2 test classes run 33 tests; 8 of them are the older `Atlas` tests that `ThirdAuditAtlas` inherits, so 25 are new. At the parent revision `463f294` (its `lib/`, `atlas.py`, `hooks.json`; the new test file), 23 of the 25 failed. The 2 that passed there were `test_a_large_javascript_file_is_scanned_in_time` and `test_a_large_yaml_file_is_not_parsed`: their inputs did not reach the slow path. Both now use the triggers of the report (`"/ " * 950000`; `"- a: 1\n" * 284000`). No statement about "machine speed" or about the batch of E-161 stands.
 - Checks: the 2 rewritten tests at the parent: `FAILED (failures=2)` (15.3 s not less than 10; 17.6 s not less than 8). In the working tree: `Ran 2 tests in 4.246s`, `OK`. All 25 new tests therefore fail at the parent and pass here. The full suite and the 6 repository checks were run before these 2 tests were rewritten; the suite is run again before the commit.
+
+### E-188 · 2026-12-14T16:50:00Z · LAUNCH · orchestrator
+
+- Role: second re-audit of F-93 to F-103 and of the older FINDINGS that E-147 found still reproducing (rule 14.3(a))
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-reaudit-2-F93-F103.md`
+- Commit under review: a3cdc2b7d3108ab46120ae677897e6d8f807749d
+- SUB-AGENT identifier: recorded in the RESOLUTION entries that cite this launch
+- Report: `audits/WU1-reaudit-2-F93-F103-E-188.md`
+
+### E-189 · 2026-12-14T16:50:00Z · LAUNCH · orchestrator
+
+- Role: second re-audit of F-104 to F-125 and of F-49, F-50, F-53, F-54, F-64, F-66, F-75, F-86, F-90 (rule 14.3(a))
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-reaudit-2-F104-F125.md`
+- Commit under review: a3cdc2b7d3108ab46120ae677897e6d8f807749d
+- SUB-AGENT identifier: recorded in the RESOLUTION entries that cite this launch
+- Report: `audits/WU1-reaudit-2-F104-F125-E-189.md`
