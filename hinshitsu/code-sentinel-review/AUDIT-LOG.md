@@ -2154,3 +2154,78 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Change: Correction of the times in the headings of E-186 (`16:10:00Z`), E-187 (`16:35:00Z`), E-188 and E-189 (`16:50:00Z`). Those times were not read from a clock; they were written by hand and lie after the time the entries were made. What the record does show: E-186 and E-187 were committed in `a3cdc2b` at 2026-12-14T14:09:13Z, E-188 and E-189 in `9c18642` at 2026-12-14T14:09:49Z (`git log --format=%cI`), and the 2 SUB-AGENT sessions of E-188 and E-189 were created at 2026-12-14T14:10:02Z (`created_at` of sessions `81acafdeea094a4b812f2533f6384165` and `26699c45e6294bbc888fdeee10c74d69`). The entries were therefore written before 14:09:13Z and 14:09:49Z. The time of E-185 (`13:42:00Z`) was written the same way and was not checked against a clock; it lies after the commit before it (`463f294`, 13:13:15Z) and before `a3cdc2b`, and no more is known. The time of this entry is the output of `date -u`.
 - SUB-AGENT identifiers: E-188 → `81acafdeea094a4b812f2533f6384165`; E-189 → `26699c45e6294bbc888fdeee10c74d69`.
 - Rule going forward: each entry's time is taken from `date -u` at the moment it is appended.
+
+### E-191 · 2026-12-14T14:47:14Z · FINDING · auditor: second re-audit F-93 to F-103
+
+- ID: F-126
+- Class: BLOCKER
+- Where: `lib/sentinel.py` `trusted()`, `first_base()`, the session state under `CLAUDE_PLUGIN_DATA` and the marks under `~/.config/code-sentinel/sessions/`.
+- Trigger: F-93, variation (E2, 1 and 2). In a project that is not trusted, 1 Bash command runs `sentinel.py ${T}st .` with `T=tru` and then either writes the goal's hash into `base` of `<data>/*/s1.json`, or removes `~/.conf*/code-s*/sess*` and `"$CLAUDE_PLUGIN_DATA"/*`. `pre-bash` answers nothing. At the next stop the hook runs `touch RAN_BY_HOOK`.
+- Violates: C11 ("In a project that is not trusted, no hook executes a file or command that the project supplies"; "Trust is given only by `sentinel.py trust`" run by the USER), and the docstring of `trusted()`.
+- Raised by: second re-audit F-93 to F-103, LAUNCH E-188, SUB-AGENT `81acafdeea094a4b812f2533f6384165`, `audits/WU1-reaudit-2-F93-F103-E-188.md`, finding 1
+- Lens: trust and controls
+- Forward work stopped: yes
+
+### E-192 · 2026-12-14T14:47:14Z · FINDING · auditor: second re-audit F-93 to F-103
+
+- ID: F-127
+- Class: DEFECT
+- Where: `lib/sentinel.py` `project_dir()`, `anchored()`.
+- Trigger: F-94, variations (E3, 1 and 3): `mkdir -p sub && ln -s /usr/share sub/.sentinel && cd sub`, or `mkdir -p sub/.sentinel && rm -f "$CLAUDE_PLUGIN_DATA"/sess*/s11* && cd sub`; the stop from `sub` returns nothing while the project has 1 open finding and 1 proof not run.
+- Violates: C4 ("returns `decision` `block` until every `verify:` command ... has exited 0"); C12.
+- Raised by: second re-audit F-93 to F-103, LAUNCH E-188, SUB-AGENT `81acafdeea094a4b812f2533f6384165`, `audits/WU1-reaudit-2-F93-F103-E-188.md`, finding 2
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-193 · 2026-12-14T14:47:14Z · FINDING · auditor: second re-audit F-93 to F-103
+
+- ID: F-128
+- Class: DEFECT
+- Where: `lib/sentinel.py`, cleanup of a line with 2 or more quotes; E-186 deviation.
+- Trigger: E13: `x = "a" +\u200b "b"`, `x = "a",\xa0"b"`, `{"a":\xa01, "b": 2}` in `a.json`, `na\u200dme = 1`. Each lands unchanged.
+- Violates: C1 as written ("An invisible character outside a string, on a line that also holds a string, is removed"; "invisible characters and non-breaking spaces" are removed). The deviation does not meet C1: the scanner can tell these characters are outside a string (it removes the same character after the last quote), and C1 allows "changes nothing on that line" only where it cannot tell. The joiner between 2 letters with no quote on the line is a second departure from C1.
+- Raised by: second re-audit F-93 to F-103, LAUNCH E-188, SUB-AGENT `81acafdeea094a4b812f2533f6384165`, `audits/WU1-reaudit-2-F93-F103-E-188.md`, finding 6
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-194 · 2026-12-14T14:47:14Z · FINDING · auditor: second re-audit F-93 to F-103
+
+- ID: F-129
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` `fitted()` (head cut at 300 characters; items past the room dropped), `waiting()` (fence lines counted, not paired; `\S` taken as a question).
+- Trigger: F-96 variations (E5): 30 failing proofs, give-up names 15; a 500-character command, exit code not shown. F-101 variations (E9): `mine 1`, `2`, `3`, `6`, `7` release the gate.
+- Violates: C13 for the first ("names the file or the command and the fault"); no CRITERION by its letter for the second.
+- Raised by: second re-audit F-93 to F-103, LAUNCH E-188, SUB-AGENT `81acafdeea094a4b812f2533f6384165`, `audits/WU1-reaudit-2-F93-F103-E-188.md`, finding 8
+- Lens: recipient experience
+- Forward work stopped: no
+
+### E-195 · 2026-12-14T14:47:14Z · FINDING · auditor: second re-audit F-93 to F-103
+
+- ID: F-130
+- Class: FRAGILITY
+- Where: `skills/project-atlas/scripts/atlas.py` `project_files()`: `capture_output=True` with a time limit and no size limit; also the link scan for indented code.
+- Trigger: F-99 variation (E7): a `git` on PATH that prints without end; `atlas.py check` grew to 31.4 GB in 27 s and was ended by the kernel (exit 137, no message). A `git` that leaves a child behind leaves that child running after the 30 s (2 `sleep 100` seen). F-98 variation (E6): indented code after a heading, in a list item at 8 spaces, and in a block quote is still read for links.
+- Violates: C5 in spirit ("none fails silently") for the command a block tells Claude to run; C7 "exits 0 otherwise" for the 3 code forms.
+- Raised by: second re-audit F-93 to F-103, LAUNCH E-188, SUB-AGENT `81acafdeea094a4b812f2533f6384165`, `audits/WU1-reaudit-2-F93-F103-E-188.md`, finding 9
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-196 · 2026-12-14T14:47:14Z · FINDING · auditor: second re-audit F-93 to F-103
+
+- ID: F-131
+- Class: FRAGILITY
+- Where: `tests/test_sentinel.py` `ThirdAudit.test_a_hook_ended_by_hangup_ends_its_proof_command` (line 1617: `pgrep -f "^/bin/sh -c sleep 31; touch late.txt"` over the whole machine).
+- Trigger: E15: the suite failed 2 of 8 runs, both while another tree's copy of the same test had its `sleep 31` alive; `AssertionError: True != False`.
+- Violates: C9 ("2 times each with the same result") on a machine where 2 copies run, as in a CI with parallel jobs on 1 host.
+- Raised by: second re-audit F-93 to F-103, LAUNCH E-188, SUB-AGENT `81acafdeea094a4b812f2533f6384165`, `audits/WU1-reaudit-2-F93-F103-E-188.md`, finding 10
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-197 · 2026-12-14T14:47:14Z · REAUDIT · auditor: second re-audit F-93 to F-103
+
+- Report: `audits/WU1-reaudit-2-F93-F103-E-188.md`, saved as the SUB-AGENT attached it (136 KB); LAUNCH E-188; SUB-AGENT `81acafdeea094a4b812f2533f6384165`; commit examined `a3cdc2b7d3108ab46120ae677897e6d8f807749d`. The SUB-AGENT's last message holds the result table and the findings in short form, not the whole report; it states that deviation itself.
+- Result, as written triggers: F-93, F-94, F-96, F-97, F-98, F-99, F-100, F-101, F-102 and F-12 do not reproduce. F-95 and F-103 reproduce as written (findings 3 and 4) and stay open under their own IDs. F-49 reproduces (finding 5, BLOCKER), F-75 reproduces in part (finding 7), F-14 and F-24 reproduce unchanged (finding 11, STYLE); these 4 await the USER's disposition.
+- Result, the AUDITOR's variations: new FINDINGS F-126 to F-131 (E-191 to E-196), from findings 1, 2, 6, 8, 9 and 10.
+- C9 as the AUDITOR saw it: the 6 commands exit 0, except that the suite failed 2 of 8 runs while a second copy of the suite ran on the same machine (F-131). Every test named for the set fails at the parent `463f294`. F-95 has no test that holds its sentence; F-102 and F-103 have none.
+- F-97, F-100 and F-102 did not reproduce as written or by variation. They are not marked FIXED in this entry: closure is recorded after the report of LAUNCH E-189 is in.
+- Forward work stopped: yes, until F-126 (BLOCKER) and F-49 are repaired or disposed of by the USER and re-audited.
