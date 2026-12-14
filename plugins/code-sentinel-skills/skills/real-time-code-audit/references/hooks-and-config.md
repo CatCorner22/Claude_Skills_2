@@ -25,8 +25,8 @@
 The slash commands trust and untrust act on the same project the hooks pick.
 
 Each handler (Claude Code only) is `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" hook <name>`.
-It needs Python 3.8 or later and no packages (3.11 for the TOML check). A handler that crashes
-exits 1, which Claude Code treats as non-blocking.
+It needs Python 3.8 or later; PyYAML is optional but required for YAML syntax checks (3.11 for TOML).
+A handler that crashes exits 1, which Claude Code treats as non-blocking.
 Each handler stops its own work before its timeout, so it always answers: the Stop handler allows itself 560 s.
 
 ## Character fixes

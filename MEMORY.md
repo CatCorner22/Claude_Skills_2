@@ -1876,3 +1876,6 @@ retraction of the previous pass's headline mechanism claim.
 - 2026-12-14 — E-281 milestone pass; added/merged/retired: none (no candidate passed the permanence
   gates); flagged: none. Evidence: `/home/ubuntu/parent-run-E281.txt`,
   `/home/ubuntu/checks-E281-run2.txt`.
+- 2026-12-14 — E-287 milestone pass; added/merged/retired: none (no candidate passed the permanence
+  gates); flagged: none. Evidence: `/home/ubuntu/parent-run-E287.txt`,
+  `/home/ubuntu/checks-E287.txt`.

@@ -28,6 +28,7 @@ HOOKS_JSON = json.loads((ROOT / "hooks" / "hooks.json").read_text())
 
 class Project(unittest.TestCase):
     def setUp(self):
+        sentinel.deadline = time.monotonic() + sentinel.BUDGET["pre-edit"]
         self.tmp = tempfile.TemporaryDirectory()
         self.cwd = Path(self.tmp.name) / "proj"
         self.cwd.mkdir()
@@ -2486,10 +2487,11 @@ class SeventhAudit(ThirdAudit):
             ("a.md", "안녕\u3164하세요\n"),
             ("a.html", "<p>안녕\u3164하세요</p>\n"),
             ("a.yaml", "name: 안녕\u3164하세요\n"),
-            ("a.jsx.js", "const x = <p>안녕\u3164하세요</p>;\n"),
         ):
             self.write(rel, text)
             self.assertEqual((self.cwd / rel).read_text(encoding="utf-8"), text)
+        jsx = "const x = <p>안녕\u3164하세요</p>;\n"
+        self.assertEqual(whole(jsx, "javascript"), jsx)
         for rel, text in (
             ("a.py", "\u3164x = 1\n"),
             ("a.js", "const \u3164x = 1;\n"),
@@ -2595,6 +2597,35 @@ class SeventhAudit(ThirdAudit):
 
         self.write("a.py", content)
         self.assertEqual((self.cwd / "a.py").read_text(encoding="utf-8"), content)
+
+
+class EighthAudit(SeventhAudit):
+    def test_stop_test_notice_uses_paths_relative_to_project(self):
+        self.cwd = Path(self.tmp.name) / "tests" / "proj"
+        self.cwd.mkdir(parents=True)
+        self.env["CLAUDE_PROJECT_DIR"] = str(self.cwd)
+        self.goal("python3 -c 'pass'")
+
+        (self.cwd / "src").mkdir()
+        self.write("src/app.py", "value = 1\n")
+        first = self.hook("stop") or {}
+        self.assertNotIn("Test files changed in this session", first.get("systemMessage", ""))
+
+        (self.cwd / "tests").mkdir()
+        self.write("tests/test_x.py", "import unittest\n\n\nclass TestX(unittest.TestCase):\n    pass\n")
+        second = self.hook("stop") or {}
+        self.assertIn("tests/test_x.py", second.get("systemMessage", ""))
+
+        outside = self.cwd.parent.parent / "tests" / "app.py"
+        self.assertFalse(sentinel.test_path(str(outside), str(self.cwd)))
+
+    def test_jsx_keeps_fillers_in_cleanup_but_refuses_them_outside_strings(self):
+        identifier = "const \u3164 = 1; export default () => <p>hi</p>;\n"
+        visible_text = "const x = <p>안녕\u3164하세요</p>;\n"
+        self.assertEqual(whole(identifier, "javascript"), identifier)
+        self.assertEqual(whole(visible_text, "javascript"), visible_text)
+        self.assertEqual(self.decision("a.jsx", identifier), "deny")
+        self.assertEqual(self.decision("visible.jsx", visible_text), "deny")
 
 
 class SeventhAuditAtlas(ThirdAuditAtlas):

@@ -117,7 +117,8 @@ session, and when a file that a proof command names, or its build file (`Makefil
   U+202F, U+205F and U+3000. Every other character is kept, rare format characters, variation
   selectors and control characters among them. Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) are
   not removed by cleanup: they are refused outside strings and comments in code files because one can
-  be an invisible variable name. Markdown, HTML, YAML and JSX keep them.
+  be an invisible variable name. Markdown, HTML and YAML do not refuse them. JSX files keep them in
+  cleanup, but fillers outside strings and comments are still refused.
 - A comment is refused as a placeholder only in these forms. (1) A comment made of an elision
   mark (`...`, `…`, or brackets around the whole comment) and words that name what was left out,
   one of them a word for code such as `code`, `imports`, `methods`, `implementation`, `file`:

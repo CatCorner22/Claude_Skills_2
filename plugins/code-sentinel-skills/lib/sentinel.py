@@ -663,7 +663,7 @@ def template_end(text, i):
 
 
 def protected(text, key, comments=None):
-    """Return a mask: 1 for a string literal, 2 for a glued span whose meaning is uncertain."""
+    """Return a mask: 1 for strings, 2 for spans whose meaning is uncertain."""
     size = len(text)
     mask = bytearray(size)
 
@@ -810,7 +810,7 @@ def protected(text, key, comments=None):
         else:
             i += 1
     for begin, end in lines:
-        guard(begin, end)
+        guard(begin, end, 2)
     return mask
 
 
@@ -1037,7 +1037,7 @@ def hard_violations(text, code, key=None, full=None, start=0):
         found.append(("bidi", f"bidirectional control character, a Trojan Source risk ({at(hit)})"))
     if not code:
         return found
-    if not keeps_invisible(key, full) and (
+    if not (key in TEXTUAL or key == "yaml") and (
         hit := plain(
             ((mark.start(), mark.group(0)) for mark in HANGUL_FILLER.finditer(whole)),
             ignore_comments=True,
@@ -1497,19 +1497,22 @@ def pre_bash(ev, cwd, state, cfg):
     }
 
 
-def test_path(path):
+def test_path(path, cwd):
     """Whether a path follows a common test filename or directory convention."""
-    candidate = Path(path)
+    relative = os.path.relpath(path, cwd)
+    candidate = Path(relative)
     name = candidate.name.lower()
-    parts = {part.lower() for part in candidate.parts}
-    return (
+    filename = (
         name.startswith("test_")
         and name.endswith(".py")
         or name.endswith(("_test.py", "_test.go"))
         or ".test." in name
         or ".spec." in name
-        or bool(parts & {"tests", "test", "__tests__", "spec"})
     )
+    if filename or relative.startswith(".."):
+        return filename
+    parts = {part.lower() for part in candidate.parts}
+    return bool(parts & {"tests", "test", "__tests__", "spec"})
 
 
 def post_edit(ev, cwd, state, cfg):
@@ -1743,7 +1746,7 @@ def stop(ev, cwd, state, cfg):
     test_notices = state.setdefault("test_notices", {})
     changed_tests = []
     for path in sorted(set(state.get("touched") or [])):
-        if not test_path(path):
+        if not test_path(path, cwd):
             continue
         mark = digest(path)
         if test_notices.get(path) == mark:
