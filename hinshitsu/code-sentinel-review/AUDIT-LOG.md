@@ -2472,3 +2472,9 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - `ruff check`, `ruff format --check`, `atlas.py check .`, `claude plugin validate` (passed, 2 warnings: no author, no icon), `bash scripts/validate.sh` (0 errors), `gen-catalog.py` with `git diff --exit-code docs/` clean: each run 1 time after the last edit. The second run of the 6 checks (C9) is not yet done.
 - Not changed, with the USER: Bash that is disguised (F-126, F-141, F-142 in part), F-49, F-75, F-14, F-24. The README states each as a limit; that wording is PROPOSED until the USER answers.
 - State of FINDINGS: none closed. F-126 to F-147 and the older FINDINGS they vary wait for AUDITORS that did not raise them.
+
+### E-218 · 2026-12-14T15:22:18Z · LAUNCH · orchestrator
+
+- Role: third re-audit (rule 14.3(a)) of the repairs in commit `7bf5d60`, by 2 AUDITORS that did not raise the FINDINGS and did not build.
+- Scopes: `prompts/S7-WU1-reaudit-3-F126-F131.md`, `prompts/S7-WU1-reaudit-3-F132-F147.md`.
+- SUB-AGENT identifiers: recorded in the next entry, once the runtime gives them.
