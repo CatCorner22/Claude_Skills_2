@@ -23,6 +23,10 @@ SENTINEL = ROOT / "lib" / "sentinel.py"
 ATLAS = ROOT / "skills" / "project-atlas" / "scripts" / "atlas.py"
 sys.path.insert(0, str(ROOT / "lib"))
 sentinel = importlib.import_module("sentinel")
+atlas_spec = importlib.util.spec_from_file_location("project_atlas_script", ATLAS)
+atlas = importlib.util.module_from_spec(atlas_spec)
+sys.modules[atlas_spec.name] = atlas
+atlas_spec.loader.exec_module(atlas)
 HOOKS_JSON = json.loads((ROOT / "hooks" / "hooks.json").read_text())
 
 
@@ -690,7 +694,7 @@ class Stop(Project):
         subprocess.run([sys.executable, str(ATLAS), "init", str(self.cwd)], check=True, capture_output=True)
         self.write("a.py", "x = 1\n")
         self.assertIsNone(self.hook("stop"))
-        self.assertIn("Python: 1 files", (self.cwd / "docs/atlas/MINDMAP.md").read_text())
+        self.assertIn("Python: 1 file", (self.cwd / "docs/atlas/MINDMAP.md").read_text())
         with open(self.cwd / "docs/atlas/REFERENCE.md", "a") as ref:
             ref.write("[gone](missing.md)\n")
         self.assertIn("broken link", self.hook("stop")["reason"])
@@ -2755,6 +2759,42 @@ class TenthAudit(Project):
         )
 
 
+class EleventhAudit(Project):
+    def test_hangul_fillers_inside_identifiers_are_denied(self):
+        for rel, text in (
+            ("name.py", "안\u3164 = 1\n"),
+            ("name.js", "let 안\u3164 = 1;\n"),
+        ):
+            with self.subTest(rel=rel):
+                self.assertEqual(self.decision(rel, text), "deny")
+
+    def test_jsx_text_and_attribute_fillers_are_allowed_but_js_identifiers_are_denied(self):
+        for rel, text in (
+            ("text.jsx", "<p>안 \u3164 하</p>\n"),
+            ("text.jsx", "<p>a\u3164b</p>\n"),
+            ("nested.tsx", "const x = <div><p>안\u115f하세요</p></div>;\n"),
+            ("attribute.jsx", 'const x = <p title="a\u3164b">text</p>;\n'),
+        ):
+            with self.subTest(rel=rel, text=text):
+                self.assertIsNone(self.decision(rel, text))
+        self.assertEqual(self.decision("name.js", "x\u3164 = 1;\n"), "deny")
+
+    def test_regex_after_less_than_is_allowed_and_jsx_closing_tag_is_not_a_regex(self):
+        self.assertIsNone(self.decision("less.js", 'const less = 1</\u3164/.test("x");\n'))
+        closing_tag = "const value = <p>text</p>; const \u3164 = 1;\n"
+        self.assertEqual(sentinel.protected(closing_tag, "javascript"), bytearray(len(closing_tag)))
+        self.assertEqual(self.decision("closing.jsx", closing_tag), "deny")
+
+    def test_lone_cr_after_comments_preserves_string_data_and_cleans_trailing_spaces(self):
+        js = '// comment\rconst label = "a\u00a0b";\n'
+        self.write("line.js", js)
+        self.assertEqual((self.cwd / "line.js").read_bytes(), '// comment\nconst label = "a\u00a0b";\n'.encode())
+
+        python = '# comment\rlabel = "a\u00a0b"  \n'
+        self.write("line.py", python)
+        self.assertEqual((self.cwd / "line.py").read_bytes(), '# comment\nlabel = "a\u00a0b"\n'.encode())
+
+
 class DocsAudit(unittest.TestCase):
     def read(self, rel):
         return (ROOT / rel).read_text(encoding="utf-8")
@@ -2805,14 +2845,249 @@ class DocsAudit(unittest.TestCase):
 
     def test_f223_session_start_distinguishes_trusted_and_untrusted_projects(self):
         row = next(line for line in self.read("README.md").splitlines() if line.startswith("| Session start |"))
-        self.assertIn("In a trusted project, loads the goal into context", row)
-        self.assertIn("otherwise points Claude to `.sentinel/GOAL.md` to read as project data", row)
+        self.assertIn("`session-start` gives Claude a goal excerpt in a trusted project", row)
+        self.assertIn("otherwise it points Claude to `.sentinel/GOAL.md` as project data", row)
 
     def test_e287_hooks_reference_names_pyyaml_instead_of_no_packages(self):
         reference = self.read("skills/real-time-code-audit/references/hooks-and-config.md")
         self.assertNotIn("no packages", reference.lower())
         self.assertIn("PyYAML", reference)
         self.assertIn("YAML syntax checks", reference)
+
+    def test_f236_filler_cleanup_row_and_hard_block_match_current_code(self):
+        reference = self.read("skills/real-time-code-audit/references/hooks-and-config.md")
+        cleanup_row = next(line for line in reference.splitlines() if line.startswith("| Remove zero-width"))
+        self.assertNotIn("filler", cleanup_row.lower())
+        self.assertIn("Markdown, HTML and YAML keep invisible characters and non-breaking spaces", cleanup_row)
+        self.assertIn("So does a JavaScript or TypeScript file that holds JSX", cleanup_row)
+        hard_blocks = " ".join(reference.split("## Hard blocks", 1)[1].split())
+        self.assertIn("The `pre-edit` hook denies a Hangul filler outside strings and comments in code", hard_blocks)
+        self.assertIn("except inside recognized JSX text-child spans", hard_blocks)
+        self.assertIn("JSX attribute strings remain protected", hard_blocks)
+        self.assertIn("Markdown, HTML, and YAML do not deny fillers", hard_blocks)
+
+    def test_f237_adjacent_string_literals_are_separate_protected_spans(self):
+        reference = " ".join(self.read("skills/real-time-code-audit/references/hooks-and-config.md").split())
+        readme = " ".join(self.read("README.md").split())
+        self.assertIn("Separate adjacent string literals are separate spans", reference)
+        self.assertIn("between 2 strings on one line too", readme.lower())
+
+    def test_f238_reference_and_eval_name_all_seven_handlers(self):
+        names = ("session-start", "pre-edit", "pre-bash", "post-edit", "post-bash", "bash-failed", "stop")
+        reference = self.read("docs/atlas/REFERENCE.md")
+        evaluation = self.read("../../evals/code-sentinel-skills/real-time-code-audit.md")
+        for name in names:
+            with self.subTest(name=name):
+                self.assertIn(f"`{name}`", reference)
+                self.assertIn(f"`{name}`", evaluation)
+        self.assertIn("Five workflow phases", reference)
+        self.assertIn("Seven registered\nhandlers", reference)
+
+    def test_f240_reference_states_optional_pyyaml_exception_exactly(self):
+        reference = self.read("docs/atlas/REFERENCE.md")
+        self.assertIn(
+            "Hooks use the Python standard library, except YAML syntax checks need optional PyYAML", reference
+        )
+        hooks_reference = self.read("skills/real-time-code-audit/references/hooks-and-config.md")
+        self.assertIn(
+            "The hooks use the Python standard library, except that YAML syntax checks need optional PyYAML",
+            hooks_reference,
+        )
+
+    def test_f241_goal_loading_distinguishes_trusted_excerpt_and_untrusted_pointer(self):
+        readme = self.read("README.md")
+        self.assertIn("`session-start` gives Claude a goal excerpt in a trusted project", readme)
+        self.assertIn("otherwise it points Claude to `.sentinel/GOAL.md` as project data", readme)
+        self.assertIn("session-start` hook gives Claude a goal excerpt", self.read("docs/atlas/REFERENCE.md"))
+        end_in_mind = self.read("skills/end-in-mind/SKILL.md")
+        self.assertIn("trusted Claude Code session receives an excerpt", end_in_mind)
+        self.assertIn("untrusted session receives a pointer to `.sentinel/GOAL.md` as project data", end_in_mind)
+        real_time = " ".join(self.read("skills/real-time-code-audit/SKILL.md").split())
+        self.assertIn("`session-start` loads up to 2,000 characters", real_time)
+        self.assertIn("otherwise, it points Claude to the file as project data", real_time)
+
+    def test_f242_bash_proof_state_names_matching_foreground_and_stale_events(self):
+        reference = " ".join(self.read("skills/real-time-code-audit/references/hooks-and-config.md").split())
+        readme = " ".join(self.read("README.md").split())
+        self.assertIn("trimmed command matches a `verify:` line", reference)
+        self.assertIn("foreground execution", reference)
+        self.assertIn("cwd is the governing project", reference)
+        self.assertIn("Any other Bash command", reference)
+        self.assertIn("`bash-failed` event", reference)
+        self.assertIn("The `proof not run` message identifies this untrusted-project case", reference)
+        self.assertIn("time budget expires", reference)
+        self.assertIn("A counted proof event", readme)
+        self.assertIn("Any other Bash command", readme)
+        self.assertIn("bash-failed", readme)
+
+    def test_f239_reference_avoids_a_fixed_test_count(self):
+        reference = self.read("docs/atlas/REFERENCE.md")
+        self.assertNotRegex(reference, r"\b\d+ tests?\b")
+
+    def test_wu2_f247_docs_reject_logic_detection_and_repair_claims(self):
+        readme = self.read("README.md").lower()
+        goal = self.read(".sentinel/GOAL.md").lower()
+        skill = self.read("skills/real-time-code-audit/SKILL.md").lower()
+        for text in (readme, goal, skill):
+            self.assertRegex(text, r"do not detect (arbitrary )?logic errors or repair code")
+            self.assertIn("claude reviews logic", text)
+
+    def test_wu2_f249_marketplace_description_qualifies_hook_coverage_and_release(self):
+        root = ROOT.parent.parent
+        marketplace = json.loads((root / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+        plugin = next(item for item in marketplace["plugins"] if item.get("name") == "code-sentinel-skills")
+        description = plugin["description"]
+        phrases = (
+            "clean supported characters",
+            "deny listed patterns",
+            "Write, Edit, and MultiEdit",
+            "NotebookEdit",
+            "trusted Stop",
+            "In an untrusted project",
+            "NOT DONE",
+            "do not detect arbitrary logic errors",
+        )
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, description)
+        self.assertNotIn("clean every edit", description)
+
+    def test_wu2_f250_tool_coverage_separates_cleanup_denial_syntax_and_lint(self):
+        reference = self.read("skills/real-time-code-audit/references/hooks-and-config.md")
+        self.assertIn("`Write`, `Edit`, `MultiEdit`, `NotebookEdit`", reference)
+        self.assertIn("without character cleanup", reference)
+        self.assertIn("Syntax problems always count", reference)
+        self.assertIn("Lint problems count only if they were not in", reference)
+        self.assertIn("before the session's first edit", reference)
+        self.assertIn("the file's first edit in the session", self.read("skills/real-time-code-audit/SKILL.md"))
+
+    def test_wu2_f253_skills_name_plugin_mode_and_guidance_only_mode(self):
+        for skill in ("end-in-mind", "real-time-code-audit", "language-guardrails", "project-atlas"):
+            text = self.read(f"skills/{skill}/SKILL.md")
+            with self.subTest(skill=skill):
+                self.assertIn("## Operating mode", text)
+                self.assertIn("Claude.ai", text)
+                self.assertIn("guidance only", text)
+                self.assertIn("Claude Code", text)
+
+    def test_wu2_f257_proof_table_distinguishes_untrusted_and_budget_skips(self):
+        reference = self.read("skills/real-time-code-audit/references/hooks-and-config.md")
+        self.assertIn("response has no failure signal", reference)
+        self.assertIn("cwd is the governing project", reference)
+        self.assertIn("Matching command text with a background run", reference)
+        self.assertIn("Any other Bash command", reference)
+        self.assertIn("`bash-failed` event", reference)
+        self.assertIn("`proof not run` message identifies this untrusted-project case", reference)
+        self.assertIn("time budget expires", reference)
+
+    def test_wu2_f260_readme_distinguishes_cleanup_from_jsx_filler_refusal(self):
+        readme = " ".join(self.read("README.md").split())
+        self.assertIn("JSX files keep fillers during cleanup", readme)
+        self.assertIn("recognized JSX text-child spans", readme)
+        self.assertIn("Recognized source names can still be denied", readme)
+        self.assertIn("Markdown, HTML and YAML do not deny them", readme)
+
+    def test_wu2_f261_f262_placeholder_table_orders_eligibility_and_limits(self):
+        readme = " ".join(self.read("README.md").split())
+        self.assertIn("Placeholder denial applies only to the comment forms in this table", readme)
+        self.assertIn("Each candidate stands alone on its line", readme)
+        self.assertIn("For a bare ellipsis, the comment also passes when a preceding comment line", readme)
+        self.assertIn("accepted false negatives and false positives listed in the table above", readme)
+        self.assertIn("The hook refuses a terminal bare `# ...` comment", readme)
+        self.assertIn("unless one of those preceding-line exceptions applies", readme)
+
+    def test_wu2_f273_reference_names_phases_handlers_and_revision_evidence(self):
+        reference = " ".join(self.read("docs/atlas/REFERENCE.md").split())
+        self.assertIn("Five workflow phases", reference)
+        self.assertIn("Seven registered handlers", reference)
+        self.assertIn("`pre-bash`", reference)
+        self.assertIn("`bash-failed`", reference)
+        self.assertIn("checks-E298.txt", reference)
+
+    def test_wu2_f274_readme_limits_name_memory_fallback_and_watched_inputs(self):
+        readme = " ".join(self.read("README.md").split())
+        self.assertIn("parser raises `MemoryError`", readme)
+        self.assertIn("ordinary meaning mismatch abandons cleanup", readme)
+        self.assertIn("paths recorded through supported edit events", readme)
+        self.assertIn("proof inputs changed since the previous Stop", readme)
+        self.assertIn("proof inputs named directly by commands", readme)
+        self.assertIn("up to 400 files", readme)
+        self.assertIn("does not follow files that scripts or imports load", readme)
+        self.assertIn("does not audit every Bash mutation", readme)
+
+    def test_banned_words_absent_from_plugin_recipient_text(self):
+        root = ROOT.parent.parent
+        paths = [
+            ROOT / "README.md",
+            ROOT / ".sentinel" / "GOAL.md",
+            *ROOT.glob("skills/**/*.md"),
+            *ROOT.glob("commands/**/*.md"),
+            *ROOT.glob("docs/**/*.md"),
+            *root.glob("evals/code-sentinel-skills/*.md"),
+        ]
+        marketplace = json.loads((root / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+        plugin = next(item for item in marketplace["plugins"] if item.get("name") == "code-sentinel-skills")
+        sources = [(path, path.read_text(encoding="utf-8")) for path in paths]
+        sources.append((Path(".claude-plugin/marketplace.json"), plugin["description"]))
+        for catalog, marker, next_marker in (
+            (root / "docs" / "SKILLS.md", "## `code-sentinel-skills`", "\n## "),
+            (root / "docs" / "INDEX.md", "### `code-sentinel-skills`", "\n### "),
+        ):
+            text = catalog.read_text(encoding="utf-8")
+            section = text.split(marker, 1)[1].split(next_marker, 1)[0]
+            sources.append((catalog, section))
+            sources.extend((catalog, line) for line in text.splitlines() if "code-sentinel-skills" in line)
+
+        banned = (
+            r"\bshould\b",
+            r"\bshall\b",
+            r"\bappropriate(?:ly|ness)?\b",
+            r"\breasonable(?:ly|ness)?\b",
+            r"\bproper(?:ly|ness)?\b",
+            r"\badequate(?:ly|ness)?\b",
+            r"\bensure(?:s|d|ing)?\b",
+            r"\btry to\b",
+            r"\btries to\b",
+            r"\bas needed\b",
+            r"\bif possible\b",
+            r"\bgenerally\b",
+            r"\btypically\b",
+        )
+        failures = []
+        eval_root = root / "evals" / "code-sentinel-skills"
+        for path, text in sources:
+            for line_number, line in enumerate(text.splitlines(), 1):
+                quoted_user_prompt = eval_root in path.parents and line.lstrip().startswith(">")
+                if quoted_user_prompt:
+                    continue
+                for pattern in banned:
+                    if re.search(pattern, line, re.IGNORECASE):
+                        failures.append(f"{path}:{line_number}: {line.strip()}")
+        self.assertEqual(failures, [])
+
+
+class LanguageGeneratorAudit(unittest.TestCase):
+    def test_duplicate_language_headings_get_github_slug_suffixes(self):
+        sample = next(lang for lang in sentinel.LANGS.values() if lang["name"] == "C")
+        repeated = {"first": sample, "second": sample, "third": sample}
+        with mock.patch.object(sentinel, "LANGS", repeated):
+            markdown = sentinel.langs_markdown()
+        contents = markdown.split("## Contents\n\n", 1)[1].split("\n\n## C", 1)[0]
+        destinations = re.findall(r"- \[C\]\(#([^)]+)\)", contents)
+        self.assertEqual(destinations, ["c", "c-1", "c-2"])
+        self.assertEqual(re.findall(r"(?m)^## C$", markdown), ["## C", "## C", "## C"])
+
+
+class AtlasGeneratorAudit(unittest.TestCase):
+    def test_file_count_labels_use_singular_and_plural(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".sentinel").mkdir()
+            (root / ".sentinel" / "GOAL.md").write_text("# Example\n", encoding="utf-8")
+            one = atlas.mindmap(root, [Path("config.toml")])
+            two = atlas.mindmap(root, [Path("config.toml"), Path("other.toml")])
+        self.assertRegex(one, r"(?m)^\s*TOML: 1 file$")
+        self.assertRegex(two, r"(?m)^\s*TOML: 2 files$")
 
 
 class SeventhAuditAtlas(ThirdAuditAtlas):

@@ -1,6 +1,9 @@
 # Goal
 
-Claude Code catches and fixes its own code defects while it writes, keeps the project's end state in view, and is sent back to work until proof commands pass, or until the same failure repeats 3 times and the user is told NOT DONE.
+Code Sentinel cleans supported text before edits, denies listed risky patterns, reports syntax errors and new lint findings, and gates Stop on project proof commands. The hooks do not detect arbitrary logic errors or repair code; Claude reviews logic and project proofs test behavior. Trusted Stop runs outstanding proofs. The default gate releases with NOT DONE after the next same-reason attempt following three blocks, or after a valid final user question.
+
+At session start, a trusted project supplies a goal excerpt to Claude's context. An untrusted
+project gets a pointer to `.sentinel/GOAL.md` as project data.
 
 ## Deliverable
 
@@ -19,7 +22,8 @@ The `code-sentinel-skills` plugin: hooks, four skills, 29 language profiles, the
 
 ## Out of scope
 
-- Rewriting logic for Claude. The hooks report logic problems; Claude fixes them.
+- Rewriting logic for Claude. The hooks do not detect arbitrary logic errors or repair code;
+  Claude reviews logic and project proofs test behavior.
 - Cleaning notebook edits, and checking edits made through Bash one by one.
 
 ## Forest

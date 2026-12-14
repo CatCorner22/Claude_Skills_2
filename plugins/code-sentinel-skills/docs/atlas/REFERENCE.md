@@ -17,17 +17,25 @@ The single source of truth for how Code Sentinel is built and why. Update it in 
 
 ## Goal and deliverable
 
-Claude Code catches and fixes its own code defects while it writes, keeps the end state in view, and is sent back to work until proof commands pass. The checks are in [`.sentinel/GOAL.md`](../../.sentinel/GOAL.md).
+Code Sentinel cleans supported text before edits, denies known risky patterns, checks syntax and new lint findings, and gates Stop on project proof commands. A trusted Stop runs outstanding proofs, eligible formatters, and project-local checks when their conditions and time budget allow. In an untrusted project, Claude can run proofs with Bash under normal tool permissions; the hooks do not auto-run the project's proof commands. The hooks do not detect arbitrary logic errors or repair code; Claude reviews logic, and project proofs exercise behavior. The checks are in [`.sentinel/GOAL.md`](../../.sentinel/GOAL.md).
+
+At session start, the `session-start` hook gives Claude a goal excerpt in a trusted project. In
+an untrusted project it points Claude to `.sentinel/GOAL.md` as project data.
+
+The Stop gate blocks for three same-reason responses by default. The next same-reason attempt
+releases with `[code-sentinel] NOT DONE`; a valid final `WAITING ON USER:` question also releases
+Stop with that notice.
 
 ## What the user asked for, and where it lives
 
 | Request | Where |
 |---|---|
-| Audit code character by character, fix in real time | `pre-edit` hook: cleans the text before it reaches disk |
-| No waiting on a later repair cycle | `post-edit` hook: syntax and lint on each edit, new problems only |
+| Clean safe characters before supported edits | `pre-edit` hook: cleans `Write`, `Edit`, and `MultiEdit` outside protected strings |
+| Refuse patterns in notebooks without cleanup | `pre-edit` hook: applies pattern denials to `NotebookEdit` |
+| Check each supported edit | `post-edit` hook: all syntax errors and lint findings new since the file's first edit in the session |
 | Keep the forest and the end state in view | `end-in-mind` skill, `.sentinel/GOAL.md`, `session-start` hook, `stop` hook |
-| Every action serves the goal | Step 6 of `end-in-mind`; the Stop gate runs the proof commands |
-| Consistent, ruthless code quality | Style bar in `real-time-code-audit`; formatters at stop |
+| Keep actions tied to the goal | Step 6 of `end-in-mind`; the Stop gate checks project proofs |
+| Consistent code quality | Claude's advisory style review; eligible formatters at Stop |
 | All relevant languages, pros and cons, guardrails | `lib/languages.json`, `language-guardrails` skill, 29 profiles |
 | Mind map, living reference, index per project | `project-atlas` skill and `atlas.py` |
 | Deep research and similar plugins | This document |
@@ -37,39 +45,45 @@ Claude Code catches and fixes its own code defects while it writes, keeps the en
 | Part | Owns | Talks to |
 |---|---|---|
 | [`hooks/hooks.json`](../../hooks/hooks.json) | Which event calls which handler | Claude Code |
-| [`lib/sentinel.py`](../../lib/sentinel.py) | All five handlers, character fixes, hard blocks, checks, state | `languages.json`, `atlas.py`, linters on PATH |
+| [`lib/sentinel.py`](../../lib/sentinel.py) | Seven handlers, character cleanup, denials, checks, and state | `languages.json`, `atlas.py`, linters on PATH |
 | [`lib/languages.json`](../../lib/languages.json) | 29 language profiles: strengths, weaknesses, guardrails, checks, formatters, proof commands, sources | read by `sentinel.py`, `atlas.py`, tests |
-| [`skills/project-atlas/scripts/atlas.py`](../../skills/project-atlas/scripts/atlas.py) | Mind map, index, link and footnote checks | the project's `docs/atlas/` |
-| [`skills/`](../../skills) | What Claude should do and why | Claude |
+| [`skills/project-atlas/scripts/atlas.py`](../../skills/project-atlas/scripts/atlas.py) | Mind map, index, supported local-link and footnote checks | the project's `docs/atlas/` |
+| [`skills/`](../../skills) | Claude's instructions and their rationale | Claude |
 | [`tests/test_sentinel.py`](../../tests/test_sentinel.py) | Hook contracts and atlas behavior | everything above |
+
+Five workflow phases are session-start, pre-edit, post-edit, Bash, and Stop. Seven registered
+handlers implement them: `session-start`, `pre-edit`, `pre-bash`, `post-edit`, `post-bash`,
+`bash-failed`, and `stop`.
 
 ```mermaid
 flowchart TD
-  S[SessionStart] -->|goal, open findings| C((Claude))
-  C -->|Write or Edit| P[pre-edit]
+  S[SessionStart] -->|trusted: goal excerpt; untrusted: goal pointer, open findings| C((Claude))
+  C -->|Write, Edit, or MultiEdit| P[pre-edit: cleanup and patterns]
+  C -->|NotebookEdit| P
   P -->|deny: secret, placeholder, conflict, bidi| C
   P -->|clean text as updatedInput| D[(file on disk)]
-  D --> Q[post-edit: syntax and lint, new problems only]
+  D --> Q[post-edit: all syntax errors, new lint findings]
   Q -->|block with findings| C
-  C -->|Bash proof command passes in the foreground| B[post-bash: record proof]
-  C -->|any other Bash command| X[post-bash: proof is stale]
-  C -->|tries to finish| T[stop: re-check, prove, refresh atlas]
+  C -->|counted foreground verify command| B[post-bash: record proof]
+  C -->|other Bash command| X[post-bash: proof is stale]
+  C -->|Bash failure event| X
+  C -->|requests Stop| T[stop: re-check, prove, refresh atlas]
   T -->|block with failures| C
   T -->|all pass| E([done])
-  T -->|3 identical blocks, or WAITING ON USER| N([NOT DONE shown to the user])
+  T -->|next same-reason attempt after 3 blocks, or valid WAITING ON USER question| N([NOT DONE shown to the user])
   U((User)) -->|/code-sentinel-skills:trust| R[(trust record outside the project)]
-  R -->|trusted: stop runs proofs and formatters itself| T
+  R -->|trusted session: Stop runs proofs; formatters need autoformat and eligibility| T
 ```
 
 ## Research: what the evidence says
 
 1. **Check at the edit, not at the end.** SWE-agent put a linter inside its edit command and discarded edits that failed. Its authors report that this guardrail stops one bad edit from cascading into later errors.[^swe-agent] Their documentation lists it first among the features that helped most.[^swe-aci]
 2. **Report only new problems.** SWE-agent's first linter blocked edits to any file that already had lint errors. Users could not edit legacy files at all, and the project fixed it by filtering out errors that were there before the edit.[^swe-560] Code Sentinel takes a lint baseline before the session's first edit to a file.
-3. **LLM code has repeatable defect types.** Studies find that generated code passes tests yet carries bugs, security flaws, and code smells that static analysis detects,[^sonar] and that models invent APIs and contradict their own context.[^halluc] One large study of bug types found most are logic and API misuse, not syntax.[^dou] So syntax checks alone are not enough: the Stop gate runs the project's own tests.
+3. **LLM code has repeatable defect types.** Studies find that generated code passes tests yet carries bugs, security flaws, and code smells that static analysis detects,[^sonar] and that models invent APIs and contradict their own context.[^halluc] One large study of bug types found most are logic and API misuse, not syntax.[^dou] Syntax checks alone are not enough; a trusted Stop can run project proofs, while Claude can run a foreground Bash proof with normal permissions in an untrusted session.
 4. **AI-written debt persists.** A study of AI-generated code in real repositories asks whether its quality issues get fixed or pile up as debt.[^debt] This supports blocking at write time.
 5. **Hooks are the enforcement point.** Claude Code runs `PreToolUse` before a tool call and can deny it or replace its input. `PostToolUse` can feed a reason back to Claude. `Stop` can refuse to end the turn.[^hooks] The hooks guide recommends fast checks after edits and heavier checks at stop.[^hooks-guide]
-6. **A goal needs proof.** Claude Code's own `/goal` keeps a session working toward a condition, but its evaluator judges the conversation and does not run commands.[^goal] A Stop hook that runs the command closes that gap.
-7. **Invisible characters are an attack surface.** Bidirectional control characters can make code read differently from how it compiles.[^trojan] The pre-edit hook denies them.
+6. **A goal needs proof.** Claude Code's own `/goal` keeps a session working toward a condition, but its evaluator judges the conversation and does not run commands.[^goal] A trusted Stop hook can run the command; in an untrusted session Claude runs it with Bash under the user's normal permission rules.
+7. **Invisible characters are an attack surface.** Bidirectional controls U+202A–U+202E and U+2066–U+2069 can make code read differently from how it compiles.[^trojan] The pre-edit hook denies those ranges.
 
 ## Research: similar plugins
 
@@ -104,31 +118,31 @@ What none of them combine: character cleaning before the write, a new-problems-o
 | 2026-12-11 | Fix only what cannot change meaning | A silent logic rewrite is a new defect source | [^agentlint] |
 | 2026-12-11 | Lint baseline per file; report new problems only | Legacy files must stay editable | [^swe-560] |
 | 2026-12-11 | Formatters run at stop, and only where the project has that formatter's config | A formatter run mid-task changes the file under Claude; a formatter on an unformatted codebase makes a huge diff | [^loupe] |
-| 2026-12-11 | The Stop hook runs the proof commands itself | A claim that tests pass is not proof | [^goal] |
+| 2026-12-11 | A trusted Stop runs the proof commands itself | A claim that tests pass is not proof | [^goal] |
 | 2026-12-13 | The hooks execute a project's commands, formatters, and own linters only after the user trusts the project; the record lives outside the project and ends when a proof command changes | A file in a cloned repository is not the user's consent to run it | [^hooks] |
-| 2026-12-13 | Any Bash command, not only an edit, makes proof stale; a Bash proof run counts only in the foreground with exit 0 | A session that edits through Bash must still prove the result | [^hooks] |
+| 2026-12-13 | A matching foreground `verify:` command counts only in the governing project with a response that has no failure signal; other Bash commands and failed Bash events stale earlier proof | A session that edits through Bash must still prove the result | [^hooks] |
 | 2026-12-13 | A scanner marks string literals, and cleanup skips them | A character inside a string is data | |
 | 2026-12-13 | Claude Code asks the user before Claude edits the goal or config file | The gate's own settings must not be loosened unseen | [^hooks] |
 | 2026-12-13 | A line that starts `WAITING ON USER:` lets a turn end with a `NOT DONE` notice | Claude must be able to ask a question | [^hooks] |
 | 2026-12-11 | Give up after 3 identical stop blocks, loudly | An endless loop costs more than the defect | [^hooks] |
 | 2026-12-11 | Hooks fail open | A bug in the sentinel must not block work | [^hooks] |
-| 2026-12-11 | One data file for languages | Hooks, docs, and tests cannot drift | |
-| 2026-12-11 | Standard library only | Nothing to install, nothing to break | |
+| 2026-12-11 | One data file for languages | Generated-reference output and the sync test expose drift from the source data | |
+| 2026-12-11 | Hooks use the Python standard library, except YAML syntax checks need optional PyYAML | Only YAML syntax checks need the optional parser | |
 
 ## Constraints and risks
 
-- Edits made through Bash are not checked one by one. Any Bash command makes earlier proof stale, so the proof commands still judge the result.
+- Edits made through Bash are not checked one by one. A counted foreground `verify:` run leaves that proof current; other Bash commands and failed Bash events stale earlier proofs.
 - Where the string scanner cannot follow a string form, cleanup changes nothing in that file.
 - In a trusted project the Stop hook runs the `verify:` commands without a permission prompt. Trust is the user's act, per project, and ends when a `verify:` line changes.
-- The hooks need `python3` and the Bash tool: macOS, Linux, or WSL.
+- The hooks require Python 3.8 or later on PATH and Claude Code's Bash tool. If `python3` is absent, the hooks cannot run and no checks are enforced, regardless of operating system. TOML syntax checks need Python 3.11; YAML syntax checks need optional PyYAML, and the hook reports when PyYAML is unavailable.
 - Not yet proven in a real Claude Code session. [LIVE-CHECK.md](../LIVE-CHECK.md) lists the steps.
-- A check runs only if its tool is installed. No tool, no finding.
+- Built-in checks need no external tool except PyYAML for YAML syntax. PATH checks run when their executable is available; project-local tools and linters that load project configuration run only in a trusted project. Unavailable and timed-out checks are reported as skipped.
 - Claude.ai has no hooks. The skills work there as guidance only.
 - The placeholder and secret patterns are narrow by design. They can miss new forms.
 
 ## How it was tested
 
-- `python3 tests/test_sentinel.py`: 33 tests drive each hook with the JSON Claude Code sends and check the JSON that comes back.
+- The test suite uses Claude Code-shaped JSON to drive each hook. Results for this revision are in the repository's `hinshitsu/code-sentinel-review/evidence/builder/checks-E298.txt` file.
 - `claude plugin validate`: the manifest, hooks, and skills load.
 - A manual run with Ruff installed confirmed that an old unused import is ignored and a new one blocks.
 - Not tested: a live Claude Code session. The build machine had no Claude login.

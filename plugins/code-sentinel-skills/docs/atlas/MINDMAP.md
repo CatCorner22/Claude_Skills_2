@@ -6,8 +6,8 @@ The whole project on one page. Read it before you change structure.
 ```mermaid
 mindmap
   root((code-sentinel-skills))
-    Goal
-      Claude Code catches and fixes its own code defects while it writes, keeps the project's en
+    Goal excerpt
+      Code Sentinel cleans supported text before edits, denies listed risky patterns, reports…
     Proof
       python3 tests/test_sentinel.py
       python3 skills/project-atlas/scripts/atlas.py check .
@@ -15,7 +15,7 @@ mindmap
       Markdown: 21 files
       JSON: 3 files
       Python: 3 files
-      TOML: 1 files
+      TOML: 1 file
     Structure
       .claude-plugin/
       commands/

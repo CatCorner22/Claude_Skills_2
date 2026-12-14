@@ -5,11 +5,11 @@ Every document, heading, screenshot, citation, and footnote in the atlas. Genera
 <!-- atlas:begin index -->
 ## Documents (3)
 
-| Document | Headings | Lines |
+| Document | Headings | Handwritten source lines |
 |---|---|---|
 | [INDEX.md](INDEX.md) | 1 | 5 |
 | [MINDMAP.md](MINDMAP.md) | 2 | 9 |
-| [REFERENCE.md](REFERENCE.md) | 12 | 175 |
+| [REFERENCE.md](REFERENCE.md) | 12 | 189 |
 
 ## Screenshots and images (0)
 
@@ -21,34 +21,34 @@ Every document, heading, screenshot, citation, and footnote in the atlas. Genera
 
 | URL | Where |
 |---|---|
-| <https://arxiv.org/abs/2405.15793> | REFERENCE.md:148 |
-| <https://swe-agent.com/0.7/background/aci/> | REFERENCE.md:149 |
-| <https://github.com/SWE-agent/SWE-agent/pull/593> | REFERENCE.md:150 |
-| <https://arxiv.org/abs/2508.14727> | REFERENCE.md:151 |
-| <https://arxiv.org/abs/2404.00971> | REFERENCE.md:152 |
-| <https://arxiv.org/abs/2407.06153> | REFERENCE.md:153 |
-| <https://arxiv.org/abs/2603.28592> | REFERENCE.md:154 |
-| <https://code.claude.com/docs/en/hooks> | REFERENCE.md:155 |
-| <https://code.claude.com/docs/en/hooks-guide> | REFERENCE.md:156 |
-| <https://code.claude.com/docs/en/goal> | REFERENCE.md:157 |
-| <https://trojansource.codes/> | REFERENCE.md:158 |
-| <https://github.com/dynamik-dev/bully> | REFERENCE.md:159 |
-| <https://github.com/alexfazio/plankton> | REFERENCE.md:160 |
-| <https://github.com/thkt/guardrails> | REFERENCE.md:161 |
-| <https://github.com/mauhpr/agentlint-plugin> | REFERENCE.md:162 |
-| <https://github.com/atoslins/dod-guard> | REFERENCE.md:163 |
-| <https://github.com/ksed8/cc-loopkit> | REFERENCE.md:164 |
-| <https://github.com/hamelsmu/claude-review-loop> | REFERENCE.md:165 |
-| <https://github.com/obra/superpowers> | REFERENCE.md:166 |
-| <https://github.com/anthropics/claude-plugins-official> | REFERENCE.md:167 |
-| <https://github.com/buvis/claude-loupe> | REFERENCE.md:168 |
-| <https://github.com/PlakarKorp/claude-standards> | REFERENCE.md:169 |
-| <https://github.com/dhofheinz/claude-code-quality-hook> | REFERENCE.md:170 |
-| <https://github.com/bartolli/claude-code-typescript-hooks> | REFERENCE.md:171 |
-| <https://github.com/oh-my-mermaid/oh-my-mermaid> | REFERENCE.md:172 |
-| <https://github.com/dan-abreu/session-map> | REFERENCE.md:173 |
-| <https://github.com/juxstin1/archmap-plugin> | REFERENCE.md:174 |
-| <https://docs.coderabbit.ai/cli/claude-code-integration> | REFERENCE.md:175 |
+| <https://arxiv.org/abs/2405.15793> | REFERENCE.md:162 |
+| <https://swe-agent.com/0.7/background/aci/> | REFERENCE.md:163 |
+| <https://github.com/SWE-agent/SWE-agent/pull/593> | REFERENCE.md:164 |
+| <https://arxiv.org/abs/2508.14727> | REFERENCE.md:165 |
+| <https://arxiv.org/abs/2404.00971> | REFERENCE.md:166 |
+| <https://arxiv.org/abs/2407.06153> | REFERENCE.md:167 |
+| <https://arxiv.org/abs/2603.28592> | REFERENCE.md:168 |
+| <https://code.claude.com/docs/en/hooks> | REFERENCE.md:169 |
+| <https://code.claude.com/docs/en/hooks-guide> | REFERENCE.md:170 |
+| <https://code.claude.com/docs/en/goal> | REFERENCE.md:171 |
+| <https://trojansource.codes/> | REFERENCE.md:172 |
+| <https://github.com/dynamik-dev/bully> | REFERENCE.md:173 |
+| <https://github.com/alexfazio/plankton> | REFERENCE.md:174 |
+| <https://github.com/thkt/guardrails> | REFERENCE.md:175 |
+| <https://github.com/mauhpr/agentlint-plugin> | REFERENCE.md:176 |
+| <https://github.com/atoslins/dod-guard> | REFERENCE.md:177 |
+| <https://github.com/ksed8/cc-loopkit> | REFERENCE.md:178 |
+| <https://github.com/hamelsmu/claude-review-loop> | REFERENCE.md:179 |
+| <https://github.com/obra/superpowers> | REFERENCE.md:180 |
+| <https://github.com/anthropics/claude-plugins-official> | REFERENCE.md:181 |
+| <https://github.com/buvis/claude-loupe> | REFERENCE.md:182 |
+| <https://github.com/PlakarKorp/claude-standards> | REFERENCE.md:183 |
+| <https://github.com/dhofheinz/claude-code-quality-hook> | REFERENCE.md:184 |
+| <https://github.com/bartolli/claude-code-typescript-hooks> | REFERENCE.md:185 |
+| <https://github.com/oh-my-mermaid/oh-my-mermaid> | REFERENCE.md:186 |
+| <https://github.com/dan-abreu/session-map> | REFERENCE.md:187 |
+| <https://github.com/juxstin1/archmap-plugin> | REFERENCE.md:188 |
+| <https://docs.coderabbit.ai/cli/claude-code-integration> | REFERENCE.md:189 |
 
 ## Footnotes (28)
 

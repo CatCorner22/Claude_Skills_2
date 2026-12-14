@@ -102,8 +102,6 @@ MAX_CLEAN = 2_000_000  # characters; longer text is checked for secrets and left
 MAX_BUILTIN = {"yaml": 500_000}  # bytes; PyYAML takes about 10 s for each million
 BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
 HANGUL_FILLER = re.compile("[\u115f\u1160\u3164\uffa0]")
-HANGUL_FILLER_CHARS = frozenset("\u115f\u1160\u3164\uffa0")
-HANGUL_LETTER = re.compile("[\u1100-\u11ff\u3130-\u318f\ua960-\ua97f\uac00-\ud7af\ud7b0-\ud7ff]")
 # `=======` alone is a heading underline. A mark after a bare carriage return or an invisible character is one too.
 CONFLICT = re.compile(
     rf"(?:^|(?<=\r))[{INVISIBLE}]*(?:<{{7}}|>{{7}}|\|{{7}})[{INVISIBLE}]*(?:[ \r{NO_BREAK}]|$)", re.MULTILINE
@@ -205,7 +203,13 @@ def stubs(text, ends=True, key=None):
     code ("# the rest is unchanged"), and a comment after ordinary code on its line.
     `ends`: the text is a whole file, so its last line ends a block.
     """
-    lines = text.split("\n")
+    lines, starts, pos = [], [], 0
+    for hit in LINE_BREAK.finditer(text):
+        lines.append(text[pos : hit.start()])
+        starts.append(pos)
+        pos = hit.end()
+    lines.append(text[pos:])
+    starts.append(pos)
     after, later = [None] * len(lines), None  # the next line that is not blank, found in 1 pass
     for number in range(len(lines) - 1, -1, -1):
         after[number] = later
@@ -225,10 +229,8 @@ def stubs(text, ends=True, key=None):
             and (len(below) - len(below.lstrip(" \t")) < depth or below.lstrip()[:1] in ("}", ")", "]"))
         ) or (below is None and ends)
 
-    pos = -1
     for number, line in enumerate(lines):
-        pos += 1
-        start, pos = pos, pos + len(line)
+        start = starts[number]
         if len(line) > MAX_STUB:
             continue
         kept = None
@@ -600,6 +602,9 @@ NO_ESCAPE = {("shell", "'"), ("yaml", "'"), ("sql", "'"), ("powershell", "'"), (
 TEXTUAL = {"markdown", "html"}  # prose: zero-width joiners and non-breaking spaces can be real
 # Text with no quotes around it is data too: a YAML plain scalar, and JSX text between tags.
 JSX = re.compile(r"</[A-Za-z][\w.]*\s*>|/>|<>")
+JSX_TAG = re.compile(r"<[A-Za-z][\w.:-]*(?:\s[^<>]*)?/?>|</[A-Za-z][\w.:-]*\s*>|<>|</>")
+JSX_TEXT_END = re.compile(r"[<{]")
+LINE_BREAK = re.compile(r"\r\n|\r|\n")
 # A `/` after one of these opens a JavaScript regex literal, whose quotes are not strings.
 REGEX_AHEAD = re.compile(
     r"(?:^|[(,=:\[!&|?{};~^%*+<>-]|\b(?:return|typeof|case|in|of|void|delete|throw|yield|await))[ \t]*$"
@@ -668,6 +673,9 @@ def protected(text, key, comments=None):
     """Return a mask: 1 for strings, 2 for spans whose meaning is uncertain."""
     size = len(text)
     mask = bytearray(size)
+    line_breaks = list(LINE_BREAK.finditer(text))
+    line_starts = [0] + [hit.end() for hit in line_breaks]
+    line_ends = [hit.start() for hit in line_breaks]
 
     def guard(start, end, value=1):
         mask[start:end] = bytes((value,)) * (min(end, size) - start)
@@ -684,28 +692,38 @@ def protected(text, key, comments=None):
         return mask
     if key == "yaml":  # block scalars: every deeper-indented line after `key: |` is data
         pos, depth = 0, None
-        for line in text.split("\n"):
+        for line_break in line_breaks:
+            line = text[pos : line_break.start()]
             indent = len(line) - len(line.lstrip(" \t"))
             if depth is not None and (not line.strip() or indent > depth):
-                guard(pos, pos + len(line) + 1)
+                guard(pos, line_break.end())
             else:
                 if YAML_TAIL.search(line):
                     if len(line) > 1000:
                         depth = indent
                     else:
-                        hit = YAML_BLOCK.match(line)
-                        depth = len(hit.group(1)) if hit else None
+                        block = YAML_BLOCK.match(line)
+                        depth = len(block.group(1)) if block else None
                 else:
                     depth = None
-            pos += len(line) + 1
+            pos = line_break.end()
+        line = text[pos:]
+        indent = len(line) - len(line.lstrip(" \t"))
+        if depth is not None and (not line.strip() or indent > depth):
+            guard(pos, size)
+        elif YAML_TAIL.search(line):
+            if len(line) > 1000:
+                depth = indent
+            else:
+                hit = YAML_BLOCK.match(line)
+                depth = len(hit.group(1)) if hit else None
     i, lines = 0, []
-    breaks = [hit.start() for hit in re.finditer("\n", text)] if key in ("javascript", "typescript") else []
     ticks = {}  # line start -> whether the line holds a backtick
 
     def bounds(at):
         """Start and end of the line that holds text[at], without a search over the whole text."""
-        n = bisect.bisect_left(breaks, at)
-        return (breaks[n - 1] + 1 if n else 0), (breaks[n] if n < len(breaks) else size)
+        n = bisect.bisect_right(line_starts, at) - 1
+        return line_starts[n], line_ends[n] if n < len(line_ends) else size
 
     endless, glued_end = False, None
     while i < size:
@@ -719,16 +737,22 @@ def protected(text, key, comments=None):
         elif key == "yaml" and char in "\"'":
             # YAML quoting depends on context (plain values, anchors, tags), so take no risk: a line
             # with a quote is data, and a quote left open makes the rest of the file data.
-            line_end = text.find("\n", i) % (size + 1)
+            line_start, line_end = bounds(i)
             closed = text.count(char, i, line_end) % 2 == 0
-            i = guard(text.rfind("\n", 0, i) + 1, line_end if closed else size)
+            i = guard(line_start, line_end if closed else size)
         elif char == "`" and key in ("javascript", "typescript"):
             i = guard(i, template_end(text, i))
         elif (
             char == "/"
             and key in ("javascript", "typescript")
             and text[i + 1 : i + 2] not in ("/", "*")
-            and text[i - 1 : i] != "<"
+            and not (
+                i > 0
+                and text[i - 1] == "<"
+                and (
+                    text[i + 1 : i + 2] == ">" or "A" <= text[i + 1 : i + 2] <= "Z" or "a" <= text[i + 1 : i + 2] <= "z"
+                )
+            )
             and REGEX_AHEAD.search(text, max(bounds(i)[0], i - 40), i)
         ):
             begin, end = bounds(i)
@@ -757,7 +781,7 @@ def protected(text, key, comments=None):
             quote = char * 3 if char != "`" and text.startswith(char * 3, i) else char
             spans = len(quote) == 3 or char == "`" or key in SPANS
             j = i + len(quote)
-            while j < size and not text.startswith(quote, j) and (spans or text[j] != "\n"):
+            while j < size and not text.startswith(quote, j) and (spans or text[j] not in "\r\n"):
                 j += 2 if text[j] in "\\`"[: 1 + (key == "powershell")] and (key, char) not in NO_ESCAPE else 1
             i = guard(i, j + len(quote) if text.startswith(quote, j) else j)
         elif key == "powershell" and char == "`":
@@ -765,14 +789,14 @@ def protected(text, key, comments=None):
         elif (
             char == "#"
             and key in HASH
-            and (i == 0 or text[i - 1] in " \t\n")
+            and (i == 0 or text[i - 1] in " \t\r\n")
             or key in SLASH
             and text.startswith("//", i)
             or key in DASH
             and text.startswith("--", i)
             and not text.startswith("--[[", i)
         ):
-            end = text.find("\n", i) % (size + 1)
+            end = bounds(i)[1]
             if comments is not None:
                 comments.append((i, end))
             i = end
@@ -783,7 +807,7 @@ def protected(text, key, comments=None):
                 end = glued_end
                 if end < 0:
                     i += 2
-                elif any(char in text[i : end + 2] for char in ('"', "'", "`", "\n")):
+                elif any(char in text[i : end + 2] for char in ('"', "'", "`", "\n", "\r")):
                     i = guard(i, end + 2, 2)
                 else:
                     if comments is not None:
@@ -798,7 +822,7 @@ def protected(text, key, comments=None):
                     comments.append((i, end + 2))
                 i = i + 2 if endless else end + 2
         elif key in HEREDOCS and text.startswith("<<", i) and (hit := HEREDOCS[key].match(text, i)):
-            body = text.find("\n", i) % (size + 1)
+            body = bounds(i)[1]
             upto = body  # a line may open several here-documents: their bodies follow in that order
             for more in HEREDOCS[key].finditer(text, i, body):
                 tag = re.escape(more.group(2) or more.group(4))  # the end: a line that is the tag and nothing else
@@ -819,7 +843,7 @@ def protected(text, key, comments=None):
     return mask
 
 
-PARSER_MEMORY = "Python parser ran out of memory"
+PARSER_MEMORY = "Python parser ran out of memory; removed only trailing spaces and tabs outside strings"
 
 
 def same_meaning(key, before, after, skipped=None):
@@ -839,6 +863,33 @@ def same_meaning(key, before, after, skipped=None):
 def keeps_invisible(key, text):
     """Whether this profile treats invisible characters as data instead of cleanup targets."""
     return key in TEXTUAL or key == "yaml" or key in ("javascript", "typescript") and bool(text and JSX.search(text))
+
+
+def jsx_text_spans(text, path, key):
+    """Return JSX child-text spans in a .jsx or .tsx file."""
+    if Path(str(path or "")).suffix.lower() not in (".jsx", ".tsx"):
+        return []
+    comments = []
+    mask = protected(text, key, comments)
+    comment_starts = [begin for begin, _ in comments]
+    spans, depth = [], 0
+    for hit in JSX_TAG.finditer(text):
+        if mask[hit.start()]:
+            continue
+        comment = bisect.bisect_right(comment_starts, hit.start()) - 1
+        if comment >= 0 and hit.start() < comments[comment][1]:
+            continue
+        tag = hit.group()
+        if tag.startswith("</"):
+            depth = max(0, depth - 1)
+        elif tag == "<>" or not tag.endswith("/>"):
+            depth += 1
+        if depth:
+            end = JSX_TEXT_END.search(text, hit.end())
+            stop = end.start() if end else len(text)
+            if stop > hit.end():
+                spans.append((hit.end(), stop))
+    return spans
 
 
 def clean(full, start, end, key, whole, crlf):
@@ -1060,7 +1111,7 @@ def landings(tool, ti, path):
     return found
 
 
-def hard_violations(text, code, key=None, full=None, start=0):
+def hard_violations(text, code, key=None, full=None, start=0, path=None):
     """Return [(kind, what and on which line of the new text)] for text that must not land.
 
     `full`, `start`: the file as it will be and where `text` sits in it. With them and `key`, the file's
@@ -1069,9 +1120,9 @@ def hard_violations(text, code, key=None, full=None, start=0):
 
     def at(hit, base=0):
         where = hit.start() if hasattr(hit, "start") else hit
-        return f"line {text.count(chr(10), 0, where - base) + 1} of the new text"
+        return f"line {len(LINE_BREAK.findall(text, 0, max(where - base, 0))) + 1} of the new text"
 
-    def plain(hits, ignore_comments=False, skip_uncertain=False):
+    def plain(hits, ignore_comments=False, skip_uncertain=False, skip_jsx_text=False):
         """The first of (where, what) outside strings, and optionally comments, in the new text."""
         for where, what in hits:
             if start <= where < max(start + len(text), start + 1):
@@ -1082,6 +1133,13 @@ def hard_violations(text, code, key=None, full=None, start=0):
                     seen["comments"] = spans
                     seen["comment_starts"] = [begin for begin, _ in spans]
                     seen["comments_known"] = known
+                if skip_jsx_text:
+                    if "jsx_text" not in seen:
+                        seen["jsx_text"] = jsx_text_spans(whole, path, key)
+                        seen["jsx_text_starts"] = [begin for begin, _ in seen["jsx_text"]]
+                    at = bisect.bisect_right(seen["jsx_text_starts"], where) - 1
+                    if at >= 0 and where < seen["jsx_text"][at][1]:
+                        continue
                 mask = seen["mask"][where]
                 if mask != 1 and not (skip_uncertain and mask >= 1):
                     if ignore_comments and seen["comments_known"]:
@@ -1092,7 +1150,7 @@ def hard_violations(text, code, key=None, full=None, start=0):
         return None
 
     def line(where):
-        return f"line {text.count(chr(10), 0, max(where - start, 0)) + 1} of the new text"
+        return f"line {len(LINE_BREAK.findall(text, 0, max(where - start, 0))) + 1} of the new text"
 
     found, seen, whole = [], {}, text if full is None else full
     start = 0 if full is None else start
@@ -1119,19 +1177,10 @@ def hard_violations(text, code, key=None, full=None, start=0):
         return found
     if not (key in TEXTUAL or key == "yaml") and (
         hit := plain(
-            (
-                (mark.start(), mark.group(0))
-                for mark in HANGUL_FILLER.finditer(whole)
-                if not any(
-                    char not in HANGUL_FILLER_CHARS and HANGUL_LETTER.fullmatch(char)
-                    for char in (
-                        whole[mark.start() - 1 : mark.start()],
-                        whole[mark.end() : mark.end() + 1],
-                    )
-                )
-            ),
+            ((mark.start(), mark.group(0)) for mark in HANGUL_FILLER.finditer(whole)),
             ignore_comments=True,
             skip_uncertain=True,
+            skip_jsx_text=True,
         )
     ):
         found.append(("filler", f"invisible Hangul filler, which can make an invisible name ({line(hit[0])})"))
@@ -1480,7 +1529,7 @@ def pre_edit(ev, cwd, state, cfg):
     key, lang = language(path)
     out = {"hookEventName": "PreToolUse"}
     code = is_code(path) or tool == "NotebookEdit" and ti.get("cell_type") != "markdown"
-    bad = [b for text, full, at in landings(tool, ti, path) for b in hard_violations(text, code, key, full, at)]
+    bad = [b for text, full, at in landings(tool, ti, path) for b in hard_violations(text, code, key, full, at, path)]
     if not bad and not named:
         return None
     if bad:
@@ -2102,21 +2151,30 @@ def hook(name):
 
 
 def langs_markdown():
+    slugs, seen = [], Counter()
+    for lang in LANGS.values():
+        base = re.sub(r"[^a-z0-9 -]", "", lang["name"].lower()).replace(" ", "-")
+        suffix = seen[base]
+        slugs.append(f"- [{lang['name']}](#{base}{'-' + str(suffix) if suffix else ''})")
+        seen[base] += 1
     rows = [
         "# Language profiles",
         "",
         "Generated from `lib/languages.json` by `sentinel.py langs --markdown`. Do not edit by hand.",
         "",
+        "Runtime: Python 3.8 or later must be on PATH; without it, the hooks cannot enforce checks.",
+        "Standard library only, except optional PyYAML for YAML syntax checks. Python 3.11 or later",
+        "provides the built-in TOML parser; earlier versions skip TOML syntax checks.",
+        "",
         "## Contents",
         "",
     ]
-    rows += [
-        f"- [{v['name']}](#{re.sub(r'[^a-z0-9 -]', '', v['name'].lower()).replace(' ', '-')})" for v in LANGS.values()
-    ]
+    rows += slugs
     for lang in LANGS.values():
         checks = (
             ", ".join(
-                f"`{c.get('builtin') and 'built-in ' + c['builtin'] or c['cmd'][0]}` ({c['kind']})"
+                f"`{c.get('requires') or (c.get('builtin') and 'built-in ' + c['builtin'] or c['cmd'][0])}` "
+                f"({c['kind']})"
                 for c in lang["checks"]
             )
             or "none per file; rely on the proof command"

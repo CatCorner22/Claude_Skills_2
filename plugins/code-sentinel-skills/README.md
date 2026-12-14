@@ -1,62 +1,68 @@
 # code-sentinel-skills
 
-Claude Code audits its own code while it writes. Defects get fixed at the edit, not in a repair pass later.
+Code Sentinel cleans supported character issues before edits, denies known risky patterns, checks syntax and new lint findings, and gates Stop on project proofs. A trusted Stop runs outstanding proofs; in an untrusted session, Claude runs them with Bash and the hooks do not auto-run the project's proof commands. The hooks do not detect arbitrary logic errors or repair code; Claude reviews logic and project proofs test behavior.
 
 ## What it does
 
 | When | What happens |
 |---|---|
-| Session start | In a trusted project, loads the goal into context; otherwise points Claude to `.sentinel/GOAL.md` to read as project data. If there is no goal file, points to `end-in-mind`. Also includes open findings and the atlas pointer when present |
-| Before each write | Strips stray whitespace and invisible characters, and never changes text inside a string. It blocks secrets even when an invisible character splits one, plus placeholder code, conflict markers, and bidi controls |
-| After each write | Checks syntax and lint on that file. Reports only problems the edit added |
-| When Claude tries to finish | Re-checks touched files, runs the goal's proof commands, refreshes the atlas. Sends Claude back until all pass. After 3 identical failures it lets Claude stop and shows you `NOT DONE` |
+| Session start | `session-start` gives Claude a goal excerpt in a trusted project; otherwise it points Claude to `.sentinel/GOAL.md` as project data. With no goal file, it points Claude to `end-in-mind`. It also reports open findings and the atlas path when present |
+| Before `Write`, `Edit`, or `MultiEdit` | `pre-edit` cleans safe characters outside protected strings and denies secrets, placeholder code, conflict markers, and bidirectional controls |
+| Before `NotebookEdit` | `pre-edit` applies pattern denials without character cleanup |
+| After a supported edit event | `post-edit` checks syntax for supported file types and reports syntax errors plus lint findings not present before the session's first edit |
+| When Claude requests Stop | `stop` re-checks touched files and the atlas. In a trusted project it runs outstanding proofs and eligible formatters; otherwise it names proofs for Claude to run. After the configured same-reason block threshold (default 3), the next attempt shows `NOT DONE`; a final `WAITING ON USER:` question also releases Stop with `NOT DONE` |
 
 ## Skills
 
 | Skill | Use it to |
 |---|---|
 | `end-in-mind` | Write `.sentinel/GOAL.md`: end state, deliverable, done-when checks, proof commands |
-| `real-time-code-audit` | Understand, tune, or switch off the hooks; hold the style bar |
+| `real-time-code-audit` | Understand, tune, or switch off the hooks; apply Claude's advisory style review |
 | `language-guardrails` | Read strengths, weaknesses, and guardrails for 29 languages; set up their tools |
 | `project-atlas` | Build the mind map, living reference, and index of screenshots, citations, and footnotes |
 
 ## Install
 
-```
-/plugin marketplace add CatCorner22/Claude_Skills_2
-/plugin install code-sentinel-skills@treasury-analyst-skills
-```
+Before merge, GitHub access to this private repository is separate from Claude login:
 
-Until the plugin is merged into `main`, add the branch that holds it:
+1. Clone the feature branch:
+   ```sh
+   git clone --branch devin/1797007985-first-pass-plugin \
+     https://github.com/CatCorner22/Claude_Skills_2.git "$HOME/Claude_Skills_2"
+   ```
+2. Add the local marketplace:
+   ```sh
+   claude plugin marketplace add "$HOME/Claude_Skills_2"
+   ```
+3. Install the plugin:
+   ```sh
+   claude plugin install code-sentinel-skills@treasury-analyst-skills
+   ```
+
+After merge, add the remote marketplace and install:
 
 ```
-/plugin marketplace add CatCorner22/Claude_Skills_2#devin/1797007985-first-pass-plugin
-```
-
-Those lines are typed inside Claude Code. From a shell, with no Claude session open, the same
-install is:
-
-```
-claude plugin marketplace add CatCorner22/Claude_Skills_2#devin/1797007985-first-pass-plugin
+claude plugin marketplace add CatCorner22/Claude_Skills_2
 claude plugin install code-sentinel-skills@treasury-analyst-skills
 ```
 
-After the merge into `main`, leave out `#devin/1797007985-first-pass-plugin`.
-
 Check it: `claude plugin list` must show `code-sentinel-skills` as enabled.
 
-The hooks need `python3`, version 3.8 or later, on PATH (3.11 for TOML checks), and Claude Code's
-Bash tool. They run on macOS, Linux, and WSL. On Windows without WSL there is no `python3`
-command, so the hooks fail and Claude Code goes on without them: nothing is checked. PyYAML is
-optional, but required for YAML syntax checks; without it, the hook says YAML syntax was not
-checked. Other packages are not needed. Linters are optional: the hooks use what is installed.
+The hooks require `python3` 3.8 or later on PATH and Claude Code's Bash tool. If `python3` is
+absent, the hooks cannot run and no checks are enforced, regardless of operating system. Python
+3.11 or later provides the built-in TOML parser; on Python 3.8–3.10, TOML syntax checks are
+skipped. YAML syntax checks run only when PyYAML imports; otherwise the hook says YAML syntax was
+not checked. The hooks use the Python standard library, except that YAML syntax checks need
+optional PyYAML. PATH linters
+run when available; project-local tools and linters that read project configuration run only in a
+trusted project. Unavailable or timed-out checks are reported as skipped.
 
 ## First use in a project
 
-1. Ask Claude to run `end-in-mind`. It writes `.sentinel/GOAL.md` with `verify:` lines.
+1. Ask Claude to run `end-in-mind`. It updates an existing `.sentinel/GOAL.md` or creates one with `verify:` lines.
 2. Ask Claude to run `project-atlas`. It creates `docs/atlas/`.
 3. Type `/code-sentinel-skills:trust`. Only you can run it. See [Trust](#trust).
-4. Work as usual. The hooks do the rest.
+4. Work as usual. The hooks check supported edit events and gate Stop.
 
 ## Trust
 
@@ -64,10 +70,12 @@ A project's files can name commands to run. So the plugin runs none of them unti
 
 | Project is | Proof commands | Formatters, the project's own linters |
 |---|---|---|
-| Not trusted | Claude runs each one with the Bash tool, under your normal permission rules | Not run |
-| Trusted | The Stop hook runs them itself | Run |
+| Not trusted | Claude runs each proof with the Bash tool under your normal permission rules | Not run |
+| Trusted | The Stop hook runs outstanding proofs within its time budget | Run only when autoformat is enabled, a formatter is configured and available, and its targets stay inside the project |
 
-At Stop, formatters run only on files inside the project.
+At Stop, formatters require trust, `autoformat: true`, a formatter config marker, an available tool, remaining time, and a touched file inside the project. The hook reports unavailable tools and timeouts as skipped.
+The message `proof not run` identifies an untrusted project. In a trusted project, a time-budget
+skip names the command that did not run.
 
 - Trust a project: `/code-sentinel-skills:trust`
 - Stop trusting it: `/code-sentinel-skills:untrust`
@@ -90,22 +98,28 @@ session, and when a file that a proof command names, or its build file (`Makefil
 
 ## Limits
 
-- Edits made through the Bash tool (`sed -i`, redirects) are not checked one by one. A Bash command
-  whose trimmed text matches a `verify:` line records that proof only if it finishes in the
-  foreground, returns `stdout` without a failure signal, and runs in the governing project
-  directory; an uncounted run of that command leaves earlier proofs unchanged, while any other
-  Bash command or a failed Bash event makes them stale.
-- The hooks fix characters only. They report logic problems; Claude fixes them.
+### Proof state
+
+Edits made through Bash (`sed -i`, redirects) are not checked one by one. A counted proof event
+requires trimmed command text that matches a `verify:` line, foreground completion, a response
+with no failure signal, and the governing project directory.
+
+| Bash event | Effect on earlier proof state |
+|---|---|
+| Counted foreground run of a matching `verify:` command in the governing project directory | Records that proof as passed |
+| Matching command text with a background run, a different working directory, or an uncounted response | Leaves earlier proof state unchanged |
+| Any other Bash command | Makes earlier proof state stale |
+| `bash-failed` event | Makes earlier proof state stale |
 - Invisible characters inside a string stay as written: they may be string data. Outside a string
   they go, between 2 strings on one line too. The invisible-character pass leaves a line it can
   misread alone: one with code set inside a string (`${x}`, `#{x}`, `{x}`, `$(x)`, `\(x)`), one
   that leaves a string open, and one with a back quote in a language that gives it no string.
   Trailing spaces are still removed. A joiner between 2 letters stays, because it can be part of a
   name.
-- Markdown, HTML and YAML keep invisible characters and non-breaking spaces everywhere, because
-  text with no quotes around it is data there. So does a JavaScript or TypeScript file that holds
-  JSX (`/>`, `</div>`, `<>`). Spaces at the end of a line still go, except in Markdown. A file of
-  a kind with no language profile, XML for one, is not cleaned at all.
+- Markdown, HTML and YAML keep invisible characters and non-breaking spaces during cleanup.
+  JavaScript and TypeScript files with JSX keep them during cleanup too. Spaces at the end of a
+  line still go, except in Markdown. A file of a kind with no language profile, XML for one, is
+  not cleaned at all.
 - Refused as bidirectional controls: U+202A to U+202E and U+2066 to U+2069. The direction marks
   U+200E, U+200F and U+061C are not refused: outside a string they are removed, and inside a
   string they stay, because right-to-left text needs them; Markdown, HTML, YAML and JSX keep them
@@ -118,28 +132,38 @@ session, and when a file that a proof command names, or its build file (`Makefil
   plain space: U+00A0, U+1680, U+2000 to U+200A,
   U+202F, U+205F and U+3000. Every other character is kept, rare format characters, variation
   selectors and control characters among them. Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) are
-  not removed by cleanup: they are refused outside strings and comments in code files because one can
-  be an invisible variable name. Markdown, HTML and YAML do not refuse them. JSX files keep them in
-  cleanup, but fillers outside strings and comments are still refused.
-- A comment is refused as a placeholder only in these forms. (1) A comment made of an elision
-  mark (`...`, `…`, or brackets around the whole comment) and words that name what was left out,
-  one of them a word for code such as `code`, `imports`, `methods`, `implementation`, `file`:
-  `# ... existing imports ...`, `# [rest of the implementation]`. Every form below is a comment
-  alone on its line, unless the code before it is `pass`, `...`, `{}`, `{ }`, `{`, `return`,
-  `return;`, or `;`, or a block header whose code before the comment ends in `)` followed by optional
-  whitespace and `{` (for example, `function f() {`); a comment after other code on its line always
-  passes.
-  (2) A comment alone on its line, with no mark, that says `rest of the code here`,
-  `rest of the file remains the same`, `other methods go here`, `your code here` and the like,
-  again with a word for code; this form is refused only when its block or the file ends after it.
-  (3) A comment alone on its line that is only `snip` or `snipped`.
-  (4) A comment alone on its line that is only `...` or `…`, where its block or the file ends. A
-  bare `...` after a comment line passes only when it has at least two spaces or tabs between the
-  comment opener and `...`. A line ending in `,` or a `- ` list item still passes.
-  Everything else passes: a comment with any other word in it, one that names no code
-  (`# the rest is unchanged`, `# your name here`), an empty comment, and so a stub written as a
-  sentence (`// existing code unchanged`, `# TODO: implement the rest`). A line over 200
-  characters is not read for a stub.
+  not removed by cleanup: the `pre-edit` hook denies them in code outside strings and comments
+  because they can form invisible names. Markdown, HTML and YAML do not deny them. JSX files keep
+  fillers during cleanup, and the `pre-edit` hook denies them outside strings, comments, and
+  recognized JSX text-child spans.
+  JSX attribute strings stay protected. Recognized source names can still be denied when they
+  contain a filler.
+- Placeholder denial applies only to the comment forms in this table:
+
+  | Comment form | Extra condition |
+  |---|---|
+  | An elision mark (`...`, `…`, or brackets around the full comment) plus words naming omitted code, such as `# ... existing imports ...` | A code word such as `code`, `imports`, `methods`, `implementation`, or `file` appears |
+  | No mark, with wording such as `rest of the code here`, `other methods go here`, or `your code here` | The comment is at the end of its block or the file, and it names code |
+  | A comment containing only `snip` or `snipped` | The comment is alone on its line |
+  | A comment containing only `...` or `…` | The comment is at the end of its block or the file |
+
+  Each candidate stands alone on its line, or follows only `pass`, `...`, `{}`, `{ }`, `{`,
+  `return`, `return;`, `;`, or a block header ending in `) {`. A comment after other code on its
+  line passes. For a bare ellipsis, the comment also passes when a preceding comment line has at
+  least two spaces or tabs before the dots, the preceding line ends in a comma, or the preceding
+  line is a `- ` list item. The hook refuses a terminal bare `# ...` comment even when intended as
+  punctuation, unless one of those preceding-line exceptions applies. Comments with other words,
+  comments that name no code, empty comments, and sentence comments
+  such as `// existing code unchanged` pass. The scanner ignores a comment longer than 200
+  characters.
+
+  **Accepted false negatives:** `TODO: implement the rest` after partial code; a no-mark comment
+  followed by a stand-in such as `return None`; an inline `/* ... */` as a whole function body; an
+  annotated TypeScript header (`): T {`) with an inline omission; and a bare `...` indented by two
+  or more spaces inside its comment.
+
+  **Accepted false positive:** in brace languages, an indented heading comment directly above code
+  at a shallower depth can be refused as a stub.
 - A failed Bash command triggers the `PostToolUseFailure` hook (`bash-failed`), which makes earlier
   proofs stale. A matching `post-bash` whose response reports a failure is not counted and leaves
   earlier proofs unchanged. The prompts before a Bash command match the command's text. A command
@@ -160,48 +184,50 @@ session, and when a file that a proof command names, or its build file (`Makefil
   - A command that rewrites those records, and not only deletes them, can make them say that the
     project was trusted when the session began or that the proofs passed. The plugin cannot tell.
     Then it can run the project's proof commands, or let Claude stop with no notice.
-- A proof run is accepted from Claude Code's response fields and the failure sentences the hook
-  recognizes; an unrecognized way of reporting failure may be missed.
-- A passing proof does not show that the tests still test the goal. At Stop, the hook names test
-  files changed in the session.
-- If cleanup would change a Python file but the parser cannot confirm that its meaning stays the
-  same (for example, because it runs out of memory), only trailing spaces and tabs outside strings
-  are removed; for a whole-file write, the final newline is fixed, and the hook says so.
-- Placeholder detection is by pattern, so some omissions can pass: `TODO: implement the rest` or
-  `existing code unchanged` after partial code; a no-mark comment followed by a stand-in such as
-  `return None`; an inline `/* ... */` as a whole function body; an annotated TypeScript header
-  (`): T {`) with an inline omission; and a bare `...` indented by two or more spaces inside its
-  comment. In brace languages, an indented heading comment directly above code at a shallower depth
-  may be refused as a stub.
-- A bare `# ...` comment is refused even when it is meant as an ellipsis.
+- Claude Code's response fields and recognized failure sentences determine whether a Bash proof
+  counts; an unrecognized failure signal can be missed.
+- A passing proof does not show that the tests still test the goal. At Stop, the hook names test-like
+  paths recorded through supported edit events when their digest differs from the last notice; it
+  suppresses a notice when that path is among proof inputs changed since the previous Stop. It recognizes
+  `test_*.py`, `*_test.py`, `*_test.go`, `*.test.*`, `*.spec.*`, and paths under `tests`, `test`,
+  `__tests__`, or `spec`.
+- The Stop hook tracks proof inputs named directly by commands and recognized build files, up to
+  400 files. It does not follow files that scripts or imports load. It does not audit every Bash
+  mutation or prove that changed tests still cover the goal.
+- When Python's parser raises `MemoryError` during the cleanup meaning check, the hook removes
+  trailing spaces and tabs outside protected strings and fixes the final newline for a whole-file
+  write; it abandons every other cleanup change. An ordinary meaning mismatch abandons cleanup.
+- Placeholder matching has the accepted false negatives and false positives listed in the table
+  above.
 - The scanner does not parse JSX. A back quote in JSX text (``<p>run `make`</p>``) can make the
   scanner read the lines after it as the start of a template string; where it does, those lines
   are not cleaned, and a placeholder comment or conflict marker in them is not refused.
 - A `/*` glued to a word, path or glob character with a quote, back quote or line break before the
   next `*/` is uncertain: cleanup leaves that text, including carriage returns, as written, but
   conflict markers and placeholder comments inside it are still refused.
-- The atlas reads `$$` math blocks only at the start of a line or list item; inline `$...$` is not
-  read as math.
+- The atlas masks display-math blocks only at a line start or after Markdown quote/list prefixes.
+  It does not mask inline `$...$` math, so link-looking text inside an inline formula remains
+  checked and can be reported.
 - A `GOAL.md` over 200,000 bytes is not read; the Stop gate blocks and names it.
-- A session is governed by the goal of the folder it began in, whatever folder Claude steps into:
-  a nested project with its own `.sentinel/`, a `.sentinel/` that appears during the session, a
-  git worktree made beside the project. Otherwise Claude could step into a folder with an empty
-  goal and stop there. Edits in such a folder are judged by the first folder's proof commands.
-  Start a new session in it to have its own goal govern. Only a session that began in a folder
-  with no goal takes the goal of a folder that had one before the session.
+- At session start, the plugin selects the nearest eligible `.sentinel/` ancestor and records the
+  governing project. Stop keeps that project even when Claude enters a nested project or worktree
+  with its own `.sentinel/`. Start a new session in the nested project to select its goal.
+- If the session record is missing because the plugin started mid-session or its state was removed,
+  Stop reports the missing start state, treats the project as untrusted, and counts no proof as
+  passed.
 - A `.sentinel/` folder owned by another user is ignored.
 - The trust and untrust commands are in `commands/`, not `skills/`, and the pattern that reads a
   `verify:` line is written twice, in `lib/sentinel.py` and in `atlas.py`; a test holds the 2
   equal.
-- At Stop you are told when a file that a proof command names changed, or a file under a folder
-  it names, or its build file. Files that such a script loads in turn are not followed.
+- The plugin stores session records outside the project. A trusted Stop can also refresh
+  `docs/atlas/` and run configured formatters, which can modify project files.
 - A YAML file over 500,000 bytes is not parsed after an edit; the hook says so.
 - A goal file that is there and cannot be read as UTF-8 text blocks the Stop gate and is named.
 - Text over 2 million characters is checked for secrets and not cleaned; the hook says so.
 - A `verify:` line may be a list item, a numbered item, a checkbox, bold, or italic. A line that says
   `verify:` and gives no command blocks the Stop gate and is named.
-- When Claude must ask you something before it can finish, it ends its message with a line that
-  starts `WAITING ON USER:`. The gate lets that turn end and shows you `NOT DONE`.
+- When Claude requests Stop with a final line that starts `WAITING ON USER:` and contains a
+  question, the gate lets that turn end and shows `NOT DONE`.
 - Not yet proven in a real Claude Code session. [docs/LIVE-CHECK.md](docs/LIVE-CHECK.md) is the check to run.
 
 ## Switch it off

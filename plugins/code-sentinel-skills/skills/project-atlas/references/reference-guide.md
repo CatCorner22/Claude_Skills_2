@@ -54,7 +54,7 @@ Every outside fact gets a footnote. Give author, title, URL, and the date you re
 
 ## Screenshots
 
-Save under `assets/`. The alt text becomes the caption in the index, so say what the image proves.
+Save under `docs/atlas/assets/`. The alt text becomes the caption in the index, so say what the image proves.
 
 ```markdown
 ![Reset email arrives within 5 seconds](assets/reset-email.png)

@@ -3274,3 +3274,44 @@ Plan: implement F-230 parser-memory trailing-whitespace fallback, F-231/F-232 Ha
 - Commit under review: 5b53900
 - SUB-AGENT identifier: 6c37d2e66b084ae38c84076348b4a946
 - Report: `audits/WU2-correctness-E-296.md`
+
+### E-297 · 2026-12-14T21:04:57Z · AUDIT · orchestrator
+
+- Report: `audits/WU2-correctness-E-296.md`, the file the SUB-AGENT attached (24,928 bytes), unchanged. LAUNCH E-296; SUB-AGENT `6c37d2e66b084ae38c84076348b4a946`; commit examined `5b53900`, as the report states.
+- New FINDINGS F-236 to F-242: findings 1 to 7 of the report, in order; each class BLOCKER and each against C8, as the report states. F-236: `hooks-and-config.md:39` says fillers are removed; the code refuses them. F-237: `hooks-and-config.md:54-55` says invisible characters between a line's first and last quote stay; the code removes them. F-238: `docs/atlas/REFERENCE.md:40` and `evals/code-sentinel-skills/real-time-code-audit.md:7` name 5 handlers; 7 exist. F-239: `REFERENCE.md:131` says 33 tests. F-240: `REFERENCE.md:116` says standard library only; YAML checks need PyYAML. F-241: `real-time-code-audit/SKILL.md:31` and `end-in-mind/SKILL.md:48` omit the untrusted-project rule of SessionStart. F-242: `hooks-and-config.md:143-144` and `REFERENCE.md:109,120` say any Bash command makes earlier proof stale.
+- Not examined by the AUDITOR: the full test suite (stopped after 2 minutes), C10b (no login), 1 URL its VM could not reach (not a 404).
+- Forward work stopped: yes, until F-236 to F-242 are repaired and re-audited by an AUDITOR that did not raise them. The type `AUDIT` is not in the logger's list (rule 9.4); it is used as in E-290 and E-292, because the logger numbers FINDING entries from F-175.
+
+### E-298 · 2026-12-14T21:06:08Z · TRACE · builder
+
+Correct F-236 to F-242 in hooks-and-config.md, docs/atlas/REFERENCE.md, the real-time-code-audit and end-in-mind skills, and the eval; scan all requested WU-2 words for sibling stale claims, including README filler wording. Add six DocsAudit tests that fail against 5b53900; bump plugin version to 0.6.11. Run the requested tests, Ruff, Atlas, repository validation and catalog generation, save and copy both evidence logs, then stage explicit paths, commit, fetch and inspect the remote tip separately, and push separately without waiting on CI.
+
+### E-299 · 2026-12-14T21:06:18Z · AUDIT · orchestrator
+
+- Report: `audits/WU1-reaudit-9-F226-F235-E-294.md`, the file the SUB-AGENT attached (29,233 bytes), unchanged. LAUNCH E-294; SUB-AGENT `0c48d22f17b6472ca2963f12c53ea1ee`; commit examined `afa3b3b`.
+- Result: F-226, F-227, F-228, F-230, F-234 and F-235 do not reproduce, by the trigger as written or by the AUDITOR's variations; they are FIXED. F-231, F-232 and F-233 reproduce by a variation; they stay open and are repaired as F-243 to F-245.
+- New FINDINGS F-243 to F-246: findings 1 to 4 of the report, in order, each class BLOCKER as the report states. F-243: `안\u3164 = 1` passes and JSX text `<p>a\u3164b</p>` is refused (C2). F-244: `const less = 1</\u3164/.test("x");` is refused (C2). F-245: a lone carriage return after a line comment lets cleanup change a non-breaking space inside a later string (C1). F-246: no tests guard F-243 to F-245 (C9).
+- Forward work stopped: yes, until F-243 to F-246 are repaired and re-audited by an AUDITOR that did not raise them. Type `AUDIT` as in E-297.
+
+### E-300 · 2026-12-14T21:07:00Z · AUDIT · orchestrator
+
+- Report: `audits/WU2-language-E-295.md`, the file the SUB-AGENT attached (65,694 bytes), unchanged. LAUNCH E-295; SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`; commit examined `5b53900`.
+- New FINDINGS F-247 to F-285: findings 1 to 39 of the report, in order (finding n is F-(246+n)), with the class, place, trigger and rule the report gives: 21 BLOCKER, 12 DEFECT, 6 STYLE.
+- F-265 to F-271 (findings 19 to 25) concern the frozen CRITERIA of E-47, the VOC entry E-10 and D-5 in this log, not the DELIVERABLE. The log is append-only, and a change to a CRITERION needs the USER's approval (rule 15.7); they are put to the USER at delivery. The rest are repaired in the next batch.
+- Forward work stopped: yes, until the BLOCKERS are repaired and re-audited by an AUDITOR that did not raise them. Type `AUDIT` as in E-297.
+
+### E-301 · 2026-12-14T21:07:38Z · TRACE · builder
+
+Fix F-243 by removing the filler-neighbor exemption and recognizing JSX text-child spans while retaining string attributes; fix F-244 so only actual JSX closing-tag slashes bypass regex detection; fix F-245 so protected comment/string and uncertain-line scans treat lone CR as a line terminator. Add EleventhAudit regressions for F-243–F-245 that fail against afa3b3b, then run the full suite and include parent evidence with E-298.
+
+### E-302 · 2026-12-14T21:07:45Z · TRACE · builder
+
+Repair WU-2 language findings F-247–F-285 except findings 19–25 (F-265–F-271), which concern frozen criteria and audit-log history. Apply the remaining proposed wording fixes, update generator and language data for findings 17/31/33, rewrite the live check, and eliminate banned words in recipient-facing WU-2 files with an explicit quoted-user-text exemption in the scan test. Add requested DocsAudit and generator regressions against 5b53900, regenerate languages and catalog outputs, bump version to 0.6.11, run requested checks and C6 sync, copy evidence, then commit and push safely without waiting on CI.
+
+### E-303 · 2026-12-14T21:25:05Z · TRACE · builder
+
+Plan for E-298 continuation: reconcile F-236–F-242 docs with F-243–F-246 code; finish WU-2 language corrections F-247–F-285 except F-265–F-271; repair Sentinel and Atlas generators and add the requested DocsAudit, language-slug, Atlas-count, and runtime regression tests; regenerate language reference, Atlas outputs, and catalogs; prove requested tests against 5b53900 and afa3b3b; save and copy E-298 parent/check evidence; bump plugin to 0.6.11; review, commit explicit paths, fetch and inspect the remote tip separately, then push without watching CI.
+
+### E-304 · 2026-12-14T21:33:46Z · TRACE · builder
+
+Plan: finish E-298 documentation corrections from WU-2 findings F-236–F-242 and F-247–F-285 except F-265–F-271; complete F-243–F-246 Sentinel fixes and tests; add DocsAudit and Atlas/language generator regressions; regenerate catalogs and atlas references; run parent-baseline proofs and requested checks; save and copy evidence, bump plugin to 0.6.11, review, commit, fetch, inspect remote tip, and push without monitoring CI. Files: Sentinel sources/tests, plugin README/skills/docs/evals/language data and generated catalogs, root catalog outputs, plugin manifest, and permitted E-298 evidence/log files.

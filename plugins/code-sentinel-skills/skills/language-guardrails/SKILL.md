@@ -1,18 +1,22 @@
 ---
 name: language-guardrails
 description: >-
-  Gives the strengths, weaknesses, and guardrails for 29 languages and file formats, and wires
-  each one's checks into the project: Python, JavaScript, TypeScript, Go, Rust, Java, Kotlin, C#,
-  C, C++, Swift, Ruby, PHP, Shell, PowerShell, SQL, HTML, CSS, JSON, YAML, TOML, Dockerfile,
-  Terraform, Markdown, R, Dart, Scala, Elixir, and Lua. Use when choosing a language, starting
-  work in one, setting up linters and type checkers, or asking what usually goes wrong in a
-  language and how to prevent it. Triggers: which language should I use, pros and cons of,
-  language pitfalls, set up linting, strict mode, type checker, footguns, guardrails for, compare languages.
+  Gives guidance on strengths, weaknesses, and guardrails for 29 languages and file formats.
+  Helps Claude select checks for a project and add proof commands; installed hooks run only checks
+  that meet their availability and trust conditions. Use when choosing a language, starting work
+  in one, or setting up selected tools. Triggers: help me choose a language, pros and cons of,
+  language pitfalls, set up linting, strict mode, type checker, footguns, guardrails for, compare
+  languages.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Language guardrails
+
+## Operating mode
+
+In Claude Code with the plugin installed, hooks run configured checks under their availability
+and trust rules. In Claude.ai or without the plugin, these profiles provide guidance only.
 
 ## When to use
 - Starting work in a language, or adding one to a project.
@@ -25,29 +29,34 @@ metadata:
    ```
    git ls-files | sed 's/.*\.//' | sort | uniq -c | sort -rn | head
    ```
-2. Open `references/languages.md` and read the section for each one. Each section has
-   strengths, weaknesses, guardrails, per-edit checks, the formatter, and proof commands.
-3. Install the per-edit check tools that are missing. The hooks use a tool only if it is on PATH
-   or in `node_modules/.bin`. Without the tool, that check is silent.
-4. Turn on each language's strict settings in the project's config, as the guardrails say.
+2. Open `references/languages.md` and read the section for each one. Each section separates
+   guidance, per-edit checks, formatters, and proof commands.
+3. Select the per-edit checks the project will use. Built-in syntax checks have no external
+   executable requirement except PyYAML for YAML syntax. PATH tools run when available;
+   project-local tools and linters that load project configuration run only in a trusted project.
+   Unavailable or timed-out checks are reported as skipped; the hook reports when PyYAML is absent.
+4. Configure only the selected checks and their strict settings in the project config.
    For example: `"strict": true` in `tsconfig.json`; `set -euo pipefail` in shell scripts.
-5. Add the proof commands to `.sentinel/GOAL.md` as `verify:` lines.
-6. Write code that follows the guardrails. The hook shows the short card for a language the
-   first time you edit a file in it each session.
-7. When choosing a language, use `references/choosing.md`. Default to the language the project
+5. Run each selected check and confirm its result. Add project proof commands to an existing
+   `.sentinel/GOAL.md` without replacing agreed scope or proofs; create a contract only when none
+   exists.
+6. Write code with the selected guardrails in view. In Claude Code the hook shows a profile card
+   the first time a supported file type is edited in a session.
+7. When selecting a language, use `references/choosing.md`. Default to the language the project
    already uses.
 
 ## Why / learn
 Each language makes some defects impossible and others easy. Rust rules out data races but lets
 `unwrap` crash. Python reads well but checks types only if you ask. A guardrail is a tool setting
-or a habit that closes the easy defect. It works because it runs every time, not because someone
-remembers.
+or a habit that closes an easy defect. Claude applies habits during review; a selected tool check
+runs only when its tool is available and the hook's trust rules permit it.
 
 A strength needs guarding too. TypeScript's types only help while `any` stays out. Go's simple
-error values only help if you check them.
+error values only help if you check them. Claude selects and runs tools; a listed profile check
+does not run unless its availability and trust conditions hold.
 
-The profiles are data: `lib/languages.json`. The hooks, the reference, and the tests all read
-that one file, so they cannot drift apart.
+The profiles are data: `lib/languages.json`. The generator builds `references/languages.md` from
+that source, and a synchronization test detects output drift.
 
 ## Common mistakes
 - Adding a linter with its default, loose config → turn on the strict set named in the guardrails.
@@ -65,9 +74,9 @@ there, and point this skill at that copy. Your specifics then survive updates an
 own rather than in a cache you may not realise is disposable.
 
 ## References
-- references/languages.md: all 29 profiles with sources (generated from `lib/languages.json`)
-- references/choosing.md: how to choose a language for a job
-- references/your-environment.md: your stack and exceptions (fill in)
+- `references/languages.md`: all 29 profiles with sources (generated from `lib/languages.json`)
+- `references/choosing.md`: how to choose a language for a job
+- `references/your-environment.md`: your stack and exceptions (fill in)
 
 ## Scripts
 - (Claude Code only) `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" langs`: lists each language

@@ -3,32 +3,39 @@ name: project-atlas
 description: >-
   Builds and maintains three documents for a project in docs/atlas: a mind map of the goal,
   proof, languages, and structure; a living reference for architecture, decisions, and cited
-  sources; and a generated index of every document, heading, screenshot, citation, and footnote.
-  A script generates the map and index and fails on broken links, missing images, and footnotes
-  without a match. Use at project start, when structure or a decision changes, when adding
+  sources; and a generated index of atlas Markdown pages, images under `docs/atlas/assets/`, URLs,
+  and footnotes. A script generates the map and index and checks supported local links, images,
+  and footnotes; a reviewer checks outside URLs. Use at project start, when structure or a decision changes, when adding
   screenshots or sources, or before delivery. Triggers: mind map, architecture doc, living
   reference, citation index, index of screenshots, footnotes, project documentation, document the
   architecture, record this decision, check the links.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Project atlas
+
+## Operating mode
+
+In Claude Code with the plugin installed, the atlas script generates and checks the map and index.
+In Claude.ai or without the plugin, this skill provides documentation guidance only.
 
 ## When to use
 - At project start, right after the goal is written.
 - When you add or move a component, make a design decision, or cite a source.
 - When you take a screenshot that proves something.
-- Before delivery, to confirm every link, image, and footnote resolves.
+- Before delivery, to check supported local links, images, and footnotes; a reviewer checks outside URLs.
 - Not for: the goal itself → see `code-sentinel-skills:end-in-mind`.
 
 ## Do it
-1. Create the atlas (Claude Code only). This never overwrites text you wrote:
+1. Create or refresh generated atlas regions (Claude Code only). `init` creates missing files;
+   generated regions are refreshed without replacing handwritten text outside their markers:
    ```
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" init
    ```
    It writes `docs/atlas/MINDMAP.md`, `REFERENCE.md`, `INDEX.md`, and `assets/`.
-2. Fill in `REFERENCE.md`. `references/reference-guide.md` shows each section with an example.
+2. Fill in `REFERENCE.md`. The bundled `references/reference-guide.md` file (Claude Code only)
+   shows each section with an example.
    - **Architecture:** each part, what it owns, what it talks to. Add a Mermaid diagram.
    - **Decisions:** one table row per decision: date, decision, why, source.
    - **Sources:** cite every outside fact with a footnote: `claim.[^name]` and
@@ -41,12 +48,15 @@ metadata:
    ```
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" refresh
    ```
-6. Fix everything it reports. It exits 1 on a broken link, a missing image, a footnote used but
-   not defined, or a footnote defined but not used.
-7. Update `REFERENCE.md` in the same change as the code it describes. The Stop hook refreshes the
-   atlas and blocks on broken links or footnotes.
-8. Before delivery, run `check` (Claude Code only), then open each outside URL in the Citations
-   table once:
+6. Fix problems it reports (Claude Code only). It checks supported Markdown links and HTML `src`,
+   `href`, `poster`, `srcset`, and `data` attributes in atlas pages; broken local targets, missing
+   images, and unmatched footnotes fail the check. It masks display math beginning at a line start
+   or after Markdown quote/list prefixes, but scans inline `$...$` math, so link-looking text there
+   can be reported as a broken link. A reviewer checks URLs outside the project.
+7. Update `REFERENCE.md` in the same change as the code it describes. The trusted Stop hook
+   refreshes generated atlas regions and blocks on broken local links or footnotes.
+8. Before delivery, run `check` (Claude Code only), then have a reviewer open each outside URL in
+   the Citations table once:
    ```
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-atlas/scripts/atlas.py" check
    ```
@@ -57,14 +67,16 @@ from. Those live in people's heads and in chat logs, and both get lost. The atla
 to the code, where the next session reads them at start.
 
 The split is by who writes it. People and Claude write the reference, because judgment lives
-there. A script writes the map and the index, because counting files and listing footnotes is
-mechanical and a script does not forget. Generated text sits between marker comments, so a
-refresh never touches your words.
+there. A script writes the map and index, because listing project files and footnotes is
+mechanical. Generated text sits between marker comments; a refresh replaces those regions and
+leaves handwritten text outside them unchanged. The map labels its goal text as an excerpt and
+cuts it at a word boundary with an ellipsis.
 
-An index you must update by hand goes stale on the second edit. One that a script rebuilds, and a
-hook checks, stays true.
+Index source-file counts exclude the generated atlas blocks. `docs/atlas/assets/` is the
+documented location for screenshots and image targets.
 
-Inline `$...$` is not read as math; only a `$$` block at the start of a line or list item is.
+The link checker still scans inline `$...$` math, so link-looking text inside it can be reported.
+It masks display-math blocks beginning at a line start or after Markdown quote/list prefixes.
 
 ## Common mistakes
 - Editing inside the `atlas:begin` / `atlas:end` markers → the next refresh overwrites it. Write outside them.
@@ -94,6 +106,6 @@ own rather than in a cache you may not realise is disposable.
   exits 1 if any.
 - (Claude Code only) `... atlas.py check [dir]`: writes nothing; exits 1 if a block is stale or
   anything is broken.
-- Links it reads: Markdown links, images and reference definitions, and in HTML the `src`, `href`
+- Links it reads from Markdown pages outside `docs/atlas/assets/`: Markdown links, images and reference definitions, and in HTML the `src`, `href`
   and `poster` of any tag, the `srcset` of `img` and `source`, and the `data` of `object`. No
   other attribute is read.

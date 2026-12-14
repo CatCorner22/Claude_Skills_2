@@ -12,7 +12,10 @@
 
 ## Proof
 
-Every command must exit 0. The Stop hook runs each one before Claude may finish.
+Every command must exit 0. A trusted Claude Code Stop can run each command within its time budget.
+In an untrusted session, Claude runs each command with Bash under normal tool permissions; the
+hooks do not run the project's proof commands. A foreground Bash run counts only when its trimmed command
+matches a `verify:` line, its cwd is the governing project, and the response has no failure signal.
 
 - verify: `<test command>`
 - verify: `<lint or type-check command>`

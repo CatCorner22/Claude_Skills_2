@@ -6,6 +6,8 @@ Put these in `.sentinel/GOAL.md` as `- verify: \`command\`` lines. Each must exi
 
 - Run the narrowest test target that covers the change.
 - Put the full suite in CI and name it in the delivery note.
+- Commands in this table are examples, not installed checks. Confirm the executable, select the
+  checks for the project, and run each selected command before adding it to the goal.
 - `verify_timeout` in `.sentinel/config.json` sets the seconds allowed per command (default 300).
   All commands together must fit in the Stop hook's 560 seconds.
 
@@ -26,8 +28,8 @@ Put these in `.sentinel/GOAL.md` as `- verify: \`command\`` lines. Each must exi
 | Swift | `swift build`, `swift test`, `swiftlint` |
 | Ruby | `bundle exec rubocop`, `bundle exec rspec` |
 | PHP | `vendor/bin/phpstan analyse`, `vendor/bin/phpunit` |
-| Shell (Bash) | `shellcheck **/*.sh` |
-| PowerShell | `pwsh -c Invoke-ScriptAnalyzer -Recurse .` |
+| Shell (Bash) | `bash -O globstar -O nullglob -c 'files=(**/*.sh **/*.bash); ((${#files[@]})); shellcheck "${files[@]}"'` |
+| PowerShell | `pwsh -NoProfile -Command '$d = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error,Warning; if ($d.Count -gt 0) { Write-Output $d; exit 1 } else { exit 0 }'` |
 | SQL | `sqlfluff lint .` |
 | HTML | `npx html-validate .` |
 | CSS | `npx stylelint "**/*.css"` |

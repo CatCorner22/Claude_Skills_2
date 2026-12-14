@@ -2,6 +2,10 @@
 
 Generated from `lib/languages.json` by `sentinel.py langs --markdown`. Do not edit by hand.
 
+Runtime: Python 3.8 or later must be on PATH; without it, the hooks cannot enforce checks.
+Standard library only, except optional PyYAML for YAML syntax checks. Python 3.11 or later
+provides the built-in TOML parser; earlier versions skip TOML syntax checks.
+
 ## Contents
 
 - [Python](#python)
@@ -12,8 +16,8 @@ Generated from `lib/languages.json` by `sentinel.py langs --markdown`. Do not ed
 - [Java](#java)
 - [Kotlin](#kotlin)
 - [C#](#c)
-- [C](#c)
-- [C++](#c)
+- [C](#c-1)
+- [C++](#c-2)
 - [Swift](#swift)
 - [Ruby](#ruby)
 - [PHP](#php)
@@ -120,7 +124,7 @@ Files: `.ts`, `.tsx`, `.mts`, `.cts`
 **Guardrails**
 
 - Turn on `strict` and `noUncheckedIndexedAccess`.
-- Do not write `any`, `as`, or `!`; use `unknown` and narrow it.
+- Avoid unchecked assertions such as `value as User` and non-null assertions such as `value!`; use `unknown`, validate, and narrow it. Logical negation remains valid.
 - Parse outside data with a schema at the boundary.
 - Model states as discriminated unions and check them exhaustively with `never`.
 
@@ -203,7 +207,7 @@ Files: `.java`
 
 **Strengths**
 
-- Mature, stable, and backward compatible.
+- The Java platform has a six-month release cadence with designated long-term-support versions.
 - Strong static types and first-class tooling.
 - Fast, well-tuned run time.
 
@@ -373,7 +377,7 @@ Files: `.swift`
 
 **Guardrails**
 
-- No `!`, `try!`, or `as!`; use `guard let` and `do/catch`.
+- Avoid forced unwraps (`value!`), forced casts (`value as! User`), and forced `try!`; logical negation remains valid. Prefer `guard let`, conditional casts, and `do/catch`.
 - Use `[weak self]` in escaping closures that capture `self`.
 - Prefer structs and `let`.
 
@@ -423,7 +427,7 @@ Files: `.php`
 **Strengths**
 
 - Simple to deploy; runs on almost any host.
-- Mature frameworks: Laravel and Symfony.
+- Laravel and Symfony provide routing, dependency injection, and test tooling.
 - Fast request-per-process model with no shared state.
 
 **Weaknesses**
@@ -437,7 +441,7 @@ Files: `.php`
 - Start each file with `declare(strict_types=1);`.
 - Use `===`; type every parameter and return.
 - Use prepared statements; escape all output.
-- Run PHPStan at a high level.
+- Recommendation: configure PHPStan level 6 or higher in `phpstan.neon` and run it in CI.
 
 **Per-edit checks:** `php` (syntax)
 
@@ -453,13 +457,13 @@ Files: `.sh`, `.bash`
 
 **Strengths**
 
-- Already installed everywhere.
+- Availability depends on the host; check for Bash before choosing it.
 - Best glue for running and piping other programs.
 
 **Weaknesses**
 
 - Unquoted variables split on spaces and expand globs.
-- Errors are ignored by default; scripts run on after a failure.
+- A failed command does not stop the script unless it is configured to exit on error.
 - No real data types; hard to test.
 - Behavior differs between shells.
 
@@ -469,13 +473,13 @@ Files: `.sh`, `.bash`
 - Quote every expansion: `"$var"`, `"$@"`.
 - Use `[[ ]]` and `$(...)`, never backticks.
 - Keep ShellCheck clean.
-- Past about 100 lines, move to a real language.
+- Recommendation: near 100 lines, compare a rewrite in Python or another testable language against the shell toolchain cost.
 
 **Per-edit checks:** `bash` (syntax), `shellcheck` (lint)
 
 **Formatter at stop:** none
 
-**Proof commands to put in GOAL.md:** `shellcheck **/*.sh`
+**Proof commands to put in GOAL.md:** `bash -O globstar -O nullglob -c 'files=(**/*.sh **/*.bash); ((${#files[@]})); shellcheck "${files[@]}"'`
 
 **Sources:** <https://www.shellcheck.net/wiki/>, <https://google.github.io/styleguide/shellguide.html>, <https://www.gnu.org/software/bash/manual/bash.html#The-Set-Builtin>
 
@@ -503,7 +507,7 @@ Files: `.ps1`, `.psm1`, `.psd1`
 
 **Formatter at stop:** none
 
-**Proof commands to put in GOAL.md:** `pwsh -c Invoke-ScriptAnalyzer -Recurse .`
+**Proof commands to put in GOAL.md:** `pwsh -NoProfile -Command '$d = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error,Warning; if ($d.Count -gt 0) { Write-Output $d; exit 1 } else { exit 0 }'`
 
 **Sources:** <https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/overview>, <https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/set-strictmode>
 
@@ -545,7 +549,7 @@ Files: `.html`, `.htm`
 **Strengths**
 
 - Universal and forgiving.
-- Semantic elements give accessibility for free.
+- Semantic elements expose structure to assistive technology; test keyboard use and accessibility with the project's chosen checks.
 
 **Weaknesses**
 
@@ -649,7 +653,7 @@ Files: `.yaml`, `.yml`
 - Validate against the tool's schema.
 - Keep yamllint clean.
 
-**Per-edit checks:** `built-in yaml` (syntax), `yamllint` (lint)
+**Per-edit checks:** `optional PyYAML` (syntax), `yamllint` (lint)
 
 **Formatter at stop:** none
 
@@ -673,10 +677,10 @@ Files: `.toml`
 
 **Guardrails**
 
-- Keep nesting shallow.
+- Recommendation: agree a maximum table nesting depth and enforce it in project review or lint configuration.
 - Define each table once.
 
-**Per-edit checks:** `built-in toml` (syntax)
+**Per-edit checks:** `Python 3.11+ with built-in tomllib` (syntax)
 
 **Formatter at stop:** none
 

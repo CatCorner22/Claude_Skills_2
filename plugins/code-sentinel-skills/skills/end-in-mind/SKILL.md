@@ -9,10 +9,15 @@ description: >-
   begin with the end in mind, define the goal, what does done look like, definition of done,
   goal contract, write GOAL.md, keep the end state in view, forest not trees, are we on track.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # End in mind
+
+## Operating mode
+
+In Claude Code with the plugin installed, the hooks can load `.sentinel/GOAL.md` and enforce
+proofs in a trusted session. In Claude.ai or without the plugin, this skill is guidance only.
 
 ## When to use
 - Before the first code edit of a task.
@@ -22,12 +27,14 @@ metadata:
   Project documents → see `code-sentinel-skills:project-atlas`.
 
 ## Do it
-1. Read the request. Read the code it touches. If `docs/atlas/REFERENCE.md` exists, read it.
-2. Copy the template into the project (Claude Code only):
+1. Read the request and the code it touches. Read an existing `.sentinel/GOAL.md` and preserve
+   its agreed scope and proof commands. If `docs/atlas/REFERENCE.md` exists, read it.
+2. If no `.sentinel/GOAL.md` exists, create it from the template (Claude Code only):
    ```
    mkdir -p .sentinel
    cp "${CLAUDE_PLUGIN_ROOT}/skills/end-in-mind/assets/GOAL.template.md" .sentinel/GOAL.md
    ```
+   For an existing contract, update its relevant lines without replacing agreed scope or proofs.
 3. Fill in every section. Follow these rules:
    - **Goal:** one sentence a user could check by looking.
    - **Done when:** each line is a pass or fail check. Cut any line that needs a judgment call.
@@ -40,15 +47,17 @@ metadata:
    different work.
 6. Before each action, ask one question: "Does this move a done-when line toward pass?" If not,
    drop it or write it under "Also noticed" for later.
-7. When the request changes, change GOAL.md first, then the code.
+7. When the request changes, update the existing GOAL.md first, then the code.
 
 ## Why / learn
 A model writes one token at a time. It sees the line in front of it well and the end state poorly.
 A written goal with runnable proof gives the end state the same weight as the current line, on
-every turn. The hooks reload GOAL.md at session start and after each context compaction, so the
-goal survives a long session. The Stop hook does not take Claude's word that the tests pass. In
-a project the user trusted (`/code-sentinel-skills:trust`), it runs the proof commands itself.
-In any other project it counts only a Bash run of the exact command that exited 0.
+every turn. At session start, a trusted Claude Code session receives an excerpt from GOAL.md;
+an untrusted session receives a pointer to `.sentinel/GOAL.md` as project data. Trust added during
+a session applies to the next session. A trusted Stop can run outstanding proofs within its time
+budget. In an untrusted session, Claude runs proofs with Bash under normal tool permissions; the
+hooks do not run the project's proof commands. A foreground Bash run updates proof state only when its trimmed
+command matches a `verify:` line, its cwd is the governing project, and the response has no failure signal.
 
 A proof command beats a prose rule. "Tests pass" is a claim. `pytest -q` exiting 0 is a fact.
 
@@ -58,6 +67,8 @@ A proof command beats a prose rule. "Tests pass" is a claim. `pytest -q` exiting
 - A proof command that is slow → keep all proof under 5 minutes in total. The Stop hook has 560
   seconds for everything, and blocks with "ran out of time" past that.
 - Editing a proof command to make it pass → fix the code; tell the user if the check is wrong.
+- Replacing an existing goal with a blank template → update the existing contract and preserve its
+  agreed scope and proof commands.
 - Leaving GOAL.md stale after the request changes → update it first.
 
 ## Tailor to your environment

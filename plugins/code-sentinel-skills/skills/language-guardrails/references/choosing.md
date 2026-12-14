@@ -19,14 +19,14 @@ When the choice is open, match the job to the strength:
 | iOS, macOS | Swift | Platform default | Force unwrap |
 | Enterprise back end on the JVM | Java or Kotlin | Ecosystem and hiring | Null handling |
 | Windows or Unity | C# | Platform fit | Nullable off |
-| Glue under 100 lines | Shell | Already there | Quoting, `set -euo pipefail` |
-| Glue over 100 lines | Python | Testable | |
+| Short glue in a project with Bash | Shell | Reuses the project's shell tools | Quoting, `set -euo pipefail` |
+| Glue that needs extensive branching or tests | Python | Clearer unit testing and data structures | Types, reproducibility |
 | Infrastructure | Terraform | Plan before apply | State and destroy |
 | Many concurrent connections, uptime | Elixir or Go | Process model | Elixir: types |
 
 Then check three things before you commit:
 1. Can the team that owns it read and fix it?
-2. Does a mature library exist for the hard part?
+2. For the hard part, compare the candidate library's support policy, release history, docs, and feature coverage; agree the minimum in the project.
 3. Can you run its linter and tests in CI today?
 
 See `languages.md` for each language's full profile and sources.

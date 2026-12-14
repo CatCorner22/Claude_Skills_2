@@ -103,7 +103,7 @@ VERIFY = re.compile(
 
 MINDMAP = """# Mind map
 
-The whole project on one page. Read it before you change structure.
+A compact outline of project files. Goal text is a word-boundary excerpt with an ellipsis.
 
 <!-- atlas:begin mindmap -->
 <!-- atlas:end mindmap -->
@@ -140,7 +140,9 @@ Name each part, what it owns, and what it talks to.
 """
 INDEX = """# Index
 
-Every document, heading, screenshot, citation, and footnote in the atlas. Generated; do not edit by hand.
+Markdown pages under `docs/atlas/`, excluding `assets/`, with their headings and handwritten
+source-line counts. Generated blocks are not counted. The index also lists image targets and files
+under `assets/`, URLs, and footnotes from those pages. Outside URLs need a separate review.
 
 <!-- atlas:begin index -->
 <!-- atlas:end index -->
@@ -220,6 +222,17 @@ def goal(root):
     ]
 
 
+def excerpt(text, limit=90):
+    if len(text) <= limit:
+        return text
+    end = text.rfind(" ", 0, limit)
+    return text[: end if end > 0 else limit].rstrip() + "…"
+
+
+def count_label(count):
+    return f"{count} file" if count == 1 else f"{count} files"
+
+
 def mindmap(root, files):
     summary, proofs = goal(root)
     langs = Counter(filter(None, map(lang_of, files)))
@@ -231,17 +244,17 @@ def mindmap(root, files):
         "```mermaid",
         "mindmap",
         f"  root(({clean(root.name)}))",
-        "    Goal",
-        f"      {clean(summary)[:90]}",
+        "    Goal excerpt",
+        f"      {excerpt(clean(summary))}",
         "    Proof",
         *[f"      {clean(p)}" for p in proofs or ["none yet"]],
         "    Languages",
-        *[f"      {clean(n)}: {c} files" for n, c in langs.most_common(8) or [("none", 0)]],
+        *[f"      {clean(n)}: {count_label(c)}" for n, c in langs.most_common(8) or [("none", 0)]],
         "    Structure",
     ]
     for top in sorted(tree)[:14]:
         out.append(f"      {clean(top)}/")
-        out += [f"        {clean(sub)}/: {n} files" for sub, n in tree[top].most_common(6) if sub != "."]
+        out += [f"        {clean(sub)}/: {count_label(n)}" for sub, n in tree[top].most_common(6) if sub != "."]
     return "\n".join([*out, "    Atlas", "      REFERENCE.md", "      INDEX.md", "```"])
 
 
@@ -585,7 +598,7 @@ def table(title, header, rows):
 def index(atlas):
     docs, heads, shots, cites, foots, problems = scan(atlas)
     out = [
-        *table("Documents", "| Document | Headings | Lines |", docs),
+        *table("Documents", "| Document | Headings | Handwritten source lines |", docs),
         *table("Screenshots and images", "| Image | Caption | Used in |", shots),
         *table("Citations", "| URL | Where |", cites),
         *table("Footnotes", "| Footnote | Defined in | Uses | Text |", foots),
