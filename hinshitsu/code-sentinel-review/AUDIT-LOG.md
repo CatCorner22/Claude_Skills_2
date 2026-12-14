@@ -3151,3 +3151,12 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - F-216: `README.md` names `PostToolUseFailure` (`bash-failed`), says that a matching `post-bash` that reports a failure is not counted and leaves earlier proofs as they were, and names the `CLAUDE_PLUGIN_DATA` case for the folder prompt.
   - F-208, F-209, F-217: no code change; proposed as KNOWN LIMITS for the USER (message of 2026-12-14T19:23:06Z). `README.md` states the placeholder forms that pass and the ones that may be refused, and that inline `$...$` is not math. If the USER does not accept, they are reopened.
   - Each code repair gets a test that fails at `864507c`. Version 0.6.7.
+
+### E-282 · 2026-12-14T19:27:39Z · AUDIT · orchestrator
+
+- Report of SUB-AGENT `65306364a46c444fa5b7d6bf466d2f46` (LAUNCH E-278), saved as received without its attachment lines: `audits/S8-recipient-stability-E-278.md`. Commit examined: `864507c`.
+- Recipient-side verification: fresh install from `README.md` in 2 empty home folders; the installed copy's hooks answered the 6 events. Stability 1 to 4 ran 2 times each with the same result. The 6 commands of C9 ran 2 times each. C10b: UNVERIFIED, no Claude login.
+- New FINDINGS (role: recipient-side verification AUDITOR; report path above; numbers are the report's):
+  - F-218 · BLOCKER · `skills/end-in-mind/SKILL.md`, `skills/project-atlas/SKILL.md`, `skills/language-guardrails/SKILL.md` · steps that need the plugin's files do not say "Claude Code only" · C10a (1).
+  - F-219 · DEFECT · `README.md` `## Trust` · `python3 lib/sentinel.py status <project>` does not exist in a RECIPIENT's project · C10a, rule 12.2 (2).
+- Repair: added to the E-281 batch; plan: label each such step; give the installed path in `README.md`.
