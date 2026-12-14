@@ -4,7 +4,8 @@
 Usage: atlas.py init    [project_dir]   create docs/atlas/ (never overwrites your text)
        atlas.py refresh [project_dir]   rebuild the generated blocks
        atlas.py check   [project_dir]   exit 1 if a block is stale or a link, image, or footnote is broken
-Add --no-git to list files without running git (the stop hook does, in a project the user has not trusted).
+Add --no-git to run no git: the mind map, which lists the files git tracks, is then left as it is
+(the stop hook does this in a project the user has not trusted).
 Stdlib only. Generated text lives between `<!-- atlas:begin NAME -->` and `<!-- atlas:end NAME -->`.
 """
 import json
@@ -21,7 +22,8 @@ except OSError:  # the skill was copied out of the plugin: fall back to file suf
     LANGS = {}
 SKIP = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", "target", ".next", ".sentinel"}
 IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
-FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+FENCE = re.compile(r" *(`{3,}|~{3,})(.*)")
+LIST_ITEM = re.compile(r" *(?:[-*+]|\d+[.)]) ")
 URL = re.compile(r"https?://[^\s<>)\]\"'`]+")
 LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 FOOT_DEF = re.compile(r"^\[\^([^\]]+)\]:\s*(.*)$", re.MULTILINE)
@@ -75,9 +77,9 @@ Every document, heading, screenshot, citation, and footnote in the atlas. Genera
 """
 
 
-def project_files(root, use_git=True):
+def project_files(root):
     try:  # `-c`: a repository's own configuration must not make git run a program
-        done = use_git and subprocess.run(
+        done = subprocess.run(
             ["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "ls-files", "-co",
              "--exclude-standard"], cwd=root, capture_output=True, text=True, check=False)
     except OSError:  # no git on this machine
@@ -131,14 +133,22 @@ def mindmap(root, files):
 
 def prose(text):
     """Blank out fenced code so examples are not indexed as real links or footnotes."""
-    out, fence = [], None
+    out, fence, item, bullet = [], None, 0, None  # bullet: indent of the list item we may be inside
     for line in text.split("\n"):
         hit = FENCE.match(line)
-        if fence is None and hit and not (hit.group(1)[0] == "`" and "`" in hit.group(2)):
-            fence = hit.group(1)
+        indent = len(line) - len(line.lstrip(" "))
+        if fence and line.strip() and indent < item:
+            fence = None  # the list item that held the fence ended, and so did the fence
+        if fence is None and hit and (indent < 4 or bullet is not None) \
+                and not (hit.group(1)[0] == "`" and "`" in hit.group(2)):
+            fence, item = hit.group(1), bullet + 1 if bullet is not None and indent > bullet else 0
         elif fence and hit and hit.group(1).startswith(fence) and not hit.group(2).strip():
             fence = None  # closed by the same character, at least as many, and nothing after
         elif fence is None:
+            if LIST_ITEM.match(line):
+                bullet = indent
+            elif line.strip() and bullet is not None and indent <= bullet:
+                bullet = None
             out.append(line)
             continue
         out.append("")
@@ -211,8 +221,8 @@ def put(text, name, body):
 def build(root, use_git=True):
     """Return ({path: new_text}, problems) without writing."""
     atlas = root / "docs" / "atlas"
-    new = {atlas / "MINDMAP.md": put((atlas / "MINDMAP.md").read_text(encoding="utf-8"), "mindmap",
-                                     mindmap(root, project_files(root, use_git)))}
+    old = (atlas / "MINDMAP.md").read_text(encoding="utf-8")
+    new = {atlas / "MINDMAP.md": put(old, "mindmap", mindmap(root, project_files(root))) if use_git else old}
     body, problems = index(atlas)
     new[atlas / "INDEX.md"] = put((atlas / "INDEX.md").read_text(encoding="utf-8"), "index", body)
     return new, problems

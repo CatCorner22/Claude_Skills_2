@@ -22,6 +22,8 @@
 | PostToolUseFailure | `Bash` | `bash-failed` | 5 s |
 | Stop | all | `stop` | 600 s |
 
+The slash commands trust and untrust act on the same project the hooks pick.
+
 Each handler is `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" hook <name>`. It needs Python 3.8
 or later and no packages (3.11 for the TOML check). A handler that crashes exits 1, which Claude Code treats as non-blocking.
 Each handler stops its own work before its timeout, so it always answers: the Stop handler allows itself 560 s.
@@ -83,7 +85,7 @@ The gate runs when the session made an edit or ran a Bash command. In order:
    ran in the foreground to the end. A Bash command that fails makes earlier proof stale.
 4. Refresh `docs/atlas/` if it holds `MINDMAP.md` and `INDEX.md`, and fail on a broken link,
    image, footnote, or missing generated block, or when the refresh cannot finish. In a project
-   that is not trusted the refresh does not run `git`.
+   that is not trusted the refresh does not run `git`, so it leaves the mind map as it is.
 
 The project is the nearest folder at or above Claude's working folder that has `.sentinel/`.
 A per-file check that times out is reported to the user as not run.

@@ -39,7 +39,6 @@ deadline = START + 20
 WAITING = re.compile(r"^\s*WAITING ON USER:")
 # Matched after quotes and backslashes are removed, so `"trust"` and `tr\ust` do not slip past.
 TRUST_CMD = re.compile(r"\.config/code-sentinel|code-sentinel\S*trust|sentinel\S*\s+(?:\S+\s+)*?(?:un)?trust\b|trust\.json")
-BACKGROUND = re.compile(r"\b(?:moved to|running in) the background\b")
 ERROR_KEYS = ("error", "is_error", "isError")
 
 # Characters that are invisible in a diff and never belong in source.
@@ -302,7 +301,9 @@ def protected(text, key):
             i = guard(i, template_end(text, i))
         elif (char == "/" and key in ("javascript", "typescript") and text[i + 1:i + 2] not in ("/", "*")
               and REGEX_AHEAD.search(text, max(text.rfind("\n", 0, i) + 1, i - 40), i)):
-            i = guard(text.rfind("\n", 0, i) + 1, text.find("\n", i) % (size + 1))  # the whole line
+            begin, end = text.rfind("\n", 0, i) + 1, text.find("\n", i) % (size + 1)
+            # The whole line; and the rest of the file when a template may open on it and run on.
+            i = guard(begin, size if "`" in text[begin:end] else end)
         elif char == '"' and key == "csharp" and text[max(i - 2, 0):i].endswith("@") | (text[max(i - 2, 0):i] == "@$"):
             j = i + 1  # verbatim string: `\` is a plain character and `""` is a quote
             while j < size and (text[j] != '"' or text.startswith('""', j)):
@@ -732,8 +733,7 @@ def post_bash(ev, cwd, state, cfg):
     finished = (not ti.get("run_in_background") and isinstance(response, dict)
                 and not response.get("interrupted") and not response.get("backgroundTaskId")
                 and not any(response.get(key) for key in ERROR_KEYS)
-                and not any(response.get(key) for key in ("exitCode", "exit_code", "returncode"))
-                and not BACKGROUND.search(f"{response.get('stdout')} {response.get('stderr')}"[:4000]))
+                and not any(response.get(key) for key in ("exitCode", "exit_code", "returncode")))
     proved = [verify for verify in goal(cwd)[1] if verify.strip() == cmd]
     if not proved or not state["edits"]:
         state["edits"] += 1  # any other command may have changed files: earlier proof is stale
@@ -742,14 +742,24 @@ def post_bash(ev, cwd, state, cfg):
 
 
 def rust_edition(path, cwd):
-    """The edition of the crate a file is in, from the nearest Cargo.toml; 2021 when none says."""
+    """The edition of the package a file is in, as Cargo reads it; 2021 when no Cargo.toml says."""
+    want = "package"  # then "workspace.package", once the package says it inherits
     for folder in Path(path).resolve().parents:
         try:
-            crate = (folder / "Cargo.toml").read_text(encoding="utf-8")
+            lines = (folder / "Cargo.toml").read_text(encoding="utf-8").splitlines()
         except OSError:
-            crate = ""
-        if hit := re.search(r'^edition\s*=\s*"(\d{4})"', crate, re.MULTILINE):
-            return hit.group(1)
+            lines = []
+        section, sections = "", set()
+        for line in lines:
+            if head := re.match(r"\s*\[([^\]]+)\]", line):
+                section = head.group(1).strip()
+                sections.add(section)
+            elif section == want and (hit := re.match(r'\s*edition\s*=\s*"(\d{4})"', line)):
+                return hit.group(1)
+            elif section == want == "package" and re.match(r"\s*edition(\.workspace\s*=|\s*=\s*\{)", line):
+                want = "workspace.package"
+        if want == "package" and "package" in sections:
+            return "2015"  # Cargo's edition for a package that names none
         if folder == Path(cwd).resolve():
             break
     return "2021"
@@ -956,7 +966,8 @@ def main(argv):
             f"{k}: {', '.join(v['exts'] + v.get('names', []))}" for k, v in LANGS.items()), end="")
         return 0
     if argv[:1] in (["status"], ["trust"], ["untrust"]):
-        cwd = str(Path(argv[1] if argv[1:] and argv[1] else os.getcwd()).resolve())
+        # No folder given: the project the hooks would pick from here, so trust and the gate agree.
+        cwd = str(Path(argv[1] if argv[1:] and argv[1] else project_dir({"cwd": os.getcwd()})).resolve())
         if argv[0] != "status":
             set_trust(cwd, argv[0] == "trust")
             print(f"code-sentinel: {cwd} is {'now trusted' if argv[0] == 'trust' else 'no longer trusted'}.")

@@ -14,14 +14,18 @@ graph LR
   LANG -->|strengths, weaknesses, guardrails| LMD["skills/language-guardrails/references/languages.md"]
   GOAL[".sentinel/GOAL.md"] -->|goal sentence and verify commands| SEN
   GOAL -->|goal sentence and verify commands| ATL
-  CFG[".sentinel/config.json"] -->|autoformat, max_blocks, verify_timeout| SEN
+  CFG[".sentinel/config.json"] -->|autoformat, fix_chars, max_blocks, verify_timeout| SEN
+  TR["~/.config/code-sentinel/trust.json"] -->|which projects may have their commands run| SEN
+  CMD["commands/trust.md and untrust.md"] -->|the USER's trust and untrust| TR
+  ST["session state file"] -->|edits, files, proof passed, block count| SEN
+  GIT["git"] -->|list of project files| ATL
   ATL -->|exit code of refresh| SEN
   TOOLS["external linters and formatters"] -->|exit code and findings text| SEN
   SEN -->|behavior the tests assert| TST["tests/test_sentinel.py"]
   ATL -->|behavior the tests assert| TST
   SEN -->|behavior the words describe| SK["4 SKILL.md files, README.md, docs/atlas/REFERENCE.md"]
   ATL -->|generated blocks| ADOC["docs/atlas/MINDMAP.md and INDEX.md"]
-  PJ[".claude-plugin/plugin.json"] -->|plugin name and version| MK[".claude-plugin/marketplace.json and docs/SKILLS.md"]
+  PJ[".claude-plugin/plugin.json"] -->|plugin name| MK[".claude-plugin/marketplace.json and docs/SKILLS.md"]
 ```
 
 ## Edge list
@@ -36,14 +40,18 @@ graph LR
 | lib/languages.json | skills/language-guardrails/references/languages.md | strengths, weaknesses, guardrails | `sentinel.py langs` output differs from the file |
 | .sentinel/GOAL.md | lib/sentinel.py | goal sentence and verify commands | the 2 `goal()` functions read different commands from 1 file |
 | .sentinel/GOAL.md | skills/project-atlas/scripts/atlas.py | goal sentence and verify commands | same as the row above |
-| .sentinel/config.json | lib/sentinel.py | autoformat, max_blocks, verify_timeout | an invalid file crashes the hook |
+| .sentinel/config.json | lib/sentinel.py | autoformat, fix_chars, max_blocks, verify_timeout | an invalid file crashes the hook |
+| ~/.config/code-sentinel/trust.json | lib/sentinel.py | which projects may have their commands run | a write reaches it with no prompt to the USER, or a changed `verify:` line keeps trust |
+| commands/trust.md and untrust.md | ~/.config/code-sentinel/trust.json | the USER's trust and untrust | Claude can start either command |
+| session state file | lib/sentinel.py | edits, files, proof passed, block count | 2 hooks at 1 time lose a count |
+| git | skills/project-atlas/scripts/atlas.py | list of project files | git is absent and the script crashes, or git runs a program the project names |
 | skills/project-atlas/scripts/atlas.py | lib/sentinel.py | exit code of refresh | refresh exits non-zero on a sound atlas, or 0 on a broken one |
 | external linters and formatters | lib/sentinel.py | exit code and findings text | a tool's output form changes so that no line holds a place |
 | lib/sentinel.py | tests/test_sentinel.py | behavior the tests assert | a test fails |
 | skills/project-atlas/scripts/atlas.py | tests/test_sentinel.py | behavior the tests assert | a test fails |
 | lib/sentinel.py | 4 SKILL.md files, README.md, docs/atlas/REFERENCE.md | behavior the words describe | a sentence states behavior the code does not have |
 | skills/project-atlas/scripts/atlas.py | docs/atlas/MINDMAP.md and INDEX.md | generated blocks | `atlas.py check` exits 1 |
-| .claude-plugin/plugin.json | .claude-plugin/marketplace.json and docs/SKILLS.md | plugin name and version | `bash scripts/validate.sh` fails |
+| .claude-plugin/plugin.json | .claude-plugin/marketplace.json and docs/SKILLS.md | plugin name | `bash scripts/validate.sh` fails |
 
 ## Nodes outside the DELIVERABLE
 

@@ -5,6 +5,6 @@ disable-model-invocation: true
 
 The user ran the untrust command for this project. Its result:
 
-!`python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" untrust "${CLAUDE_PROJECT_DIR}"`
+!`python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" untrust`
 
 Report the result above to the user in 1 line.

@@ -427,10 +427,16 @@ class Stop(Project):
         self.assertEqual(self.hook("stop")["decision"], "block")
         self.assertIn("PostToolUseFailure", HOOKS_JSON["hooks"])
 
+    def test_a_proof_whose_own_output_mentions_the_background_still_counts(self):
+        self.goal("true", trust=False)
+        self.write("a.py", "x = 1\n")
+        self.bash("true", stdout="test_worker ... running in the background ... ok")
+        self.assertIsNone(self.hook("stop"))
+
     def test_a_response_that_reports_an_error_is_no_proof(self):
         self.goal("true", trust=False)
         for extra in ({"is_error": True}, {"exitCode": 1}, {"isError": True}, {"error": "Exit code 1"},
-                      {"stdout": "Command was moved to the background"}):
+                      {"interrupted": True}, {"backgroundTaskId": "b1"}):
             self.write("a.py", "x = 1\n")
             self.bash("true", **extra)
             self.assertEqual(self.hook("stop")["decision"], "block", extra)
@@ -485,6 +491,7 @@ class Stop(Project):
         subprocess.run([sys.executable, str(ATLAS), "init", str(self.cwd)], check=True, capture_output=True)
         state = {**sentinel.load_state(self.cwd, "t"), "edits": 1}
         with mock.patch.dict(os.environ, {"HOME": self.env["HOME"]}), \
+                mock.patch.object(sentinel, "deadline", time.monotonic() + 500), \
                 mock.patch.object(sentinel, "run", return_value=(None, "timed out after 60s")):
             out = sentinel.stop({}, str(self.cwd), state, dict(sentinel.DEFAULTS))
         self.assertEqual(out["decision"], "block")
@@ -509,6 +516,7 @@ class Stop(Project):
         self.assertIn("a.py", self.hook("stop")["reason"])
 
     def test_atlas_refreshes_and_broken_link_blocks(self):
+        self.goal("true")
         subprocess.run([sys.executable, str(ATLAS), "init", str(self.cwd)], check=True, capture_output=True)
         self.write("a.py", "x = 1\n")
         self.assertIsNone(self.hook("stop"))
@@ -619,6 +627,8 @@ class Engine(Project):
                           ("javascript", "const a = <p>don't\u00a0break</p>;\nconst b = <b>it's\u200b</b>;\n")):
             with self.subTest(text=text):
                 self.assertEqual(whole(text, key), text)
+        text = 'const r = /x/.test(s) ? `a\u00a0\n` : `b\n\u200bc`;\nconst t = "\u00a0";  \n'
+        self.assertEqual(whole(text, "javascript"), text)  # a template that opens on a regex line and runs on
         self.assertEqual(whole("const a = b / c;  \nconst d = 1;\u00a0\n", "javascript"), "const a = b / c;\nconst d = 1;\n")
         self.assertEqual(whole("a: 1  \n", "yaml"), "a: 1\n")
 
@@ -632,7 +642,13 @@ class Engine(Project):
         (self.cwd / "Cargo.toml").write_text('[package]\nname = "a"\nedition = "2018"\n')
         self.assertEqual(sentinel.rust_edition(str(self.cwd / "src" / "a.rs"), str(self.cwd)), "2018")
         (self.cwd / "Cargo.toml").write_text('[package]\nname = "a"\n')
-        self.assertEqual(sentinel.rust_edition(str(self.cwd / "src" / "a.rs"), str(self.cwd)), "2021")
+        self.assertEqual(sentinel.rust_edition(str(self.cwd / "src" / "a.rs"), str(self.cwd)), "2015")
+        (self.cwd / "Cargo.toml").write_text(
+            '[workspace.package]\nedition = "2018"\n[package]\nname = "a"\nedition = "2024"\n')
+        self.assertEqual(sentinel.rust_edition(str(self.cwd / "src" / "a.rs"), str(self.cwd)), "2024")
+        (self.cwd / "m").mkdir()
+        (self.cwd / "m" / "Cargo.toml").write_text('[package]\nname = "m"\nedition.workspace = true\n')
+        self.assertEqual(sentinel.rust_edition(str(self.cwd / "m" / "src" / "a.rs"), str(self.cwd)), "2018")
 
     def test_baseline_excuses_one_copy_and_never_hides_new_findings(self):
         real = sentinel.check_file
@@ -709,9 +725,9 @@ class Engine(Project):
 
 
 class Atlas(Project):
-    def run_atlas(self, cmd):
-        return subprocess.run([sys.executable, str(ATLAS), cmd, str(self.cwd)], capture_output=True, text=True,
-                              check=False)
+    def run_atlas(self, cmd, *more):
+        return subprocess.run([sys.executable, str(ATLAS), cmd, str(self.cwd), *more], capture_output=True,
+                              text=True, check=False)
 
     def test_init_is_idempotent_and_check_passes(self):
         self.assertEqual(self.run_atlas("init").returncode, 0)
@@ -759,6 +775,31 @@ class Atlas(Project):
         self.run_atlas("refresh")
         done = self.run_atlas("check")
         self.assertEqual((done.returncode, done.stderr), (0, ""))
+        with open(self.cwd / "docs/atlas/REFERENCE.md", "a") as ref:
+            ref.write("\n- item\n\n  ```\n  never closed\n\nAfter the list: [gone](gone4.md)\n")
+        self.assertIn("gone4.md", self.run_atlas("check").stderr)
+
+    def test_a_refresh_with_no_git_leaves_the_mind_map_for_git_to_judge(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.cwd, check=True)
+        (self.cwd / ".gitignore").write_text("ignored/\n")
+        (self.cwd / "ignored").mkdir()
+        (self.cwd / "ignored" / "a.py").write_text("x = 1\n")
+        self.run_atlas("init")
+        self.assertEqual(self.run_atlas("refresh", "--no-git").returncode, 0)
+        done = self.run_atlas("check")
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+
+    def test_trust_with_no_folder_picks_the_project_the_hooks_pick(self):
+        self.goal("true", trust=False)
+        tree = self.cwd / "wt"
+        (tree / ".sentinel").mkdir(parents=True)
+        (tree / ".sentinel" / "GOAL.md").write_text("- verify: `true`\n")
+        for verb, word in (("trust", "yes"), ("untrust", "no")):
+            done = subprocess.run([sys.executable, str(SENTINEL), verb], cwd=tree, env=self.env, text=True,
+                                  capture_output=True, check=True)
+            self.assertIn(str(tree), done.stdout.splitlines()[0])
+            self.assertIn(f"trusted: {word}", self.cli("status", str(tree)))
+            self.assertIn("trusted: no", self.cli("status", str(self.cwd)))
 
     def test_no_git_and_half_an_atlas_give_no_traceback(self):
         (self.cwd / "a.py").write_text("x = 1\n")
