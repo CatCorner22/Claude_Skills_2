@@ -2438,3 +2438,26 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Lens: trust and controls
 - Work unit: WU-1
 - Change: Correction of E-214, first item. The repository's `.gitignore` (line 70, `*.gz`) keeps the archive out of the commit, so the path E-214 names, `evidence/WU1-reaudit-2-F104-F125-E-189-raw-outputs.tar.gz`, is not in the repository. The archive was unpacked with `tar xzf`, with no file changed, into `evidence/WU1-reaudit-2-F104-F125-E-189-raw/`: 43 files, the AUDITOR's probe scripts (`*.py`) and their outputs (`out_*.txt`, `third_*.txt`, `suite_*.txt`). That folder is the saved copy. The time of E-214 and of E-198 to E-213 is the output of `date -u` at the moment they were appended.
+
+### E-216 · 2026-12-14T14:55:11Z · TRACE · builder
+
+- Lens: structural integrity; trust and controls
+- Work unit: WU-1
+- Change: Plan, written before the edits, for the reports of E-188 and E-189 (F-126 to F-147, and F-95, F-103, F-104, F-50, F-64, F-66, F-90, F-111 to F-114, F-116, F-119, F-120, F-122, F-124, F-125 that still reproduce by variation).
+  - F-132, F-134, F-136, F-50, F-112 (placeholders): drop the 1 large pattern. Read the text line by line; skip a line over 200 characters; take the comment of the line by the comment marks of the file's language; refuse only (a) a comment made of nothing but an elision mark (`...`, wrapping brackets) and words of a closed list that name what was left out, (b) "rest of the <noun>" followed by "here", "unchanged", "remains the same" and the like, with no mark, (c) "<other|existing|your> <noun> (go|goes) here", (d) a `snip` line, (e) a comment that is only an ellipsis and is the last line of its block. A comment with any word outside the list is sound. `README.md` lists the forms. Known cost, stated to the USER: `// existing code unchanged` (F-50 calls it sound, the AUDITOR of E-189 calls it a stub) passes.
+  - F-133, F-107: `/*` scan without a slice per comment; `template_end` without recursion; time the AUDITOR's texts.
+  - F-128, F-104 (the deviation of E-186): withdraw the deviation. Between strings the string mask decides. A line the scanner is known to misread (an interpolation mark inside a string, a string left open at the line's end, a back quote outside JavaScript) is left whole, its end too, as C1 says. The joiner between 2 name characters stays (F-113 as raised asks for it; the AUDITOR of E-188 reads C1 the other way): `README.md` says so.
+  - F-135, F-111: a conflict mark followed by an odd space or an invisible character is a mark.
+  - F-138, F-113: no code change; `README.md` names the characters removed and says every other one is kept.
+  - F-139, F-114: a `.sentinel` that exists and is not a readable folder is a goal fault; odd spaces and the full-width colon are folded before `verify` lines are read.
+  - F-140, F-116: name every edited file under a folder that a proof command names; the command word itself is not a file; `README.md` says files a script loads are not followed.
+  - F-141, F-119: `trust.json` and the goal in `atlas.py` are read only when regular files.
+  - F-142, F-120, F-95: a Bash response is a proof only when every field outside a short list of harmless ones is empty or false, and neither `stdout` nor `stderr` holds a line of Claude Code's that tells of a background, a timeout or an exit code.
+  - F-143, F-122: handle every signal that can be caught.
+  - F-127, F-94: the governing folder is fixed at the session's first hook; a lost record falls back to `CLAUDE_PROJECT_DIR`.
+  - F-129, F-96, F-101: the fault before the command in a head line; every head line before any output; `WAITING ON USER:` counts only outside an open fence and with a letter or digit after it.
+  - F-130, F-98, F-99, F-147, F-66, F-144, F-124, F-145, F-125, F-146, F-64, F-90 (atlas): git's output read with a byte limit and its process group ended; `init` tests each file as `refresh` does; block marks paired by plain search; indented code measured from the content column; `<script>`, `<style>`, `<textarea>`, `$$` as raw; `srcset`, `<video>`, `<source>`, a `>` inside a quoted attribute; fragments checked; escaped `\[^` and `\!`; footnotes used only when reached from the text; labels compared without case.
+  - F-131: the test's proof command carries a random word.
+  - F-103: add the missing fields, variables and edge to `FRAMEWORK.md` and `CONNECTIONS.md`; E-161's sentence that they were added was false at `a3cdc2b`.
+  - F-126, F-86, F-117, F-118 (Bash that is disguised): put to the USER as a limit (message of this time). Built now, whatever the answer: when the goal file was there at the session's start and is gone at `stop`, `stop` blocks; when a session's state is lost, trust reads as "no" for that session.
+  - F-49, F-75, F-14, F-24: with the USER.
