@@ -7,7 +7,7 @@ Claude Code audits its own code while it writes. Defects get fixed at the edit, 
 | When | What happens |
 |---|---|
 | Session start | In a trusted project, loads the goal into context; otherwise points Claude to `.sentinel/GOAL.md` to read as project data. If there is no goal file, points to `end-in-mind`. Also includes open findings and the atlas pointer when present |
-| Before each write | Strips stray whitespace and invisible characters, and never changes text inside a string. Blocks secrets, placeholder code, conflict markers, and bidi controls |
+| Before each write | Strips stray whitespace and invisible characters, and never changes text inside a string. It blocks secrets even when an invisible character splits one, plus placeholder code, conflict markers, and bidi controls |
 | After each write | Checks syntax and lint on that file. Reports only problems the edit added |
 | When Claude tries to finish | Re-checks touched files, runs the goal's proof commands, refreshes the atlas. Sends Claude back until all pass. After 3 identical failures it lets Claude stop and shows you `NOT DONE` |
 
@@ -66,6 +66,8 @@ A project's files can name commands to run. So the plugin runs none of them unti
 |---|---|---|
 | Not trusted | Claude runs each one with the Bash tool, under your normal permission rules | Not run |
 | Trusted | The Stop hook runs them itself | Run |
+
+At Stop, formatters run only on files inside the project.
 
 - Trust a project: `/code-sentinel-skills:trust`
 - Stop trusting it: `/code-sentinel-skills:untrust`
@@ -185,6 +187,7 @@ session, and when a file that a proof command names, or its build file (`Makefil
   goal and stop there. Edits in such a folder are judged by the first folder's proof commands.
   Start a new session in it to have its own goal govern. Only a session that began in a folder
   with no goal takes the goal of a folder that had one before the session.
+- A `.sentinel/` folder owned by another user is ignored.
 - The trust and untrust commands are in `commands/`, not `skills/`, and the pattern that reads a
   `verify:` line is written twice, in `lib/sentinel.py` and in `atlas.py`; a test holds the 2
   equal.

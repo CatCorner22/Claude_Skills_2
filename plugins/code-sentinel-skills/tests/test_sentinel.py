@@ -75,6 +75,11 @@ class Project(unittest.TestCase):
         Path(ti["file_path"]).write_text(ti["content"], encoding="utf-8")
         return pre, self.hook("post-edit", tool_name="Write", tool_input=ti)
 
+    def decision(self, rel, content=None, tool="Write", **more):
+        ti = {"file_path": str(self.cwd / rel), **({"content": content} if content is not None else {}), **more}
+        out = self.hook("pre-edit", tool_name=tool, tool_input=ti) or {}
+        return out.get("hookSpecificOutput", {}).get("permissionDecision")
+
     def goal(self, *cmds, trust=True):
         """Write the goal file. By default also do what the user's trust command does."""
         (self.cwd / ".sentinel").mkdir(exist_ok=True)
@@ -2599,7 +2604,7 @@ class SeventhAudit(ThirdAudit):
         self.assertEqual((self.cwd / "a.py").read_text(encoding="utf-8"), content)
 
 
-class EighthAudit(SeventhAudit):
+class EighthAudit(Project):
     def test_stop_test_notice_uses_paths_relative_to_project(self):
         self.cwd = Path(self.tmp.name) / "tests" / "proj"
         self.cwd.mkdir(parents=True)
@@ -2626,6 +2631,54 @@ class EighthAudit(SeventhAudit):
         self.assertEqual(whole(visible_text, "javascript"), visible_text)
         self.assertEqual(self.decision("a.jsx", identifier), "deny")
         self.assertEqual(self.decision("visible.jsx", visible_text), "deny")
+
+
+class NinthAudit(Project):
+    def test_secret_split_by_zero_width_space_is_denied(self):
+        secret = "AKIA" + "\u200b" + "ABCDEFGHIJKLMNOP"
+        self.assertEqual(self.decision("key.py", f'key = "{secret}"\n'), "deny")
+        self.assertEqual(self.decision("comment.py", f"# {secret}\n"), "deny")
+
+    def test_stop_does_not_format_files_outside_the_project(self):
+        self.goal("true")
+        (self.cwd / ".sentinel" / "config.json").write_text('{"autoformat": true}\n', encoding="utf-8")
+        (self.cwd / "pyproject.toml").write_text("[tool.ruff]\n", encoding="utf-8")
+        formatter = self.cwd / "node_modules" / ".bin" / "ruff"
+        formatter.parent.mkdir(parents=True)
+        formatter.write_text(
+            '#!/bin/sh\nif [ "$1" = "format" ]; then printf \'formatted = True\\n\' > "$3"; fi\n',
+            encoding="utf-8",
+        )
+        formatter.chmod(0o755)
+        inside, outside = self.cwd / "inside.py", Path(self.tmp.name) / "outside.py"
+
+        for path, content in ((inside, "inside = 1\n"), (outside, "outside = 1\n")):
+            ti = {"file_path": str(path), "content": content}
+            pre = self.hook("pre-edit", tool_name="Write", tool_input=ti) or {}
+            spec = pre.get("hookSpecificOutput", {})
+            self.assertNotEqual(spec.get("permissionDecision"), "deny", spec)
+            ti = spec.get("updatedInput", ti)
+            Path(ti["file_path"]).write_text(ti["content"], encoding="utf-8")
+            self.hook("post-edit", tool_name="Write", tool_input=ti)
+
+        self.hook("stop")
+        self.assertEqual(inside.read_bytes(), b"formatted = True\n")
+        self.assertEqual(outside.read_bytes(), b"outside = 1\n")
+
+    def test_foreign_owned_sentinel_folder_does_not_govern(self):
+        if not hasattr(os, "getuid"):
+            self.skipTest("os.getuid is unavailable")
+        parent = Path(self.tmp.name) / "parent"
+        child = parent / "child"
+        (parent / ".sentinel").mkdir(parents=True)
+        (parent / ".sentinel" / "GOAL.md").write_text("# Goal\n", encoding="utf-8")
+        child.mkdir()
+        uid = os.getuid()
+
+        with mock.patch.dict(os.environ, {"CLAUDE_PROJECT_DIR": str(child)}):
+            self.assertEqual(sentinel.project_dir({"cwd": str(child)}), str(parent))
+            with mock.patch.object(sentinel.os, "getuid", return_value=uid + 1):
+                self.assertNotEqual(sentinel.project_dir({"cwd": str(child)}), str(parent))
 
 
 class SeventhAuditAtlas(ThirdAuditAtlas):

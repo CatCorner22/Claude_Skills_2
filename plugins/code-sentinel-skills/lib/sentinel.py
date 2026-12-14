@@ -1003,7 +1003,8 @@ def hard_violations(text, code, key=None, full=None, start=0):
     """
 
     def at(hit, base=0):
-        return f"line {text.count(chr(10), 0, hit.start() - base) + 1} of the new text"
+        where = hit.start() if hasattr(hit, "start") else hit
+        return f"line {text.count(chr(10), 0, where - base) + 1} of the new text"
 
     def plain(hits, ignore_comments=False):
         """The first of (where, what) outside strings, and optionally comments, in the new text."""
@@ -1029,10 +1030,23 @@ def hard_violations(text, code, key=None, full=None, start=0):
 
     found, seen, whole = [], {}, text if full is None else full
     start = 0 if full is None else start
+    squeezed, original = text, None
+    if GONE.search(text):
+        chars, original = [], []
+        for where, char in enumerate(text):
+            if not GONE.fullmatch(char):
+                chars.append(char)
+                original.append(where)
+        squeezed = "".join(chars)
     for name, rx in SECRETS:
         hit = next((h for h in rx.finditer(text) if not harmless(name, h.group(0))), None)
         if hit:
             found.append(("secret", f"possible {name} ({at(hit)})"))
+            continue
+        if original is not None:
+            hit = next((h for h in rx.finditer(squeezed) if not harmless(name, h.group(0))), None)
+            if hit:
+                found.append(("secret", f"possible {name} ({at(original[hit.start()])})"))
     if hit := BIDI.search(text):
         found.append(("bidi", f"bidirectional control character, a Trojan Source risk ({at(hit)})"))
     if not code:
@@ -1613,7 +1627,14 @@ def rust_edition(path, cwd):
 def format_files(paths, cwd):
     """Run each language's formatter in fix mode. Return the files it changed."""
     changed = []
+    root = os.path.normcase(os.path.realpath(cwd))
     for path in paths:
+        try:
+            candidate = os.path.normcase(os.path.realpath(path))
+            if os.path.commonpath((root, candidate)) != root:
+                continue
+        except ValueError:
+            continue
         _, lang = language(path)
         if not lang or not is_file(path) or left() < 30:
             continue
@@ -1882,10 +1903,20 @@ def project_dir(ev):
     start = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
     here = ev.get("cwd") if isinstance(ev.get("cwd"), str) and ev.get("cwd") else start
     near = start if os.environ.get("CLAUDE_PROJECT_DIR") else here
+    getuid = getattr(os, "getuid", None)
+    uid = getuid() if getuid else None
     for folder in (Path(here), *Path(here).parents):
-        if os.path.lexists(folder / ".sentinel"):  # a file or a folder that cannot be read still governs, as a fault
-            near = str(folder)
-            break
+        sentinel_dir = folder / ".sentinel"
+        if not os.path.lexists(sentinel_dir):
+            continue
+        if uid is not None:
+            try:
+                if os.lstat(sentinel_dir).st_uid != uid:
+                    continue
+            except OSError:
+                pass
+        near = str(folder)  # a file or a folder that cannot be read still governs, as a fault
+        break
     return anchored(near, ev.get("session_id"))
 
 
