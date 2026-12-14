@@ -1,0 +1,376 @@
+4abeb17001b21d6b84046c8013a79037e1badc96
+Required checks for the committed E-719 repair; run in the same order twice.
+
+
+######## CHECK PASS 1 ########
+
+===== full Sentinel suite =====
+............................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 396 tests in 209.003s
+
+OK
+F-214 a.css pre-edit: 0.412s
+F-214 a.c pre-edit: 0.402s
+F-214 a.js pre-edit: 0.424s
+F-214 a.sql pre-edit: 0.400s
+F-214 a.go pre-edit: 0.392s
+F-205 Atlas check: 0.858s; stderr lines=201
+F-205 Atlas refresh: 0.871s; stderr lines=201
+F-186 pre-bash sentinel: 0.138s
+F-186 pre-bash code-sentinel: 0.071s
+F-186 pre-bash echo-comment: 0.070s
+F-186 pre-bash sed-comment: 0.071s
+F-185 YAML 100000 chars: 0.042s
+F-185 YAML 50007 chars: 0.021s
+F-190 Atlas repeated links: 0.410s
+F-190 Atlas srcset: 0.724s
+
+[full Sentinel suite exit code: 0]
+
+===== ruff check =====
+All checks passed!
+
+[ruff check exit code: 0]
+
+===== ruff format --check =====
+25 files already formatted
+
+[ruff format --check exit code: 0]
+
+===== Atlas check =====
+
+[Atlas check exit code: 0]
+
+===== C6 language-reference sync =====
+test_language_reference_is_in_sync (test_sentinel.Engine.test_language_reference_is_in_sync) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+
+[C6 language-reference sync exit code: 0]
+
+===== repository validation =====
+== Validating manifests ==
+OK:    .claude-plugin/marketplace.json (valid JSON)
+OK:    plugins/code-sentinel-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/coding-agent-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/collaboration-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/continuous-improvement-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-analytics-bi-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-tools-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/decision-science-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/deep-research-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/full-stack-dev-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/legal-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/machine-learning-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/math-foundations-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/metacognition-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/safety-and-reliability-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/writing-skills/.claude-plugin/plugin.json (valid JSON)
+
+== Validating skills ==
+OK:    end-in-mind
+OK:    language-guardrails
+OK:    project-atlas
+OK:    real-time-code-audit
+OK:    board-review
+NOTE:  chicken-little: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+NOTE:  chicken-little: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    chicken-little
+NOTE:  creative-workaround-genius: description is 978 chars (within 5% of the 1024 cap — watch future edits)
+OK:    creative-workaround-genius
+NOTE:  defect-epidemiology: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    defect-epidemiology
+OK:    git-and-code-review
+OK:    project-manager-qc
+OK:    prompt-engineering
+OK:    puppet-master
+OK:    rule-stress-testing
+OK:    software-archaeology
+OK:    soviet-space-graphite
+OK:    the-foreman
+OK:    writing-agent-skills
+NOTE:  disarming-elicitation: description is 977 chars (within 5% of the 1024 cap — watch future edits)
+OK:    disarming-elicitation
+NOTE:  meeting-design: description is 983 chars (within 5% of the 1024 cap — watch future edits)
+OK:    meeting-design
+OK:    design-of-experiments
+OK:    dmaic-problem-solving
+OK:    evolutionary-operation
+OK:    fmea
+NOTE:  measurement-systems-analysis: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    measurement-systems-analysis
+OK:    project-command-center
+OK:    root-cause-analysis
+OK:    ab-test-design
+OK:    assertion-evidence-deck
+NOTE:  causal-inference: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    causal-inference
+NOTE:  spreadsheet-modeling: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    spreadsheet-modeling
+OK:    statistical-inference
+OK:    survey-and-sampling-design
+OK:    csv-and-flat-file-wrangling
+OK:    data-file-hygiene
+OK:    duckdb-local-analytics
+OK:    pdf-data-extraction
+OK:    rest-api-data-pulls
+OK:    bayesian-updating
+NOTE:  competing-hypotheses-analysis: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    competing-hypotheses-analysis
+NOTE:  minority-report: description is 975 chars (within 5% of the 1024 cap — watch future edits)
+OK:    minority-report
+NOTE:  no-win-drills: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    no-win-drills
+OK:    pre-mortem
+OK:    rashomon-effect
+OK:    reference-class-forecasting
+NOTE:  tabletop-wargaming: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    tabletop-wargaming
+NOTE:  the-challenger: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    the-challenger
+OK:    weak-signal-navigation
+OK:    dna-ancestry-research
+OK:    dna-raw-data-audit
+NOTE:  medical-research-detective: description is 981 chars (within 5% of the 1024 cap — watch future edits)
+OK:    medical-research-detective
+OK:    video-source-audit
+OK:    backend-api-development
+OK:    database-and-orm
+NOTE:  deploy-and-operate: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    deploy-and-operate
+OK:    frontend-modern-ui
+OK:    full-stack-app-architecture
+OK:    lean-code-principles
+OK:    ml-in-production
+OK:    realtime-and-dynamic-features
+OK:    testing-strategy
+NOTE:  ui-and-ux-inspection: description is 974 chars (within 5% of the 1024 cap — watch future edits)
+OK:    ui-and-ux-inspection
+NOTE:  employment-law-issues: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    employment-law-issues
+NOTE:  legal-citation-research: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    legal-citation-research
+OK:    mscd-contract-drafting
+OK:    anomaly-detection
+OK:    feature-engineering
+OK:    ml-project-framing
+OK:    model-evaluation
+OK:    supervised-modeling
+OK:    time-series-forecasting
+OK:    units-and-dimensional-analysis
+OK:    hierarchical-memory-manager
+NOTE:  knowledge-crystallizer: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    knowledge-crystallizer
+OK:    reflective-learner
+NOTE:  break-glass-playbooks: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    break-glass-playbooks
+OK:    detection-system-tuning
+NOTE:  rebuild-rehearsal: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    rebuild-rehearsal
+OK:    reliability-engineering
+NOTE:  sortition-review: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+OK:    sortition-review
+NOTE:  split-tally-evidence: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    split-tally-evidence
+OK:    adams-plain-grade
+OK:    adams-smart-brevity
+NOTE:  explanation-design: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    explanation-design
+NOTE:  technical-documentation: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    technical-documentation
+
+== Summary: 0 error(s), 0 warning(s), 26 note(s) ==
+
+[repository validation exit code: 0]
+
+
+######## CHECK PASS 2 ########
+
+===== full Sentinel suite =====
+............................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 396 tests in 207.507s
+
+OK
+F-214 a.css pre-edit: 0.399s
+F-214 a.c pre-edit: 0.429s
+F-214 a.js pre-edit: 0.427s
+F-214 a.sql pre-edit: 0.418s
+F-214 a.go pre-edit: 0.483s
+F-205 Atlas check: 0.867s; stderr lines=201
+F-205 Atlas refresh: 0.910s; stderr lines=201
+F-186 pre-bash sentinel: 0.149s
+F-186 pre-bash code-sentinel: 0.082s
+F-186 pre-bash echo-comment: 0.075s
+F-186 pre-bash sed-comment: 0.074s
+F-185 YAML 100000 chars: 0.045s
+F-185 YAML 50007 chars: 0.022s
+F-190 Atlas repeated links: 0.408s
+F-190 Atlas srcset: 0.621s
+
+[full Sentinel suite exit code: 0]
+
+===== ruff check =====
+All checks passed!
+
+[ruff check exit code: 0]
+
+===== ruff format --check =====
+25 files already formatted
+
+[ruff format --check exit code: 0]
+
+===== Atlas check =====
+
+[Atlas check exit code: 0]
+
+===== C6 language-reference sync =====
+test_language_reference_is_in_sync (test_sentinel.Engine.test_language_reference_is_in_sync) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+
+[C6 language-reference sync exit code: 0]
+
+===== repository validation =====
+== Validating manifests ==
+OK:    .claude-plugin/marketplace.json (valid JSON)
+OK:    plugins/code-sentinel-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/coding-agent-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/collaboration-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/continuous-improvement-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-analytics-bi-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-tools-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/decision-science-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/deep-research-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/full-stack-dev-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/legal-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/machine-learning-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/math-foundations-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/metacognition-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/safety-and-reliability-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/writing-skills/.claude-plugin/plugin.json (valid JSON)
+
+== Validating skills ==
+OK:    end-in-mind
+OK:    language-guardrails
+OK:    project-atlas
+OK:    real-time-code-audit
+OK:    board-review
+NOTE:  chicken-little: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+NOTE:  chicken-little: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    chicken-little
+NOTE:  creative-workaround-genius: description is 978 chars (within 5% of the 1024 cap — watch future edits)
+OK:    creative-workaround-genius
+NOTE:  defect-epidemiology: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    defect-epidemiology
+OK:    git-and-code-review
+OK:    project-manager-qc
+OK:    prompt-engineering
+OK:    puppet-master
+OK:    rule-stress-testing
+OK:    software-archaeology
+OK:    soviet-space-graphite
+OK:    the-foreman
+OK:    writing-agent-skills
+NOTE:  disarming-elicitation: description is 977 chars (within 5% of the 1024 cap — watch future edits)
+OK:    disarming-elicitation
+NOTE:  meeting-design: description is 983 chars (within 5% of the 1024 cap — watch future edits)
+OK:    meeting-design
+OK:    design-of-experiments
+OK:    dmaic-problem-solving
+OK:    evolutionary-operation
+OK:    fmea
+NOTE:  measurement-systems-analysis: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    measurement-systems-analysis
+OK:    project-command-center
+OK:    root-cause-analysis
+OK:    ab-test-design
+OK:    assertion-evidence-deck
+NOTE:  causal-inference: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    causal-inference
+NOTE:  spreadsheet-modeling: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    spreadsheet-modeling
+OK:    statistical-inference
+OK:    survey-and-sampling-design
+OK:    csv-and-flat-file-wrangling
+OK:    data-file-hygiene
+OK:    duckdb-local-analytics
+OK:    pdf-data-extraction
+OK:    rest-api-data-pulls
+OK:    bayesian-updating
+NOTE:  competing-hypotheses-analysis: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    competing-hypotheses-analysis
+NOTE:  minority-report: description is 975 chars (within 5% of the 1024 cap — watch future edits)
+OK:    minority-report
+NOTE:  no-win-drills: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    no-win-drills
+OK:    pre-mortem
+OK:    rashomon-effect
+OK:    reference-class-forecasting
+NOTE:  tabletop-wargaming: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    tabletop-wargaming
+NOTE:  the-challenger: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    the-challenger
+OK:    weak-signal-navigation
+OK:    dna-ancestry-research
+OK:    dna-raw-data-audit
+NOTE:  medical-research-detective: description is 981 chars (within 5% of the 1024 cap — watch future edits)
+OK:    medical-research-detective
+OK:    video-source-audit
+OK:    backend-api-development
+OK:    database-and-orm
+NOTE:  deploy-and-operate: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    deploy-and-operate
+OK:    frontend-modern-ui
+OK:    full-stack-app-architecture
+OK:    lean-code-principles
+OK:    ml-in-production
+OK:    realtime-and-dynamic-features
+OK:    testing-strategy
+NOTE:  ui-and-ux-inspection: description is 974 chars (within 5% of the 1024 cap — watch future edits)
+OK:    ui-and-ux-inspection
+NOTE:  employment-law-issues: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    employment-law-issues
+NOTE:  legal-citation-research: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    legal-citation-research
+OK:    mscd-contract-drafting
+OK:    anomaly-detection
+OK:    feature-engineering
+OK:    ml-project-framing
+OK:    model-evaluation
+OK:    supervised-modeling
+OK:    time-series-forecasting
+OK:    units-and-dimensional-analysis
+OK:    hierarchical-memory-manager
+NOTE:  knowledge-crystallizer: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    knowledge-crystallizer
+OK:    reflective-learner
+NOTE:  break-glass-playbooks: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    break-glass-playbooks
+OK:    detection-system-tuning
+NOTE:  rebuild-rehearsal: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    rebuild-rehearsal
+OK:    reliability-engineering
+NOTE:  sortition-review: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+OK:    sortition-review
+NOTE:  split-tally-evidence: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    split-tally-evidence
+OK:    adams-plain-grade
+OK:    adams-smart-brevity
+NOTE:  explanation-design: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    explanation-design
+NOTE:  technical-documentation: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    technical-documentation
+
+== Summary: 0 error(s), 0 warning(s), 26 note(s) ==
+
+[repository validation exit code: 0]
+
+ALL CHECKS PASSED TWICE

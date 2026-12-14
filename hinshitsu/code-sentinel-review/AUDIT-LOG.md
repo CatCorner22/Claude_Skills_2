@@ -6451,3 +6451,130 @@ F-286: resume JSX child text after balanced embedded expressions, preserving exp
 - The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
 - Answer entry: E-686
 - Reason: accepted as a stated limit — wording of the frozen criteria: the README and the tests define the behaviour
+
+### E-703 · 2026-12-14T22:58:07Z · LAUNCH · orchestrator
+
+- Role: eleventh re-audit (rule 14.3(a)) of F-286 to F-293, with F-155 and F-261, by 1 AUDITOR that did not raise them and did not build; the last repair round, by the USER's words in E-686
+- WORK UNIT: WU-1 and WU-2
+- Scope: `prompts/S7-WU1-reaudit-11-F286-F293.md`
+- Commit under review: 6f6c6b8f89dd3a913d1822d422e438b94a6a9496
+- SUB-AGENT identifier: aae47cd980254369bfa4f792161c1ac2
+- Report: `audits/WU1-reaudit-11-F286-F293-E-703.md`
+
+### E-704 · 2026-12-14T23:20:11Z · FINDING · orchestrator
+
+- ID: F-294
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/lib/sentinel.py:884-935`, `jsx_text_spans()` and `expression_end()`
+- Trigger: Feed `pre-edit` a Write of `p2.tsx` = `"const x = " + ("<div>{" + " " * 120) * 3200 + "a\u3164b" + ("}</div>" * 3200) + ";\n"` (425,617 bytes) or `p4.jsx` = `"const x = <>" + ("<p>{" + "a" * 200) * 2100 + "a\u3164b</>;\n"` (428,422 bytes). Both time out past 16 seconds, exceeding the 15-second `pre-edit` timeout in `hooks/hooks.json:7` (and the 5-second threshold). At parent `a620b01`, the exact same two payloads completed in `0.680s` and `0.622s`. Because `jsx_text_spans()` iterates over every tag match in `JSX_TAG.finditer(text)` and calls `expression_end()` to linearly scan to the matching `}` (or EOF), nested `<div>{...}</div>` or repeated unclosed `<p>{` triggers O(N^2) rescans.
+- Violates: C5 ("Each hook ends before the timeout that `hooks/hooks.json` sets for it")
+- Raised by: the eleventh re-audit AUDITOR, E-703, finding 1: Quadratic `jsx_text_spans()` / `expression_end()` hangs `pre-edit` past its 15-second timeout on 425 KB+ hostile JSX/TSX (new regression from F-286 repair)
+- Lens: adversarial re-audit
+
+### E-705 · 2026-12-14T23:20:11Z · FINDING · orchestrator
+
+- ID: F-295
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/lib/sentinel.py:617,761`, `JSX_CLOSE` and `protected()`
+- Trigger: `pre-edit` Write of `const less = 1</a >\u3164/.test("x");` (`.js`), `const less: boolean = 1</a >\u3164/.source.length > 0;` (`.ts`/`.tsx`), `const less = 1</>\u3164/.test("x");` (`.js`/`.ts`), `const less = 1</a.b>\u3164/.test("x");` (`.js`), or `const less = 1</a-b>\u3164/.test("x");` (`.js`). Every `.js` case passes `node --check` (exit 0) and every `.ts` case passes `node --experimental-strip-types` (exit 0), yet `pre-edit` returns `permissionDecision: "deny"` ("invisible Hangul filler"). `JSX_CLOSE` matches `/a >`, `/>`, `/a.b>`, and `/a-b>` even in plain `.js`/`.ts` files (where JSX is not valid) and without checking whether a closing `/` follows on the same line.
+- Violates: C2 (sound text refused)
+- Raised by: the eleventh re-audit AUDITOR, E-703, finding 2: `JSX_CLOSE` in `protected()` still misclassifies valid `.js`/`.ts`/`.tsx` regex literals containing `>` after `<` as JSX closing tags (F-287 reproduces by variation)
+- Lens: adversarial re-audit
+
+### E-706 · 2026-12-14T23:20:11Z · FINDING · orchestrator
+
+- ID: F-296
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/lib/sentinel.py:50,1893-1915`, `HTML_CODE_TAG` and `waiting()`
+- Trigger: In a trusted project after an edit with a failing proof, send `stop` with `last_assistant_message` equal to ``I edited the `<pre>` element.\nWAITING ON USER: which port?``, ``Check the `<code>` tag.\nWAITING ON USER: which port?``, or ```` ```html\n<pre>\nhello\n```\nWAITING ON USER: which port? ````. At commit `6f6c6b8`, `waiting()` pushes `"pre"`/`"code"` onto `stack` from the inline backticks or fenced block and discards every subsequent line, so `stop` returns `decision: "block"` instead of releasing with `[code-sentinel] NOT DONE`. At parent `a620b01`, all three released with `NOT DONE`. (Separately, a multiline opening tag `Example:\n<pre\n>\nWAITING ON USER: which port?` still releases Stop because `HTML_CODE_TAG` runs line-by-line.)
+- Violates: C4 ("When Claude's last message holds a line that starts `WAITING ON USER:`, the hook does not block and returns a `systemMessage` that starts `[code-sentinel] NOT DONE`.")
+- Raised by: the eleventh re-audit AUDITOR, E-703, finding 3: `waiting()` parses `<pre>`/`<code>` before Markdown inline backticks and code fences, causing `stop` to block on genuine `WAITING ON USER:` questions (new regression from F-290 repair)
+- Lens: adversarial re-audit
+
+### E-707 · 2026-12-14T23:20:11Z · FINDING · orchestrator
+
+- ID: F-297
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/skills/project-atlas/scripts/atlas.py:56`, `FOOT_DEF`
+- Trigger: Create `docs/atlas/PAGE.md` containing `# Page\n\n> > [^a]: x\n\nSee [^a].\n`, run `atlas.py refresh` and `atlas.py check`. At `6f6c6b8`, `atlas.py check` exits 1 with `PAGE.md: footnote [^a] is used but never defined`. At parent `a620b01`, `atlas.py check` exited 0. `FOOT_DEF` was narrowed from `^[ >]{0,6}` to `^ {0,3}(?:> ?)?`, which only permits a single blockquote prefix.
+- Violates: C7 (`check` exits 0 when every footnote is defined and used)
+- Raised by: the eleventh re-audit AUDITOR, E-703, finding 4: Narrowing `FOOT_DEF` broke nested blockquote footnote definitions in `atlas.py` (new regression from F-291 repair)
+- Lens: adversarial re-audit
+
+### E-708 · 2026-12-14T23:20:11Z · FINDING · orchestrator
+
+- ID: F-298
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/docs/atlas/REFERENCE.md:145`
+- Trigger: Read `docs/atlas/REFERENCE.md:145`: `- Results of the checks for each repair batch are in the repository's hinshitsu/code-sentinel-review/evidence/builder/ folder; each file names the commit it checked.` Inspect `hinshitsu/code-sentinel-review/evidence/builder/`: 13 of the 14 `checks-*.txt` files (`checks-E265-run1.txt` through `checks-E301.txt`) and `parent-run-E265.txt` contain no commit SHA at all, and `checks-E685.txt` names the parent starting HEAD `a620b017a19b367ec2515b309596a748267a6f6e` ("Working-tree implementation and docs are applied"), not commit `6f6c6b8`.
+- Violates: C8 ("Every sentence in ... `docs/atlas/REFERENCE.md` that states what the plugin does is true of the code at the commit under review")
+- Raised by: the eleventh re-audit AUDITOR, E-703, finding 5: `docs/atlas/REFERENCE.md:145` falsely claims every file in `evidence/builder/` names the commit it checked (new fault from F-292 repair)
+- Lens: adversarial re-audit
+
+### E-709 · 2026-12-14T23:20:11Z · FINDING · orchestrator
+
+- ID: F-299
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/README.md:190-191` vs `plugins/code-sentinel-skills/lib/sentinel.py:62` (`BACKGROUND`)
+- Trigger: Read `README.md:190-191`: `- A proof run counts as passed when the response reports no error, even if its output text says Killed, exit status 1, or command not found.` Run `post-bash` for a matching `verify:` command (`echo ok`) with `tool_response = {"stdout": "Killed", "stderr": "", "interrupted": False, "is_error": False}`, then run `stop`. `stop` returns `decision: "block"` with `proof not run: \`echo ok\`` because `lib/sentinel.py:62` (`BACKGROUND`) explicitly matches `^[ \t]*Killed[ \t]*$` and rejects it as an uncounted run (unlike `exit status 1` and `command not found`, which do count as passed).
+- Violates: C8 ("Every sentence in `README.md` ... that states what the plugin does is true of the code at the commit under review")
+- Raised by: the eleventh re-audit AUDITOR, E-703, finding 6: `README.md:190-191` falsely claims a proof run with output `Killed` counts as passed (new fault introduced in `6f6c6b8`)
+- Lens: adversarial re-audit
+
+### E-710 · 2026-12-14T23:20:48Z · RESOLUTION · orchestrator
+
+- Finding: F-286
+- Result: FIXED — does not reproduce as written or by its variations; the repair brought in F-294 (slow hook), a separate FINDING
+- Evidence: `audits/WU1-reaudit-11-F286-F293-E-703.md`
+
+### E-711 · 2026-12-14T23:20:48Z · RESOLUTION · orchestrator
+
+- Finding: F-288
+- Result: FIXED — does not reproduce; all 9 probes match the README
+- Evidence: `audits/WU1-reaudit-11-F286-F293-E-703.md`
+
+### E-712 · 2026-12-14T23:20:48Z · RESOLUTION · orchestrator
+
+- Finding: F-261
+- Result: FIXED — does not reproduce; continued and closed with F-288
+- Evidence: `audits/WU1-reaudit-11-F286-F293-E-703.md`
+
+### E-713 · 2026-12-14T23:20:48Z · RESOLUTION · orchestrator
+
+- Finding: F-289
+- Result: FIXED — does not reproduce; every proof is labelled in block and give-up
+- Evidence: `audits/WU1-reaudit-11-F286-F293-E-703.md`
+
+### E-714 · 2026-12-14T23:20:48Z · RESOLUTION · orchestrator
+
+- Finding: F-290
+- Result: FIXED — does not reproduce as written; the repair brought in F-296, a separate FINDING
+- Evidence: `audits/WU1-reaudit-11-F286-F293-E-703.md`
+
+### E-715 · 2026-12-14T23:20:48Z · RESOLUTION · orchestrator
+
+- Finding: F-291
+- Result: FIXED — does not reproduce as written; the repair brought in F-297, a separate FINDING
+- Evidence: `audits/WU1-reaudit-11-F286-F293-E-703.md`
+
+### E-716 · 2026-12-14T23:20:48Z · RESOLUTION · orchestrator
+
+- Finding: F-155
+- Result: FIXED — does not reproduce; the 4 footnote cases exit 0
+- Evidence: `audits/WU1-reaudit-11-F286-F293-E-703.md`
+
+### E-717 · 2026-12-14T23:20:48Z · RESOLUTION · orchestrator
+
+- Finding: F-292
+- Result: FIXED — the page no longer names `checks-E298.txt`; its new sentence is F-298, a separate FINDING
+- Evidence: `audits/WU1-reaudit-11-F286-F293-E-703.md`
+
+### E-718 · 2026-12-14T23:20:48Z · RESOLUTION · orchestrator
+
+- Finding: F-293
+- Result: FIXED — does not reproduce; every cell type matches the reference
+- Evidence: `audits/WU1-reaudit-11-F286-F293-E-703.md`
+
+### E-719 · 2026-12-14T23:21:43Z · TRACE · builder
+
+F-294: precompute matching JSX braces once and add the two timing regressions; F-296: process Markdown fences before HTML code tags and strip matched inline backtick spans; F-297: accept repeated blockquote prefixes while rejecting four-space indentation; F-298: correct REFERENCE evidence wording; F-299: remove the false Killed proof-output claim. Files: sentinel.py, tests, atlas.py, README.md, REFERENCE.md, plugin.json, generated catalogs. Forward = pre-edit/stop hooks and Atlas check; backward = C4/C5/C7/C8; lateral = none. F-295 explicitly excluded.
