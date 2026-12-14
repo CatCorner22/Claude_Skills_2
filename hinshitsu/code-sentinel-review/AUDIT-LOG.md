@@ -2912,3 +2912,9 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - Timed on this machine: `$$` x 440,000 in a page, `check` 2.2s; 25,000 footnotes 0.6s.
 - Slips: the 2 concurrency tests failed once after I made the test helper open each session; they now open the session themselves. The advisor sub-agent cannot run (no Claude login).
 - No FINDING is FIXED by this entry: none has been re-run by an AUDITOR that did not raise it.
+
+### E-256 · 2026-12-14T16:37:59Z · LAUNCH · orchestrator
+
+- Role: fourth re-audit (rule 14.3(a)) of the repairs in commit `5acb026`, by 2 AUDITORS that did not raise the FINDINGS and did not build.
+- Scopes: `prompts/S7-WU1-reaudit-4-F148-F161.md`, `prompts/S7-WU1-reaudit-4-F162-F174.md`.
+- SUB-AGENT identifiers: recorded in the next entry, once the runtime gives them.
