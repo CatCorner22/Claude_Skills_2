@@ -10,12 +10,13 @@ Stdlib only. Generated text lives between `<!-- atlas:begin NAME -->` and `<!-- 
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 HERE = Path(__file__).resolve().parent
 try:
@@ -257,7 +258,8 @@ def scan(atlas):
             elif not file.exists() or image and not file.is_file():
                 problems.append(f"{where}: broken {kind} -> {target}")
             elif image or file.suffix.lower() in IMAGES:
-                shots.append(f"| ![{label}]({target}) | {label or '(no alt text)'} | {where} |")
+                shown = quote(Path(os.path.relpath(file, atlas)).as_posix())  # as seen from INDEX.md, not from the page
+                shots.append(f"| ![{label}]({shown}) | {label or '(no alt text)'} | {where} |")
         for hit in SPACED.finditer(text):
             problems.append(
                 f"{name}:{line_of(text, hit.start())}: link target holds a space, so it is not a link; "
@@ -269,8 +271,8 @@ def scan(atlas):
     assets = atlas / "assets"
     for img in sorted(assets.rglob("*")) if assets.is_dir() else []:
         rel = img.relative_to(atlas).as_posix()
-        if img.is_file() and f"({rel})" not in used:
-            shots.append(f"| ![{img.stem}]({rel}) | {img.stem} | not referenced yet |")
+        if img.is_file() and f"({quote(rel)})" not in used:
+            shots.append(f"| ![{img.stem}]({quote(rel)}) | {img.stem} | not referenced yet |")
     return docs, heads, shots, cites, foots, problems
 
 

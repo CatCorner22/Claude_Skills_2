@@ -1282,6 +1282,18 @@ class SecondAudit(Project):
         self.run_atlas("refresh")
         self.assertEqual(self.run_atlas("check").returncode, 0)
 
+    def test_an_image_on_a_nested_page_is_shown_from_the_index(self):
+        self.run_atlas("init")
+        atlas_dir = self.cwd / "docs" / "atlas"
+        (atlas_dir / "sub").mkdir()
+        (atlas_dir / "assets" / "a.png").write_bytes(b"x")
+        (atlas_dir / "sub" / "page.md").write_text("![shot](../assets/a.png)\n")
+        self.run_atlas("refresh")
+        index = (atlas_dir / "INDEX.md").read_text()
+        self.assertIn("![shot](assets/a.png)", index)
+        self.assertNotIn("not referenced yet", index)
+        self.assertEqual(self.run_atlas("check").returncode, 0)
+
     def run_atlas(self, cmd):
         return subprocess.run(
             [sys.executable, str(ATLAS), cmd, str(self.cwd), "--no-git"],
