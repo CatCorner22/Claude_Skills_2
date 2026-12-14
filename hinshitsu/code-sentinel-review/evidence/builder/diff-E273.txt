@@ -1,0 +1,369 @@
+diff --git a/MEMORY.md b/MEMORY.md
+index ee51e63..92fd7f3 100644
+--- a/MEMORY.md
++++ b/MEMORY.md
+@@ -1870,3 +1870,6 @@ retraction of the previous pass's headline mechanism claim.
+   Ask before touching them rather than picking a side silently — this is the one item that stayed open.
+   **RESOLVED (user decision, 2026-11-06): keep the exception.** The standing archive/README.md rule
+   stands; the listed examples were confirmed correct as-is and were not rewritten.
++- 2026-12-14 — E-273 milestone pass; added/merged/retired: none (no candidate passed the permanence
++  gates); flagged: none. Evidence: `/home/ubuntu/parent-run-E273.txt`,
++  `/home/ubuntu/checks-E273-run2.txt`.
+diff --git a/plugins/code-sentinel-skills/README.md b/plugins/code-sentinel-skills/README.md
+index 5a1614f..ab6e372 100644
+--- a/plugins/code-sentinel-skills/README.md
++++ b/plugins/code-sentinel-skills/README.md
+@@ -84,8 +84,11 @@ session, and when a file that a proof command names, or its build file (`Makefil
+ 
+ ## Limits
+ 
+-- Edits made through the Bash tool (`sed -i`, redirects) are not checked one by one. Any Bash
+-  command makes earlier proof stale, so the Stop gate still judges the result.
++- Edits made through the Bash tool (`sed -i`, redirects) are not checked one by one. A Bash command
++  whose trimmed text matches a `verify:` line records that proof only if it finishes in the
++  foreground, returns `stdout` without a failure signal, and runs in the governing project
++  directory; an uncounted run of that command leaves earlier proofs unchanged, while any other
++  Bash command or a failed Bash event makes them stale.
+ - The hooks fix characters only. They report logic problems; Claude fixes them.
+ - Invisible characters inside a string stay as written: they may be string data. Outside a string
+   they go, between 2 strings on one line too. The invisible-character pass leaves a line it can
+@@ -99,7 +102,8 @@ session, and when a file that a proof command names, or its build file (`Makefil
+   a kind with no language profile, XML for one, is not cleaned at all.
+ - Refused as bidirectional controls: U+202A to U+202E and U+2066 to U+2069. The direction marks
+   U+200E, U+200F and U+061C are not refused: outside a string they are removed, and inside a
+-  string they stay, because right-to-left text needs them.
++  string they stay, because right-to-left text needs them; Markdown, HTML, YAML and JSX keep them
++  too (see the format exception above).
+ - Removed outside strings: the soft hyphen (U+00AD), the Arabic letter mark (U+061C), the Mongolian
+   vowel separator (U+180E), zero-width spaces, joiners and direction marks (U+200B to U+200F), the
+   word joiner and invisible operators (U+2060 to U+2064), deprecated format characters (U+206A to
+@@ -108,17 +112,20 @@ session, and when a file that a proof command names, or its build file (`Makefil
+   plain space: U+00A0, U+1680, U+2000 to U+200A,
+   U+202F, U+205F and U+3000. Every other character is kept, rare format characters, variation
+   selectors and control characters among them. Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) are
+-  refused outside strings in code files because one can be an invisible variable name.
++  refused outside strings and comments in code files because one can be an invisible variable name.
+ - A comment is refused as a placeholder only in these forms. (1) A comment made of an elision
+   mark (`...`, `…`, or brackets around the whole comment) and words that name what was left out,
+   one of them a word for code such as `code`, `imports`, `methods`, `implementation`, `file`:
+   `# ... existing imports ...`, `# [rest of the implementation]`. Every form below is a comment
+-  alone on its line; a comment after code on its line always passes.
++  alone on its line, unless the code before it is `pass`, `...`, `{}`, `{ }`, `{`, `return`,
++  `return;`, or `;`, or a block-opening header ending in `{`; a comment after other code on its line
++  always passes.
+   (2) A comment alone on its line, with no mark, that says `rest of the code here`,
+   `rest of the file remains the same`, `other methods go here`, `your code here` and the like,
+   again with a word for code. (3) A comment alone on its line that is only `snip` or `snipped`.
+   (4) A comment alone on its line that is only `...` or `…`, where its block or the file ends. A
+-  bare `...` after a comment line, a line ending in `,`, or a `- ` list item passes.
++  bare `...` after a comment line passes only when it has at least two spaces or tabs between the
++  comment opener and `...`. A line ending in `,` or a `- ` list item still passes.
+   Everything else passes: a comment with any other word in it, one that names no code
+   (`# the rest is unchanged`, `# your name here`), an empty comment, and so a stub written as a
+   sentence (`// existing code unchanged`, `# TODO: implement the rest`). A line over 200
+@@ -139,12 +146,14 @@ session, and when a file that a proof command names, or its build file (`Makefil
+   - A command that rewrites those records, and not only deletes them, can make them say that the
+     project was trusted when the session began or that the proofs passed. The plugin cannot tell.
+     Then it can run the project's proof commands, or let Claude stop with no notice.
+-- A Bash run counts as proof by the fields of the response Claude Code sends and by a fixed set
+-  of its sentences (`Command timed out`, a line that is only `Exit code 1`, `moved to the background`). A failure
+-  that Claude Code words another way is not seen.
++- A proof run is accepted from Claude Code's response fields and the failure sentences the hook
++  recognizes; an unrecognized way of reporting failure may be missed.
+ - The scanner does not parse JSX. A back quote in JSX text (``<p>run `make`</p>``) can make the
+   scanner read the lines after it as the start of a template string; where it does, those lines
+   are not cleaned, and a placeholder comment or conflict marker in them is not refused.
++- A `/*` glued to a word, path or glob character with a quote or a line break before the next
++  `*/` is uncertain; that text is left as written, and a placeholder or conflict marker inside it
++  is not refused.
+ - A `GOAL.md` over 200,000 bytes is not read; the Stop gate blocks and names it.
+ - A session is governed by the goal of the folder it began in, whatever folder Claude steps into:
+   a nested project with its own `.sentinel/`, a `.sentinel/` that appears during the session, a
+diff --git a/plugins/code-sentinel-skills/lib/sentinel.py b/plugins/code-sentinel-skills/lib/sentinel.py
+index 7465b7e..6b74473 100755
+--- a/plugins/code-sentinel-skills/lib/sentinel.py
++++ b/plugins/code-sentinel-skills/lib/sentinel.py
+@@ -190,6 +190,7 @@ REST_OF = re.compile(
+ GO_HERE = re.compile(
+     r"(?:other|existing|previous|remaining|more|your) \w+ (?:go |goes )?here|(?:remaining|other) \w+ omitted"
+ )
++EMPTY_BLOCK = re.compile(r"\)\s*\{$")
+ WRAPS = {"(": ")", "[": "]", "<": ">"}
+ 
+ 
+@@ -200,7 +201,7 @@ def stubs(text, ends=True, key=None):
+     ("... rest of the code", "[existing imports]"), "rest of the code here" and "other methods go here"
+     with no mark, a `snip` line, and a comment that is only an ellipsis at the end of its block.
+     A comment with any other word in it is a sentence about the code and is sound. So is one that names no
+-    code ("# the rest is unchanged"), and every comment after code on its line.
++    code ("# the rest is unchanged"), and a comment after ordinary code on its line.
+     `ends`: the text is a whole file, so its last line ends a block.
+     """
+     lines = text.split("\n")
+@@ -214,6 +215,15 @@ def stubs(text, ends=True, key=None):
+         before[number] = earlier
+         if line.strip():
+             earlier = line
++
++    def closes(number, line):
++        below = after[number]
++        depth = len(line) - len(line.lstrip(" \t"))
++        return (
++            below is not None
++            and (len(below) - len(below.lstrip(" \t")) < depth or below.lstrip()[:1] in ("}", ")", "]"))
++        ) or (below is None and ends)
++
+     pos = -1
+     for number, line in enumerate(lines):
+         pos += 1
+@@ -228,10 +238,16 @@ def stubs(text, ends=True, key=None):
+             continue
+         if hit.group(0) == "--" and key in HASH | SLASH:
+             continue  # `--` opens no comment there: `echo --- snip ---`
+-        alone = not line[: hit.start()].strip()
++        code_before = line[: hit.start()].strip()
++        alone = (
++            not code_before
++            or code_before in {"pass", "...", "{}", "{ }", "{", "return", "return;", ";"}
++            or EMPTY_BLOCK.search(code_before)
++        )
+         if not alone:
+             continue
+-        body = line[hit.end() :].strip()
++        comment_body = line[hit.end() :]
++        body = comment_body.strip()
+         body = re.sub(r"[ \t]*(?:\*+/\}?|-->)$", "", body).lstrip("*").strip()
+         body = body[:-1].strip() if body.endswith(".") and not body.endswith("..") else body
+         wrapped = len(body) > 1 and WRAPS.get(body[0]) == body[-1]
+@@ -247,14 +263,12 @@ def stubs(text, ends=True, key=None):
+             if not dots:
+                 continue
+             previous = before[number].strip() if before[number] else ""
+-            if previous.startswith(("#", "//", "--", "/*", "*", "<!--", "- ")) or previous.endswith(","):
++            indentation = len(comment_body) - len(comment_body.lstrip(" \t"))
++            if previous.startswith(("#", "//", "--", "/*", "*", "<!--")) and indentation >= 2:
+                 continue
+-            below = after[number]
+-            depth = len(line) - len(line.lstrip(" \t"))
+-            closes = below is not None and (
+-                len(below) - len(below.lstrip(" \t")) < depth or below.lstrip()[:1] in ("}", ")", "]")
+-            )
+-            if not (closes or below is None and ends):
++            if previous.startswith("- ") or previous.endswith(","):
++                continue
++            if not closes(number, line):
+                 continue
+         elif set(words) <= {"snip", "snipped"}:
+             if not alone:
+@@ -263,7 +277,7 @@ def stubs(text, ends=True, key=None):
+             names = LEFT_OUT & set(words) or "same as" in said or "unchanged" in words
+             if not names or not named or not set(words) <= NOUNS | LEFT_OUT | FILLER:
+                 continue
+-        elif not (alone and named and (REST_OF.fullmatch(said) or GO_HERE.fullmatch(said))):
++        elif not (alone and named and (REST_OF.fullmatch(said) or GO_HERE.fullmatch(said)) and closes(number, line)):
+             continue
+         yield start + (kept[hit.start()] if kept else hit.start()), line[hit.start() :].strip()
+ 
+@@ -602,6 +616,7 @@ REGIONS = {
+     "swift": re.compile(r"(#+)\"(?:\"\".*?(?:\"\"\"\1|\Z)|[^\n]*?(?:\"\1|$))", re.DOTALL | re.MULTILINE),
+     "powershell": re.compile(r"@([\"']).*?(?:^\1@|\Z)", re.DOTALL | re.MULTILINE),
+ }
++HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+ # String forms the scanner does not follow. A file that has one is left as it is.
+ EXOTIC = {
+     "ruby": re.compile(r"%[qQwWiIrx]?[(\[{<|!/]|^=begin\b|^__END__$", re.MULTILINE),
+@@ -641,7 +656,7 @@ def template_end(text, i):
+     return min(i + 1, len(text))
+ 
+ 
+-def protected(text, key):
++def protected(text, key, comments=None):
+     """Return a mask: 1 for each character that is, or may be, inside a string literal."""
+     size = len(text)
+     mask = bytearray(size)
+@@ -656,6 +671,8 @@ def protected(text, key):
+     for hit in REGIONS[key].finditer(text) if key in REGIONS else []:
+         guard(*hit.span())
+     if key in TEXTUAL:
++        if key == "html" and comments is not None:
++            comments.extend(hit.span() for hit in HTML_COMMENT.finditer(text))
+         return mask
+     if key == "yaml":  # block scalars: every deeper-indented line after `key: |` is data
+         pos, depth = 0, None
+@@ -746,15 +763,28 @@ def protected(text, key):
+             and text.startswith("--", i)
+             and not text.startswith("--[[", i)
+         ):
+-            i = text.find("\n", i) % (size + 1)
++            end = text.find("\n", i) % (size + 1)
++            if comments is not None:
++                comments.append((i, end))
++            i = end
+         elif key in SLASH | {"sql"} and text.startswith("/*", i):
+             if i and COMMENT_GLUE.match(text, i - 1):
+-                i += 2
++                end = text.find("*/", i + 2)
++                if end < 0:
++                    i += 2
++                elif any(char in text[i : end + 2] for char in ('"', "'", "`", "\n")):
++                    i = guard(i, end + 2)
++                else:
++                    if comments is not None:
++                        comments.append((i, end + 2))
++                    i = end + 2
+             else:
+                 end = -1 if endless else text.find("*/", i + 2)
+                 endless = (
+                     end < 0
+                 )  # no `*/` from here on: this is no comment (`src/*.js` in JSX text), nor is a later one
++                if end >= 0 and comments is not None:
++                    comments.append((i, end + 2))
+                 i = i + 2 if endless else end + 2
+         elif key in HEREDOCS and text.startswith("<<", i) and (hit := HEREDOCS[key].match(text, i)):
+             body = text.find("\n", i) % (size + 1)
+@@ -776,13 +806,18 @@ def protected(text, key):
+     return mask
+ 
+ 
+-def same_meaning(key, before, after):
++PARSER_MEMORY = "Python parser ran out of memory"
++
++
++def same_meaning(key, before, after, skipped=None):
+     """False only when Python can prove the cleanup changed what the code means."""
+     if key != "python":
+         return True
+     try:
+         return ast.dump(ast.parse(before)) == ast.dump(ast.parse(after))
+     except MemoryError:
++        if skipped is not None:
++            skipped.append(PARSER_MEMORY)
+         return False
+     except (SyntaxError, ValueError, RecursionError):
+         return True
+@@ -867,8 +902,9 @@ def clean(full, start, end, key, whole, crlf):
+             notes.append("set exactly one final newline")
+     else:
+         text = "\n".join(line for line, _ in lines)
+-    if not same_meaning(key, full, full[:start] + text + full[end:]):
+-        return full[start:end], []
++    skipped = []
++    if not same_meaning(key, full, full[:start] + text + full[end:], skipped):
++        return full[start:end], skipped
+     return text, list(dict.fromkeys(notes))
+ 
+ 
+@@ -954,14 +990,22 @@ def hard_violations(text, code, key=None, full=None, start=0):
+     def at(hit, base=0):
+         return f"line {text.count(chr(10), 0, hit.start() - base) + 1} of the new text"
+ 
+-    def plain(hits):
+-        """The first of (where, what) that lands in the new text and outside every string of the file."""
++    def plain(hits, ignore_comments=False):
++        """The first of (where, what) outside strings, and optionally comments, in the new text."""
+         for where, what in hits:
+             if start <= where < max(start + len(text), start + 1):
+                 if "mask" not in seen:  # scanned only when a mark is there to judge
+-                    known = key and full is not None and len(whole) <= 4 * MAX_CLEAN
+-                    seen["mask"] = protected(whole, key) if known else bytearray(len(whole) + 1)
++                    known = bool(key and full is not None and len(whole) <= 4 * MAX_CLEAN)
++                    spans = []
++                    seen["mask"] = protected(whole, key, spans) if known else bytearray(len(whole) + 1)
++                    seen["comments"] = spans
++                    seen["comment_starts"] = [begin for begin, _ in spans]
++                    seen["comments_known"] = known
+                 if not seen["mask"][where]:
++                    if ignore_comments and seen["comments_known"]:
++                        at = bisect.bisect_right(seen["comment_starts"], where) - 1
++                        if at >= 0 and where < seen["comments"][at][1]:
++                            continue
+                     return where, what
+         return None
+ 
+@@ -978,7 +1022,10 @@ def hard_violations(text, code, key=None, full=None, start=0):
+         found.append(("bidi", f"bidirectional control character, a Trojan Source risk ({at(hit)})"))
+     if not code:
+         return found
+-    if hit := plain((mark.start(), mark.group(0)) for mark in HANGUL_FILLER.finditer(whole)):
++    if hit := plain(
++        ((mark.start(), mark.group(0)) for mark in HANGUL_FILLER.finditer(whole)),
++        ignore_comments=True,
++    ):
+         found.append(("filler", f"invisible Hangul filler, which can make an invisible name ({line(hit[0])})"))
+     if hit := plain((mark.start(), "") for mark in CONFLICT.finditer(whole)):
+         found.append(("conflict", f"merge conflict marker ({line(hit[0])})"))
+@@ -1330,6 +1377,12 @@ def pre_edit(ev, cwd, state, cfg):
+         return {"hookSpecificOutput": out}
+     notes = clean_input(tool, ti, path, key) if cfg["fix_chars"] and key else []
+     context = []
++    if PARSER_MEMORY in notes:
++        context.append(
++            f"code-sentinel: {path} is too complex for Python's parser to confirm that cleanup keeps its meaning, "
++            "so it was not cleaned."
++        )
++        notes = [note for note in notes if note != PARSER_MEMORY]
+     if notes == ["too long to clean"]:
+         context.append(
+             f"[code-sentinel] The text for {path} is over {MAX_CLEAN // 1_000_000} million characters, "
+diff --git a/plugins/code-sentinel-skills/skills/project-atlas/SKILL.md b/plugins/code-sentinel-skills/skills/project-atlas/SKILL.md
+index 55f1dec..f161750 100644
+--- a/plugins/code-sentinel-skills/skills/project-atlas/SKILL.md
++++ b/plugins/code-sentinel-skills/skills/project-atlas/SKILL.md
+@@ -63,6 +63,8 @@ refresh never touches your words.
+ An index you must update by hand goes stale on the second edit. One that a script rebuilds, and a
+ hook checks, stays true.
+ 
++Inline `$...$` is not read as math; only a `$$` block at the start of a line or list item is.
++
+ ## Common mistakes
+ - Editing inside the `atlas:begin` / `atlas:end` markers → the next refresh overwrites it. Write outside them.
+ - A screenshot with no alt text → the index cannot say what it shows. Add alt text.
+diff --git a/plugins/code-sentinel-skills/skills/project-atlas/scripts/atlas.py b/plugins/code-sentinel-skills/skills/project-atlas/scripts/atlas.py
+index 0753227..45c7d4d 100755
+--- a/plugins/code-sentinel-skills/skills/project-atlas/scripts/atlas.py
++++ b/plugins/code-sentinel-skills/skills/project-atlas/scripts/atlas.py
+@@ -386,7 +386,14 @@ def scan(atlas):
+     """Return (rows per index table, problems)."""
+     docs, heads, shots, cites, foots, problems = [], [], [], [], [], []
+     marks, jumps, target_cache, anchor_cache = {}, {}, {}, {}
+-    project_root = atlas.parent.parent.resolve()
++    project_root = os.path.realpath(os.fspath(atlas.parent.parent))
++
++    def inside(path):
++        try:
++            return os.path.commonpath((project_root, path)) == project_root
++        except ValueError:
++            return False
++
+     for doc in documents(atlas):
+         name = doc.relative_to(atlas).as_posix()
+         try:
+@@ -479,9 +486,16 @@ def scan(atlas):
+                 continue
+             target_key = (doc_path, target)
+             if target_key not in target_cache:
+-                file = (doc.parent / unquote(re.split(r"[#?]", target)[0])).resolve()
+-                outside = target.startswith("/") or project_root not in (file, *file.parents)
+-                exists = file.exists() if not outside else False
++                target_path = unquote(re.split(r"[#?]", target)[0])
++                candidate = os.path.normpath(os.path.join(os.fspath(doc.parent), target_path))
++                outside = target.startswith("/") or not inside(candidate)
++                exists = os.path.exists(candidate) if not outside else False
++                path = candidate
++                if exists:
++                    path = os.path.realpath(candidate)
++                    outside = outside or not inside(path)
++                    exists = not outside
++                file = Path(path)
+                 target_cache[target_key] = [file, outside, exists, None]
+             file, outside, exists, regular = target_cache[target_key]
+             if image and exists and regular is None:
+@@ -597,7 +611,7 @@ def main(argv):
+                 handle.write(new[path])
+         print(f"atlas: {len(stale)} file(s) updated in {atlas}")
+     failed = bool(problems)
+-    if argv[0] == "check" and len(problems) > 200:
++    if argv[0] in ("check", "refresh") and len(problems) > 200:
+         problems = problems[:200] + [f"... and {len(problems) - 200} more problems"]
+     print("\n".join(problems), file=sys.stderr, end="\n" if problems else "")
+     return 1 if failed else 0

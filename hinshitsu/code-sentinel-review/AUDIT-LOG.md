@@ -3160,3 +3160,30 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - F-218 · BLOCKER · `skills/end-in-mind/SKILL.md`, `skills/project-atlas/SKILL.md`, `skills/language-guardrails/SKILL.md` · steps that need the plugin's files do not say "Claude Code only" · C10a (1).
   - F-219 · DEFECT · `README.md` `## Trust` · `python3 lib/sentinel.py status <project>` does not exist in a RECIPIENT's project · C10a, rule 12.2 (2).
 - Repair: added to the E-281 batch; plan: label each such step; give the installed path in `README.md`.
+
+### E-283 · 2026-12-14T19:29:28Z · CORRECTION · orchestrator
+
+- E-280 and E-282 saved each report from the chat message. Each SUB-AGENT also attached the report as a file; rule 1.5 asks for the report as received, so `audits/WU1-reaudit-7-F200-F207-E-275.md` and `audits/S8-recipient-stability-E-278.md` now hold the attached files, unchanged. The 7th re-audit's message differed from its file in 1 phrase; the S8 file holds the complete outputs that its message points to. The 7th re-audit's evidence archive is `evidence/reaudit7-E-275/reaudit7-evidence.tar.gz`.
+- Builder output files that earlier entries cite under `/home/ubuntu/` (E-265 to E-274) were not in the RUN FOLDER, as the RED CELL found (E-284). They are now copied, unchanged, to `evidence/builder/`. The copied files: `checks-E265-run1.txt`, `checks-E265-run2.txt`, `checks-E273-run1.txt`, `checks-E273-run2.txt`, `diff-E273.txt`, `f205-before-E273.txt`, `parent-run-E265.txt`, `parent-run-E273.txt`, `six-a533772-1.txt`, `six-a533772-2.txt`, `suite-98d5657.txt`.
+
+### E-284 · 2026-12-14T19:29:28Z · AUDIT · orchestrator
+
+- Report of SUB-AGENT `307527799e0e4e8b975234865918984f` (LAUNCH E-279), saved as attached: `audits/S9-redcell-delivery-E-279.md`. Commit attacked: `864507c`. Verdict, word for word: "PLAN SURVIVES WITH CHANGES".
+- New FINDINGS (role: RED CELL; report path above; in the order of its Findings table, then its premise P1):
+  - F-220 · BLOCKER · `lib/sentinel.py` post-edit · 12 of 25 new lint findings shown, "and 13 more, not shown"; a test asserts the cut-off · C3.
+  - F-221 · BLOCKER · `lib/sentinel.py` YAML check · without PyYAML a YAML syntax error passes with no message; README says no packages are needed · C3, C5, C8.
+  - F-222 · BLOCKER · `stubs()` · `print("Hello")\n# ...\n` is refused · C2, or C2 ambiguous: the USER rules.
+  - F-223 · BLOCKER · `README.md:9` · "Loads the goal" with no exception for a project that is not trusted · C8.
+  - F-224 · BLOCKER (record) · E-271, E-274 · cited outputs not in the RUN FOLDER · C9. Repair: E-283.
+  - F-225 · BLOCKER · Stop gate · a proof passes after Claude weakens a test that the proof's tool discovers itself (unittest, pytest, `make test`); no notice · E-10 goal, premise P1 (no ASSUMPTION entry lists it).
+
+### E-285 · 2026-12-14T19:29:28Z · TRACE · builder
+
+- Lens: trust and controls
+- Work unit: WU-1
+- Plan, written before the edits, added to the E-281 batch:
+  - F-220: post-edit lists every new finding; the cut-off and its test go.
+  - F-221: when PyYAML is absent, post-edit on a YAML file says that YAML syntax was not checked and why; `README.md` names PyYAML as needed for YAML checks.
+  - F-223: `README.md` says the goal is loaded in a trusted project, and otherwise Claude is pointed to the file.
+  - F-225: at Stop, when a file that looks like a test (`test_*.py`, `*_test.py`, `*_test.go`, `*.test.*`, `*.spec.*`, or under `tests/`, `test/`, `__tests__/`, `spec/`) changed in the session, the stop hook's output names it in a `systemMessage` to the USER, as the proof-file notice does; it does not block (the USER asked not to wait on Claude). `README.md` states: "A passing proof does not show that the tests still test the goal."
+  - F-222: no change; `# ...` is a refused form that `README.md` lists. Proposed to the USER as a KNOWN LIMIT with F-208, F-209, F-217.

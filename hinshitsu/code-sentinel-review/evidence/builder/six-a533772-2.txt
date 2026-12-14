@@ -1,0 +1,9 @@
+F-185 YAML 50007 chars: 0.022s
+F-190 Atlas repeated links: 0.376s
+F-190 Atlas srcset: 0.699s
+tests=0
+All checks passed!
+atlas=0
+✔ Validation passed with warnings
+== Summary: 0 error(s), 0 warning(s), 26 note(s) ==
+docs=0

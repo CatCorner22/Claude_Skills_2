@@ -61,7 +61,7 @@ For each FINDING in your set: run its trigger, as written, against the commit un
 
 Audited **864507c9fa28e0104e0834cdbedb6193480b6a55** on branch `devin/1797007985-first-pass-plugin` of CatCorner22/Claude_Skills_2. The independent checkouts are `/home/ubuntu/repos/reaudit7-a` and `reaudit7-b`; the parent checkout is `reaudit7-parent` at **ac06ad4c195dd405875d80ad3eb6e11990d6a8ac**, verified as HEAD's immediate parent. Fixture projects and the parent test overlay are outside the checkouts, in `/home/ubuntu/repos/reaudit7-out`. No tracked files changed; no commit, push, or pull request.
 
-Output files below are beside this report (attached as `reaudit7-evidence.tar.gz`). The hook logs carry the exact command, cwd, exit, elapsed time, stdout and stderr; their matching `.stdin.json` files are the complete hook events. The Atlas PAGE.md inputs are under `fixtures/<label>/docs/atlas/`. Shell commands below are shown with repeated paths abbreviated where identified. Evidence-bearing command outputs are saved or quoted; the interactive transcript also contains exploratory reads and output-only progress queries not duplicated as standalone files.
+Output files below are beside this report. The hook logs carry the exact command, cwd, exit, elapsed time, stdout and stderr; their matching `.stdin.json` files are the complete hook events. The Atlas PAGE.md inputs are under `fixtures/<label>/docs/atlas/`. Shell commands below are shown with repeated paths abbreviated where identified. Evidence-bearing command outputs are saved or quoted; the interactive transcript also contains exploratory reads and output-only progress queries not duplicated as standalone files.
 
 | Command or group | Output / evidence |
 |---|---|

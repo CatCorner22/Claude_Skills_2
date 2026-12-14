@@ -1,0 +1,235 @@
+
+=== ThirdAudit.test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays ===
+F
+======================================================================
+FAIL: test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays (__main__.ThirdAudit.test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 1455, in test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays
+    self.assertEqual(whole("# \u3164\n", "python"), "# \u3164\n")
+AssertionError: '#\n' != '# ㅤ\n'
+- #
++ # ㅤ
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+exit=1
+
+=== ThirdAudit.test_more_stubs_are_refused_and_sound_comments_pass ===
+F
+======================================================================
+FAIL: test_more_stubs_are_refused_and_sound_comments_pass (__main__.ThirdAudit.test_more_stubs_are_refused_and_sound_comments_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 1528, in test_more_stubs_are_refused_and_sound_comments_pass
+    self.assertNotEqual(self.decision("s.js" if text[0] != "#" else "s.py", text), "deny", text)
+AssertionError: 'deny' == 'deny' : {/* ... existing code ... */}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.663s
+
+FAILED (failures=1)
+exit=1
+
+=== FourthAudit.test_sound_comments_pass_and_stubs_are_refused ===
+F
+======================================================================
+FAIL: test_sound_comments_pass_and_stubs_are_refused (__main__.FourthAudit.test_sound_comments_pass_and_stubs_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 1755, in test_sound_comments_pass_and_stubs_are_refused
+    self.assertNotEqual(self.decision(self.name(text), "y = 2\n" + text + "z = 3\n"), "deny", text)
+AssertionError: 'deny' == 'deny' : x = 1  # ... rest of the code
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.769s
+
+FAILED (failures=1)
+exit=1
+
+=== SixthAudit.test_trust_command_detection_matches_the_old_expression ===
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+exit=0
+
+=== SixthAudit.test_pre_bash_handles_repeated_trust_words_in_time ===
+exit=124
+
+=== SixthAudit.test_comment_stubs_respect_inline_comments_and_list_context ===
+F
+======================================================================
+FAIL: test_comment_stubs_respect_inline_comments_and_list_context (__main__.SixthAudit.test_comment_stubs_respect_inline_comments_and_list_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 2118, in test_comment_stubs_respect_inline_comments_and_list_context
+    self.assertNotEqual(self.decision(rel, text), "deny", text)
+AssertionError: 'deny' == 'deny' : f = open(p)  # (existing file)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.143s
+
+FAILED (failures=1)
+exit=1
+
+=== SixthAudit.test_hangul_fillers_are_refused_only_in_code_outside_strings ===
+F
+======================================================================
+FAIL: test_hangul_fillers_are_refused_only_in_code_outside_strings (__main__.SixthAudit.test_hangul_fillers_are_refused_only_in_code_outside_strings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 2127, in test_hangul_fillers_are_refused_only_in_code_outside_strings
+    self.assertEqual(self.decision("a.js", "const {a, \u3164} = o;\n"), "deny")
+AssertionError: None != 'deny'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.136s
+
+FAILED (failures=1)
+exit=1
+
+=== SixthAudit.test_glob_block_openers_do_not_change_cleaned_text ===
+F
+======================================================================
+FAIL: test_glob_block_openers_do_not_change_cleaned_text (__main__.SixthAudit.test_glob_block_openers_do_not_change_cleaned_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 2135, in test_glob_block_openers_do_not_change_cleaned_text
+    self.assertEqual(whole(css, "css"), css)
+AssertionError: 'a { b: url(i/*.png); c: "x y"; }\n/* note */\n' != 'a { b: url(i/*.png); c: "x\xa0y"; }\n/* note */\n'
+- a { b: url(i/*.png); c: "x y"; }
+?                           ^
++ a { b: url(i/*.png); c: "x y"; }
+?                           ^
+  /* note */
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+exit=1
+
+=== SixthAudit.test_python_memory_errors_do_not_crash_pre_or_post_edit ===
+E
+======================================================================
+ERROR: test_python_memory_errors_do_not_crash_pre_or_post_edit (__main__.SixthAudit.test_python_memory_errors_do_not_crash_pre_or_post_edit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 2142, in test_python_memory_errors_do_not_crash_pre_or_post_edit
+    self.assertFalse(sentinel.same_meaning("python", content, content))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/lib/sentinel.py", line 757, in same_meaning
+    return ast.dump(ast.parse(before)) == ast.dump(ast.parse(after))
+                    ^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+MemoryError
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (errors=1)
+exit=1
+
+=== SixthAudit.test_yaml_block_detection_skips_lines_without_tail_marks ===
+exit=124
+
+=== SixthAudit.test_a_comment_that_names_no_code_or_follows_code_is_sound ===
+F
+======================================================================
+FAIL: test_a_comment_that_names_no_code_or_follows_code_is_sound (__main__.SixthAudit.test_a_comment_that_names_no_code_or_follows_code_is_sound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 2207, in test_a_comment_that_names_no_code_or_follows_code_is_sound
+    self.assertNotEqual(self.decision(rel, text), "deny", text)
+AssertionError: 'deny' == 'deny' : x = 1  # ... rest of the code
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.721s
+
+FAILED (failures=1)
+exit=1
+
+=== SixthAudit.test_more_of_claude_codes_words_for_a_failure_are_not_a_proof ===
+F
+======================================================================
+FAIL: test_more_of_claude_codes_words_for_a_failure_are_not_a_proof (__main__.SixthAudit.test_more_of_claude_codes_words_for_a_failure_are_not_a_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 2293, in test_more_of_claude_codes_words_for_a_failure_are_not_a_proof
+    self.assertEqual((self.hook("stop") or {}).get("decision"), "block", response)
+AssertionError: None != 'block' : {'stderr': 'Error: Exit code: 1'}
+
+----------------------------------------------------------------------
+Ran 1 test in 1.687s
+
+FAILED (failures=1)
+exit=1
+
+=== SixthAuditAtlas.test_repeated_links_and_large_srcset_are_checked_in_time ===
+F
+======================================================================
+FAIL: test_repeated_links_and_large_srcset_are_checked_in_time (__main__.SixthAuditAtlas.test_repeated_links_and_large_srcset_are_checked_in_time)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 2309, in test_repeated_links_and_large_srcset_are_checked_in_time
+    self.assertLess(elapsed, 5, label)
+AssertionError: 6.941376290007611 not less than 5 : repeated links
+
+----------------------------------------------------------------------
+Ran 1 test in 6.946s
+
+FAILED (failures=1)
+F-190 Atlas repeated links: 6.941s
+exit=1
+
+=== SixthAuditAtlas.test_check_limits_the_number_of_printed_problems ===
+F
+======================================================================
+FAIL: test_check_limits_the_number_of_printed_problems (__main__.SixthAuditAtlas.test_check_limits_the_number_of_printed_problems)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 2319, in test_check_limits_the_number_of_printed_problems
+    self.assertLessEqual(len(said.splitlines()), 202)
+AssertionError: 1000 not less than or equal to 202
+
+----------------------------------------------------------------------
+Ran 1 test in 0.377s
+
+FAILED (failures=1)
+exit=1
+
+=== SixthAuditAtlas.test_more_tags_are_read_and_code_may_follow_a_heading ===
+F
+======================================================================
+FAIL: test_more_tags_are_read_and_code_may_follow_a_heading (__main__.SixthAuditAtlas.test_more_tags_are_read_and_code_may_follow_a_heading)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-work-E265/code-sentinel-skills/tests/test_sentinel.py", line 2355, in test_more_tags_are_read_and_code_may_follow_a_heading
+    self.assertEqual(done.returncode, 0, done.stderr)
+AssertionError: 1 != 0 : PAGE.md:3: broken link -> missing.md
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.897s
+
+FAILED (failures=1)
+exit=1
+
+Parent baseline run complete.
