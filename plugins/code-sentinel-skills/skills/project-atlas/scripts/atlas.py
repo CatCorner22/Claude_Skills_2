@@ -222,7 +222,9 @@ def build(root, use_git=True):
     """Return ({path: new_text}, problems) without writing."""
     atlas = root / "docs" / "atlas"
     old = (atlas / "MINDMAP.md").read_text(encoding="utf-8")
-    new = {atlas / "MINDMAP.md": put(old, "mindmap", mindmap(root, project_files(root))) if use_git else old}
+    kept = re.search(r"<!-- atlas:begin mindmap -->\n(.*?)\n?<!-- atlas:end mindmap -->", old, re.DOTALL)
+    body = mindmap(root, project_files(root)) if use_git or not kept else kept.group(1)
+    new = {atlas / "MINDMAP.md": put(old, "mindmap", body)}
     body, problems = index(atlas)
     new[atlas / "INDEX.md"] = put((atlas / "INDEX.md").read_text(encoding="utf-8"), "index", body)
     return new, problems
