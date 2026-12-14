@@ -3016,3 +3016,37 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - F-192: `README.md` sentence.
   - F-194: `MemoryError` is caught wherever Python source is parsed; cleanup then leaves the text whole.
   - F-193: no change; repaired with F-177 in `da33b62`.
+
+### E-266 · 2026-12-14T17:41:58Z · AUDIT · orchestrator
+
+- Report of SUB-AGENT `967ef07b5cb84935a306151001f8cf98` (LAUNCH E-262), saved as received: `audits/WU1-reaudit-5-F175-F183-E-262.md`. Commit audited: `da33b62`.
+- By its table: F-176, F-177, F-180, F-181, F-183 and the `Exit code: 1 (expected)` repair of `fac9d9a` do not reproduce by the written trigger or a new one: FIXED. F-182 does not reproduce as an omission; its sentence is too broad (F-197). F-175 does not reproduce as written; it reproduces by variation (F-195). F-178 and F-179 reproduce.
+- The 6 named tests: each exits 0 at `da33b62` and fails at the parent of its repair.
+- New FINDINGS (role: re-audit AUDITOR; report path above):
+  - F-195 · BLOCKER · `lib/sentinel.py` `protected()` · `a { b: url(i/*.png); c: "x<U+00A0>y"; }` then `/* note */` on the next line: the string is changed · C1 (report 1).
+  - F-196 · FRAGILITY · `atlas.py` `check` · 40,000 links: 5.77 to 8.28 s, up to 2.6 million characters of output · the 5-second mark (report 2). Same fault as F-179 and F-190.
+  - F-197 · BLOCKER · `README.md` nested-string sentence · "left whole": trailing spaces on such a line are removed · C8 (report 3).
+  - F-198 · BLOCKER · `README.md` JSX back-quote limit · a back quote closed on its line does not make later lines string data · C8 (report 4).
+  - F-199 · FRAGILITY · `post_bash()` · `exit status 1`, `command not found`, `Error: Exit code 127`, `No such file or directory`, `Killed` count as proof · C4 (report 5). Same fault as F-178.
+
+### E-267 · 2026-12-14T17:41:58Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- Plan, written before the edits, added to E-265:
+  - F-195: a `/*` glued to a path or glob character (`[\w.*]` before it) opens no comment.
+  - F-196: as F-190, and `check` prints at most 200 problems, then a count of the rest.
+  - F-197, F-198: `README.md` sentences narrowed to what the scanner does.
+  - F-199: `Killed` and `Error: Exit code N` are added (E-265). Not added: `exit status 1`, `command not found`, `No such file or directory`, which a passing command can print. A command that exits non-zero fires `PostToolUseFailure`, which already makes proof stale; the text is a second check.
+
+### E-268 · 2026-12-14T18:15:35Z · TRACE · builder
+
+- Change: commit `a533772`, the plan of E-265 and E-267, version 0.6.5. Builder's choices beyond the plan: 4 older tests that asserted a comment after code is refused now assert it passes (F-187); the control for F-195 is a block-comment stub alone on its line, since a comment after code now always passes.
+- Evidence: `/home/ubuntu/parent-run-E265.txt` (builder's machine): with the parent `c660760`'s `lib/sentinel.py` and `atlas.py`, 14 of the 15 new or changed tests fail or time out; `test_trust_command_detection_matches_the_old_expression` passes there, as it must (it compares the new function with the old pattern). Timings at `a533772`: `pre-bash` with `"sentinel " * 12000` 0.14 s; atlas `check` of 60,000 links 0.35 s, `srcset` of 100,000 parts 0.71 s; YAML line of 100,000 characters 0.04 s. Whole suite: "Ran 292 tests in 171.552s OK". The six repository checks twice: next entry.
+- No FINDING is FIXED by this entry.
+
+### E-269 · 2026-12-14T18:15:35Z · LAUNCH · orchestrator
+
+- Role: sixth re-audit (rule 14.3(a)) of commit `a533772`, F-185 to F-199, by 1 AUDITOR that did not raise the FINDINGS and did not build.
+- Scope: `prompts/S7-WU1-reaudit-6-F185-F199.md`.
+- SUB-AGENT identifier: recorded in the next entry.
