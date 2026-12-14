@@ -1,0 +1,46 @@
+E-287 requested checks (final run after fixture fix)
+Node on PATH: /home/ubuntu/.nvm/versions/node/v22.24.0/bin
+
+=== Sentinel suite ===
+cwd=/home/ubuntu/repos/Claude-Skills-2/plugins/code-sentinel-skills
+command=/home/ubuntu/.pyenv/versions/3.12.16/bin/python3 tests/test_sentinel.py
+exit=0
+............................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 380 tests in 228.245s
+
+OK
+F-214 a.css pre-edit: 0.360s
+F-214 a.c pre-edit: 0.345s
+F-214 a.js pre-edit: 0.385s
+F-214 a.sql pre-edit: 0.346s
+F-214 a.go pre-edit: 0.381s
+F-214 a.css pre-edit: 0.400s
+F-214 a.c pre-edit: 0.368s
+F-214 a.js pre-edit: 0.381s
+F-214 a.sql pre-edit: 0.363s
+F-214 a.go pre-edit: 0.359s
+F-205 Atlas check: 0.972s; stderr lines=201
+F-205 Atlas refresh: 0.936s; stderr lines=201
+F-186 pre-bash sentinel: 0.161s
+F-186 pre-bash code-sentinel: 0.112s
+F-186 pre-bash echo-comment: 0.079s
+F-186 pre-bash sed-comment: 0.076s
+F-185 YAML 100000 chars: 0.048s
+F-185 YAML 50007 chars: 0.026s
+F-190 Atlas repeated links: 0.562s
+F-190 Atlas srcset: 0.975s
+
+=== Ruff lint ===
+cwd=/home/ubuntu/repos/Claude-Skills-2
+command=ruff check plugins/code-sentinel-skills
+exit=0
+All checks passed!
+
+=== Ruff format ===
+cwd=/home/ubuntu/repos/Claude-Skills-2
+command=ruff format --check plugins/code-sentinel-skills
+exit=0
+25 files already formatted
+
+Failures: none
