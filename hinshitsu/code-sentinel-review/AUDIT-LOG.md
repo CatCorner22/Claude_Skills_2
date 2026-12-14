@@ -3058,3 +3058,49 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 ### E-271 · 2026-12-14T18:26:41Z · VERIFY · orchestrator
 
 - The six repository checks, run twice at `a533772` (plugin code; `98d5657` adds only this folder's records): `/home/ubuntu/six-a533772-1.txt`, `-2.txt`. Each: `ruff` "All checks passed!", `atlas=0`, "✔ Validation passed with warnings", "== Summary: 0 error(s), 0 warning(s), 26 note(s) ==", `docs=0`. Those two files give the suite's status through a pipe, which does not carry it, so the suite ran a third time on its own: `/home/ubuntu/suite-98d5657.txt`: "Ran 292 tests in 175.837s", "OK", `exit=0`.
+
+### E-272 · 2026-12-14T18:29:05Z · AUDIT · orchestrator
+
+- Report of SUB-AGENT `fe8bffe514bf442b8606c5d41e6d07bd` (LAUNCH E-269), saved as received: `audits/WU1-reaudit-6-F185-F199-E-269.md`. Commit audited: `a533772`.
+- By its table, no reproduction by the written trigger or a variation: F-185, F-186, F-188 (as an edit to a name), F-192, F-193, F-197, F-198: FIXED. F-189: does not reproduce for the wordings run. F-199: UNVERIFIED end to end; the 3 wordings left out stay out by the reason of E-267, which the AUDITOR did not refute. F-187, F-190 (by variation), F-191 (inline math), F-194 (cleanup skipped with no notice), F-195 (by variation), F-196 (by variation) reproduce.
+- C9: 14 of the 15 new or changed tests fail at the parent `c660760`; `test_trust_command_detection_matches_the_old_expression` passes there, as stated in E-268. Suite: 292 tests OK under Python 3.12 and 3.9 with Node on the path; without Node 2 JavaScript syntax tests fail, at the parent too.
+- New FINDINGS (role: re-audit AUDITOR; report path above; numbers are the report's):
+  - F-200 · BLOCKER · `stubs()` · `# More tests here.` or `// Other components here` followed by complete code is refused; 4 of 48 sound cases · C2 (1).
+  - F-201 · BLOCKER · `stubs()` · `pass  # ... rest of the code` as a whole body, and `# ...` after a plain comment, are admitted · C2 (2).
+  - F-202 · BLOCKER · `hard_violations()` `HANGUL_FILLER` · Korean comments with a filler refused in 11 of 20 files · C2 (3).
+  - F-203 · BLOCKER · `protected()` `COMMENT_GLUE` · `const/* " */ x = "x<U+00A0>y";` changes the string; CSS and Go too · C1, C8 (4).
+  - F-204 · BLOCKER · `same_meaning()` · the 1.6 MB Python of F-194 is left uncleaned with no notice · C1, C5 (5).
+  - F-205 · FRAGILITY · `atlas.py` `scan()` · 40,000 distinct broken links: `check` 5.8 s, `refresh` 5.2 s and 1.8 million characters of output · the 5-second mark (6).
+  - F-206 · BLOCKER · `README.md` · "Any Bash command makes earlier proof stale" is broader than `post_bash()` · C8 (7).
+  - F-207 · FRAGILITY · `atlas.py` · a link inside inline math is read as a link · C7, if its dialect has inline math (8).
+
+### E-273 · 2026-12-14T18:29:05Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- Plan, written before the edits:
+  - F-200: a comment with no mark (form 2) is refused only where code was left out: its block or the file ends after it, as form 4 already asks. One followed by code at its own depth is a heading.
+  - F-201: a comment after code is read as if alone when that code is an empty body (`pass`, `...`, `{}`, `{`, `return`, `;`). After a comment line, a bare `...` passes only when it is indented inside the comment (2 or more spaces after the opener), as in an example's output.
+  - F-202: `protected()` also returns the comments it passes over; a filler in a comment is kept and not refused. Outside strings and comments it is still refused.
+  - F-203: a `/*` glued to a word, path or glob character is uncertain. With no `*/` after it: no comment. With a quote or a line break before the next `*/`: that span is left as written. Otherwise: a comment.
+  - F-204: when Python's parser runs out of memory, the hook says the file was not cleaned and why.
+  - F-205: `refresh` caps its printed problems as `check` does; path work for distinct targets made cheaper.
+  - F-206: `README.md` sentence made exact to `post_bash()`.
+  - F-207: `SKILL.md` states that inline `$...$` is not math to the atlas; no code change.
+
+### E-274 · 2026-12-14T19:06:25Z · TRACE · builder
+
+- Change: commit `864507c`, the plan of E-273, version 0.6.6. Beyond the plan: HTML comments are collected too (F-202), as `protected()` returns early for HTML; `) {` before a comment counts as an empty body (F-201); `MEMORY.md` gets a crystallization log line, as `CLAUDE.md` asks. 2 older tests changed: `ThirdAudit.test_more_stubs_are_refused_and_sound_comments_pass` (`{/* ... */}` now refused, F-201) and `FourthAudit.test_sound_comments_pass_and_stubs_are_refused` (a no-mark comment before code at its depth now passes, F-200). The F-204 test injects the `MemoryError` to check the notice.
+- Evidence (builder's machine): `/home/ubuntu/parent-run-E273.txt`: 10 new or changed tests fail with the parent `ac06ad4`'s code; `test_dotdot_and_existing_symlinks_outside_the_project_still_fail` passes there, as a control must. `/home/ubuntu/checks-E273-run1.txt`, `-run2.txt`: "334 tests" OK, exit 0; ruff, `claude plugin validate`, `validate.sh` "0 error(s), 0 warning(s), 26 note(s)". F-205 workload: `check` 3.521 s to 0.859 s, `refresh` 3.562 s and 40,000 lines to 0.900 s and 201 lines.
+- The orchestrator read the whole diff: accepted. Atlas links from a project reached through a symlinked folder gave the same result as through the real folder.
+- No FINDING is FIXED by this entry.
+
+### E-275 · 2026-12-14T19:06:25Z · LAUNCH · orchestrator
+
+- Role: seventh re-audit (rule 14.3(a)) of commit `864507c`, F-200 to F-207, by 1 AUDITOR that did not raise the FINDINGS and did not build.
+- Scope: `prompts/S7-WU1-reaudit-7-F200-F207.md`, given in the first message with `AUDIT-LOG.md` and the E-269 report attached, because pushing is paused until the USER replies (CI notice).
+- SUB-AGENT identifier: recorded in the next entry.
+
+### E-276 · 2026-12-14T19:06:44Z · LAUNCH · orchestrator
+
+- SUB-AGENT identifier for LAUNCH E-275: `82b1bddabdfd46d38d5eae24ba48fda1`.
