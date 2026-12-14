@@ -1,0 +1,62 @@
+E-287 requested checks (single final run)
+Node on PATH: /home/ubuntu/.nvm/versions/node/v22.24.0/bin
+
+=== Sentinel suite ===
+cwd=/home/ubuntu/repos/Claude-Skills-2/plugins/code-sentinel-skills
+command=/home/ubuntu/.pyenv/versions/3.12.16/bin/python3 tests/test_sentinel.py
+exit=1
+.............................................F.F............................................................................................................................................................................................................................................................................................................................................
+======================================================================
+FAIL: test_bom_is_valid_and_tool_footers_are_not_findings (__main__.Engine.test_bom_is_valid_and_tool_footers_are_not_findings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/Claude-Skills-2/plugins/code-sentinel-skills/tests/test_sentinel.py", line 876, in test_bom_is_valid_and_tool_footers_are_not_findings
+    self.assertTrue(sentinel.check_file(str(self.cwd / "b.json"), str(self.cwd))["syntax"])
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_checks_respect_extension_and_opt_in (__main__.Engine.test_checks_respect_extension_and_opt_in)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/Claude-Skills-2/plugins/code-sentinel-skills/tests/test_sentinel.py", line 910, in test_checks_respect_extension_and_opt_in
+    self.assertTrue(sentinel.check_file(str(self.cwd / "a.js"), str(self.cwd))["syntax"])
+AssertionError: [] is not true
+
+----------------------------------------------------------------------
+Ran 380 tests in 224.277s
+
+FAILED (failures=2)
+F-214 a.css pre-edit: 0.430s
+F-214 a.c pre-edit: 0.374s
+F-214 a.js pre-edit: 0.389s
+F-214 a.sql pre-edit: 0.361s
+F-214 a.go pre-edit: 0.363s
+F-214 a.css pre-edit: 0.367s
+F-214 a.c pre-edit: 0.413s
+F-214 a.js pre-edit: 0.398s
+F-214 a.sql pre-edit: 0.364s
+F-214 a.go pre-edit: 0.405s
+F-205 Atlas check: 0.898s; stderr lines=201
+F-205 Atlas refresh: 1.141s; stderr lines=201
+F-186 pre-bash sentinel: 0.146s
+F-186 pre-bash code-sentinel: 0.077s
+F-186 pre-bash echo-comment: 0.077s
+F-186 pre-bash sed-comment: 0.094s
+F-185 YAML 100000 chars: 0.046s
+F-185 YAML 50007 chars: 0.022s
+F-190 Atlas repeated links: 0.402s
+F-190 Atlas srcset: 0.672s
+
+=== Ruff lint ===
+cwd=/home/ubuntu/repos/Claude-Skills-2
+command=ruff check plugins/code-sentinel-skills
+exit=0
+All checks passed!
+
+=== Ruff format ===
+cwd=/home/ubuntu/repos/Claude-Skills-2
+command=ruff format --check plugins/code-sentinel-skills
+exit=0
+25 files already formatted
+
+Failures: Sentinel suite: exit 1

@@ -1,0 +1,62 @@
+=== python3 tests/test_sentinel.py (final, after updating inline block-comment expectation) ===
+....................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 292 tests in 168.309s
+
+OK
+F-186 pre-bash sentinel: 0.130s
+F-186 pre-bash code-sentinel: 0.130s
+F-186 pre-bash echo-comment: 0.081s
+F-186 pre-bash sed-comment: 0.073s
+F-185 YAML 100000 chars: 0.042s
+F-185 YAML 50007 chars: 0.021s
+F-190 Atlas repeated links: 0.337s
+F-190 Atlas srcset: 0.648s
+exit=0
+
+=== ruff check . (after final test expectation update) ===
+All checks passed!
+exit=0
+
+=== ruff format --check . (after final test expectation update) ===
+25 files already formatted
+exit=0
+
+=== python3 skills/project-atlas/scripts/atlas.py check . ===
+Not rerun: Atlas source and scanned Markdown were unchanged since run 1.
+Prior run 1 result: exit=0
+
+=== claude plugin validate . ===
+Not rerun: plugin manifest and validated skill/plugin metadata were unchanged since run 1.
+Prior run 1 result: exit=0 (warnings only)
+
+=== bash scripts/validate.sh ===
+Not rerun: this validates manifests, skills, and docs; none changed after run 1.
+Prior run 1 result: 0 errors, 0 warnings, 26 notes; exit=0
+
+=== python3 scripts/gen-catalog.py && git diff --exit-code docs/ ===
+Not rerun: no marketplace or skill frontmatter inputs changed after run 1.
+Prior run 1 result: exit=0
+
+Run 2 evidence complete.
+
+=== python3 tests/test_sentinel.py (final rerun after strengthening filler-cleanup regression) ===
+....................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 292 tests in 171.552s
+
+OK
+F-186 pre-bash sentinel: 0.137s
+F-186 pre-bash code-sentinel: 0.066s
+F-186 pre-bash echo-comment: 0.072s
+F-186 pre-bash sed-comment: 0.103s
+F-185 YAML 100000 chars: 0.043s
+F-185 YAML 50007 chars: 0.021s
+F-190 Atlas repeated links: 0.354s
+F-190 Atlas srcset: 0.707s
+exit=0
+
+=== ruff check . && ruff format --check . (after final filler-cleanup test change) ===
+All checks passed!
+25 files already formatted
+exit=0

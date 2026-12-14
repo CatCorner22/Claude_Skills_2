@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "code-sentinel-skills",
+  "description": "Code Sentinel's Claude Code hooks clean supported characters on Write, Edit, and MultiEdit, and deny listed patterns on those tools plus NotebookEdit. Per-edit checks report syntax errors and new lint findings when available; project-local checks and linters that load project configuration run only in a trusted project. A trusted Stop can run project proofs and eligible formatters when their conditions and time budget allow. In an untrusted project, Claude may run proofs with Bash under normal tool permissions; the hooks do not run them. The Stop gate can release with a NOT DONE notice after its configured repeated-block threshold or a valid user question. Hooks do not detect arbitrary logic errors or repair code. Four skills provide the goal contract, hook guidance, language profiles, and project atlas.",
+  "version": "0.6.14"
+}

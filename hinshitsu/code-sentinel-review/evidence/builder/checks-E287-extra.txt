@@ -1,0 +1,177 @@
+E-287 repository and documentation checks
+=== repository validation ===
+command=bash scripts/validate.sh
+exit=0
+== Validating manifests ==
+OK:    .claude-plugin/marketplace.json (valid JSON)
+OK:    plugins/code-sentinel-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/coding-agent-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/collaboration-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/continuous-improvement-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-analytics-bi-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-tools-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/decision-science-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/deep-research-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/full-stack-dev-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/legal-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/machine-learning-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/math-foundations-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/metacognition-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/safety-and-reliability-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/writing-skills/.claude-plugin/plugin.json (valid JSON)
+
+== Validating skills ==
+OK:    end-in-mind
+OK:    language-guardrails
+OK:    project-atlas
+OK:    real-time-code-audit
+OK:    board-review
+NOTE:  chicken-little: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+NOTE:  chicken-little: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    chicken-little
+NOTE:  creative-workaround-genius: description is 978 chars (within 5% of the 1024 cap — watch future edits)
+OK:    creative-workaround-genius
+NOTE:  defect-epidemiology: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    defect-epidemiology
+OK:    git-and-code-review
+OK:    project-manager-qc
+OK:    prompt-engineering
+OK:    puppet-master
+OK:    rule-stress-testing
+OK:    software-archaeology
+OK:    soviet-space-graphite
+OK:    the-foreman
+OK:    writing-agent-skills
+NOTE:  disarming-elicitation: description is 977 chars (within 5% of the 1024 cap — watch future edits)
+OK:    disarming-elicitation
+NOTE:  meeting-design: description is 983 chars (within 5% of the 1024 cap — watch future edits)
+OK:    meeting-design
+OK:    design-of-experiments
+OK:    dmaic-problem-solving
+OK:    evolutionary-operation
+OK:    fmea
+NOTE:  measurement-systems-analysis: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    measurement-systems-analysis
+OK:    project-command-center
+OK:    root-cause-analysis
+OK:    ab-test-design
+OK:    assertion-evidence-deck
+NOTE:  causal-inference: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    causal-inference
+NOTE:  spreadsheet-modeling: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    spreadsheet-modeling
+OK:    statistical-inference
+OK:    survey-and-sampling-design
+OK:    csv-and-flat-file-wrangling
+OK:    data-file-hygiene
+OK:    duckdb-local-analytics
+OK:    pdf-data-extraction
+OK:    rest-api-data-pulls
+OK:    bayesian-updating
+NOTE:  competing-hypotheses-analysis: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    competing-hypotheses-analysis
+NOTE:  minority-report: description is 975 chars (within 5% of the 1024 cap — watch future edits)
+OK:    minority-report
+NOTE:  no-win-drills: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    no-win-drills
+OK:    pre-mortem
+OK:    rashomon-effect
+OK:    reference-class-forecasting
+NOTE:  tabletop-wargaming: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    tabletop-wargaming
+NOTE:  the-challenger: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    the-challenger
+OK:    weak-signal-navigation
+OK:    dna-ancestry-research
+OK:    dna-raw-data-audit
+NOTE:  medical-research-detective: description is 981 chars (within 5% of the 1024 cap — watch future edits)
+OK:    medical-research-detective
+OK:    video-source-audit
+OK:    backend-api-development
+OK:    database-and-orm
+NOTE:  deploy-and-operate: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    deploy-and-operate
+OK:    frontend-modern-ui
+OK:    full-stack-app-architecture
+OK:    lean-code-principles
+OK:    ml-in-production
+OK:    realtime-and-dynamic-features
+OK:    testing-strategy
+NOTE:  ui-and-ux-inspection: description is 974 chars (within 5% of the 1024 cap — watch future edits)
+OK:    ui-and-ux-inspection
+NOTE:  employment-law-issues: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    employment-law-issues
+NOTE:  legal-citation-research: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    legal-citation-research
+OK:    mscd-contract-drafting
+OK:    anomaly-detection
+OK:    feature-engineering
+OK:    ml-project-framing
+OK:    model-evaluation
+OK:    supervised-modeling
+OK:    time-series-forecasting
+OK:    units-and-dimensional-analysis
+OK:    hierarchical-memory-manager
+NOTE:  knowledge-crystallizer: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    knowledge-crystallizer
+OK:    reflective-learner
+NOTE:  break-glass-playbooks: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    break-glass-playbooks
+OK:    detection-system-tuning
+NOTE:  rebuild-rehearsal: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    rebuild-rehearsal
+OK:    reliability-engineering
+NOTE:  sortition-review: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+OK:    sortition-review
+NOTE:  split-tally-evidence: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    split-tally-evidence
+OK:    adams-plain-grade
+OK:    adams-smart-brevity
+NOTE:  explanation-design: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    explanation-design
+NOTE:  technical-documentation: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    technical-documentation
+
+== Summary: 0 error(s), 0 warning(s), 26 note(s) ==
+
+=== Claude plugin validation ===
+command=claude plugin validate .
+exit=0
+Validating marketplace manifest: /home/ubuntu/repos/Claude-Skills-2/.claude-plugin/marketplace.json
+
+⚠ Found 15 warnings:
+
+  ❯ plugins[0] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[1] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[2] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[3] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[4] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[5] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[6] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[7] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[8] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[9] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[10] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[11] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[12] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[13] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+  ❯ plugins[14] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+
+✔ Validation passed with warnings
+
+=== catalog generation ===
+command=python3 scripts/gen-catalog.py
+exit=0
+Wrote docs/SKILLS.md and docs/INDEX.md — 84 skills across 15 plugins.
+
+=== generated-doc diff ===
+command=git diff --exit-code docs/
+exit=0
+
+
+=== diff whitespace check ===
+command=git diff --check
+exit=0
+
+
+Failures: none

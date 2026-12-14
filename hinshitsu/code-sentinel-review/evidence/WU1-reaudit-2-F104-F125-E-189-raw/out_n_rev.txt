@@ -1,0 +1,51 @@
+== [rev] E-186 deviation: an odd character or a trailing space outside every string, between the first and the last quote of a line
+d1.py in='x = "a"\u200b + "b"\n' -> no change 
+d2.py in='x = f("a",\xa0"b")\n' -> no change 
+d3.js in="let a = 'x',\u200b b = 'y';\n" -> no change 
+d4.py in='x = "a" +\u2003"b"\u200b\n' -> 'x = "a" +\u2003"b"\n' 
+d5.go in='f("a")\u200b; g("b")\n' -> no change 
+d6.py in='d = {"k":\ufeff 1, "j": 2}\n' -> no change 
+d7.py in="x = 'it'  # don't\u200b do's\n" -> no change 
+d8.py in='x\u200b = "a" + "b"\n' -> 'x = "a" + "b"\n' 
+d9.py in='x = "a" + "b"\u200b\n' -> 'x = "a" + "b"\n' 
+d10.py in='x = "a\u200b" + "b\xa0"\n' -> no change 
+d11.kt in='val s = "a${"b"}"\u200b\n' -> 'val s = "a${"b"}"\n' 
+d12.kt in='val s = "a${\u200b"b"}c"\n' -> no change 
+d13.py in='call("a")\u200b\n' -> 'call("a")\n' 
+d14.py in="x = 1 # it's\u200b\ny = 2\u200b\n" -> "x = 1 # it's\ny = 2\n" 
+d15.js in='const re = /[\'"]/;\u200b let b = 1;\xa0\n' -> no change 
+d16.py in='x = """a\n b"""\u200b + """c\n d"""\u200b\n' -> 'x = """a\n b"""\u200b + """c\n d"""\n' 
+d17.sh in='echo \'a\'\u200b | grep "b"\n' -> no change 
+d18.rb in="puts 'a'\xa0+ 'b'  \n" -> "puts 'a'\xa0+ 'b'\n" 
+d19.py in='x = "a"  \ny = "b" \t\n' -> 'x = "a"\ny = "b"\n' 
+d20.c in='char c = \'"\';\u200b char d = \'\\\'\';\u200b\n' -> 'char c = \'"\';\u200b char d = \'\\\'\';\n' 
+== [rev] sound comments (C2)
+o2.py '# Returns the remaining tests...\ndef f(): return 1\n' -> deny
+o4.py '# Wait for the previous query to finish...\n' -> deny
+o5.go '// Loading existing file...\nfmt.Println(1)\n' -> deny
+o13.sh '# ... or use the same as above\necho 1\n' -> deny
+o14.py '# Unchanged since v1 ...\nx = 1\n' -> deny
+o17.py '# Read the rest of the file ...\ndata = fh.read()\n' -> deny
+o19.rb '# ... as before, the functions are pure\n' -> deny
+o20.py '# Process remaining imports...\nfor i in imports: load(i)\n' -> deny
+s1.py "log.info('...')  # progress\n# Skip the rest...\nbreak_out()\n" -> deny
+s2.js '// Fall back to the previous value\u2026\nvalue = prev;\n' -> deny
+s3.py '# TODO: handle the remaining cases...\nraise NotImplementedError\n' -> deny
+s4.c '/* ... and free the rest */\nfree(p);\n' -> deny
+s5.py '"""Doc.\n\n# ... the remaining args are passed on\n"""\n' -> None
+s6.sql '-- Delete existing rows...\nDELETE FROM t;\n' -> deny
+s7.ts '// ...then merge with the existing entries\nmerge(a, b);\n' -> deny
+s8.py '# Retry the remaining items ...\nfor i in left: go(i)\n' -> deny
+s9.rs '// ... omitted fields default to zero\nlet x = X::default();\n' -> deny
+s10.py 'x = 1  # unchanged ...\n' -> None
+s11.yaml '# Previous releases...\nreleases: []\n' -> deny
+s12.toml '# ... same as above, for Windows\nx = 1\n' -> deny
+s13.py "print('''\n# ... rest of code ...\n''')\n" -> None
+s14.js 'const t = `\n// ... existing code ...\n`;\n' -> None
+s15.py '# ...\n# Section 2\nx = 1\n' -> deny
+s16.py 'def f():\n    ...\n' -> None
+s17.py '#...\nx = 1\n' -> deny
+s18.sh '# Waiting for existing connections to drain\u2026\nsleep 1\n' -> deny
+s19.py '# Now flush whatever is remaining...\nflush()\n' -> deny
+s20.go '// ... (see the previous section)\nx := 1\n' -> deny
+[rev] refused: 23 of 28

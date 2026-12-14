@@ -1,0 +1,17 @@
+== [rev] time of pre-edit on comment lines (timeout in hooks.json: 15 s)
+t1.py 35000 chars ('# rest # rest # rest # r'…): exit=0 1.8s decision=None 
+t2.py 70000 chars ('# rest # rest # rest # r'…): exit=0 8.9s decision=None 
+t3.py 112000 chars ('# rest # rest # rest # r'…): exit=0 17.1s decision=None 
+t4.py 140000 chars ('# rest # rest # rest # r'…): exit=0 24.4s decision=None 
+t5.py 2000000 chars ('x = 1  # rest of it\nx = '…): exit=0 2.6s decision=None 
+t6.py 1827000 chars ('# word word word word wo'…): exit=0 0.5s decision=None 
+t7.js 108004 chars ('// existing existing exi'…): exit=0 11.3s decision=None 
+t8.py 60003 chars ('# a a a a a a a a a a a '…): exit=0 0.1s decision=None 
+t9.py 32003 chars ('# the rest of the the re'…): exit=0 0.6s decision=None 
+t10.py 40003 chars ('#                       '…): exit=0 25.8s decision=None 
+t11.sql 80004 chars ('-- remaining remaining r'…): exit=0 5.7s decision=None 
+t12.py 200003 chars ('# xxxxxxxxxxxxxxxxxxxxxx'…): exit=0 0.1s decision=None 
+t13.py 1980000 chars ('# see the existing notes'…): exit=0 0.6s decision=None 
+t14.py 140013 chars ("s = '''\n# rest # rest # "…): exit=0 24.9s decision=None 
+t15.md 140000 chars ('# rest # rest # rest # r'…): exit=0 0.1s decision=None 
+t16.txt 140000 chars ('# rest # rest # rest # r'…): exit=0 0.1s decision=None 

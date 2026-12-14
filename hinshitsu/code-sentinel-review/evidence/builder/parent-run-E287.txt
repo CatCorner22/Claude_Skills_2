@@ -1,0 +1,48 @@
+E-287 regression tests against parent a4eb303
+
+=== EighthAudit.test_stop_test_notice_uses_paths_relative_to_project: FAIL (expected); exit=1 ===
+F
+======================================================================
+FAIL: test_stop_test_notice_uses_paths_relative_to_project (__main__.EighthAudit.test_stop_test_notice_uses_paths_relative_to_project)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E287-eilangqq/code-sentinel-skills/tests/test_sentinel.py", line 2611, in test_stop_test_notice_uses_paths_relative_to_project
+    self.assertNotIn("Test files changed in this session", first.get("systemMessage", ""))
+AssertionError: 'Test files changed in this session' unexpectedly found in '[code-sentinel] Test files changed in this session: src/app.py. A passing proof does not show that the tests still test the goal.'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.387s
+
+FAILED (failures=1)
+
+=== EighthAudit.test_jsx_keeps_fillers_in_cleanup_but_refuses_them_outside_strings: FAIL (expected); exit=1 ===
+F
+======================================================================
+FAIL: test_jsx_keeps_fillers_in_cleanup_but_refuses_them_outside_strings (__main__.EighthAudit.test_jsx_keeps_fillers_in_cleanup_but_refuses_them_outside_strings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E287-eilangqq/code-sentinel-skills/tests/test_sentinel.py", line 2626, in test_jsx_keeps_fillers_in_cleanup_but_refuses_them_outside_strings
+    self.assertEqual(self.decision("a.jsx", identifier), "deny")
+AssertionError: None != 'deny'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.132s
+
+FAILED (failures=1)
+
+E-287 unchanged Engine controls against parent a4eb303
+
+=== Engine.test_bom_is_valid_and_tool_footers_are_not_findings: exit=0 ===
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.063s
+
+OK
+
+=== Engine.test_checks_respect_extension_and_opt_in: exit=0 ===
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.031s
+
+OK
+

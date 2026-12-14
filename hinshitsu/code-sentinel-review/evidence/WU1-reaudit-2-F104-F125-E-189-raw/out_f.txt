@@ -1,0 +1,67 @@
+== F-113 as written: a.py = 'x = 1<char>\ny = 2\n'
+{'U+E0001': 'removed', 'U+E0020': 'removed', 'U+206A': 'removed', 'U+206F': 'removed', 'U+FFF9': 'removed', 'U+1D173': 'removed', 'U+3164': 'removed', 'U+115F': 'removed', 'U+1160': 'removed', 'U+FFA0': 'removed', 'U+2000': 'removed', 'U+2001': 'removed', 'U+2002': 'removed', 'U+2003': 'removed', 'U+2004': 'removed', 'U+2005': 'removed', 'U+2006': 'removed', 'U+2007': 'removed', 'U+2008': 'removed', 'U+2009': 'removed', 'U+200A': 'removed', 'U+205F': 'removed', 'U+3000': 'removed', 'U+1680': 'removed'}
+a.js in='let a\u200db = 1;\n' decision=None reason='' updated=None
+== F-113 variation: every Cf and Zs code point (not U+0020), and fillers, at a line end and mid-line in a.py
+211 code points tried; not removed and not refused: 70
+[('U+0000', 'Cc', None, None), ('U+0008', 'Cc', None, None), ('U+000B', 'Cc', None, None), ('U+000C', 'Cc', None, None), ('U+001F', 'Cc', None, None), ('U+007F', 'Cc', None, None), ('U+0085', 'Cc', None, None), ('U+00A0', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+034F', 'Mn', None, None), ('U+0600', 'Cf', None, None), ('U+0601', 'Cf', None, None), ('U+0602', 'Cf', None, None), ('U+0603', 'Cf', None, None), ('U+0604', 'Cf', None, None), ('U+0605', 'Cf', None, None), ('U+06DD', 'Cf', None, None), ('U+070F', 'Cf', None, None), ('U+0890', 'Cf', None, None), ('U+0891', 'Cf', None, None), ('U+08E2', 'Cf', None, None), ('U+1680', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+17B4', 'Mn', None, None), ('U+17B5', 'Mn', None, None), ('U+180B', 'Mn', None, None), ('U+180C', 'Mn', None, None), ('U+180D', 'Mn', None, None), ('U+180F', 'Mn', None, None), ('U+2000', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+2001', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+2002', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+2003', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+2004', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+2005', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+2006', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+2007', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+2008', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+2009', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+200A', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+2028', 'Zl', None, None), ('U+2029', 'Zp', None, None), ('U+202F', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+205F', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+2800', 'So', None, None), ('U+3000', 'Zs', None, "'x = 1\\ny  = 2\\n'"), ('U+FE00', 'Mn', None, None), ('U+FE0F', 'Mn', None, None), ('U+110BD', 'Cf', None, None), ('U+110CD', 'Cf', None, None), ('U+13430', 'Cf', None, None), ('U+13431', 'Cf', None, None), ('U+13432', 'Cf', None, None), ('U+13433', 'Cf', None, None), ('U+13434', 'Cf', None, None), ('U+13435', 'Cf', None, None), ('U+13436', 'Cf', None, None), ('U+13437', 'Cf', None, None), ('U+13438', 'Cf', None, None), ('U+13439', 'Cf', None, None), ('U+1343A', 'Cf', None, None), ('U+1343B', 'Cf', None, None), ('U+1343C', 'Cf', None, None), ('U+1343D', 'Cf', None, None), ('U+1343E', 'Cf', None, None), ('U+1343F', 'Cf', None, None), ('U+1BCA0', 'Cf', None, None), ('U+1BCA1', 'Cf', None, None), ('U+1BCA2', 'Cf', None, None), ('U+1BCA3', 'Cf', None, None), ('U+1D159', 'So', None, None), ('U+E0100', 'Mn', None, None)]
+== F-113 variation: joiners
+j1.js in='let a\u200cb = 1;\n' decision=None reason='' updated=None
+j2.py in='x = 1\u200d\n' decision=None reason='' updated='x = 1\n'
+j3.py in='x\u200d = 1\n' decision=None reason='' updated='x = 1\n'
+j4.py in='a\u200db = 1\n' decision=None reason='' updated=None
+j5.js in='let a = 1;\u200d\u200c\n' decision=None reason='' updated='let a = 1;\n'
+j6.py in='x = 1 \u200d + 2\n' decision=None reason='' updated='x = 1  + 2\n'
+j7.go in='var a\u200db = 1\n' decision=None reason='' updated=None
+j8.py in='# family \U0001f468\u200d\U0001f469 emoji\n' decision=None reason='' updated=None
+j9.py in='a\u200d\u200db = 1\n' decision=None reason='' updated=None
+j10.py in='a\u200d.b = 1\n' decision=None reason='' updated='a.b = 1\n'
+j11.py in='x = a\u200d(1)\n' decision=None reason='' updated='x = a(1)\n'
+j12.py in='1\u200d2\n' decision=None reason='' updated=None
+== F-49 as written
+a.md in='x = 1 \t\nna\u200bme\xa0= 2\r\n\n\n\n\n\ny = 3\n\n\n' decision=None reason='' updated='x = 1 \t\nna\u200bme\xa0= 2\n\n\ny = 3\n'
+d.html in='<p>a\u200bb\xa0c</p> ' decision=None reason='' updated='<p>a\u200bb\xa0c</p>\n'
+== F-49 variations
+b.md in='# T\n\n```py\nx\u200b = 1\xa0\n```\n\nword\u200b word\n' decision=None reason='' updated=None
+e.html in='<script>\nlet a\u200b = 1;\xa0\n</script>\n<p>x</p>\n' decision=None reason='' updated=None
+c.md in='a\ufeffb \u2060c\xad d\u180e\n' decision=None reason='' updated=None
+f.md in='\u202eevil\n' decision=deny reason='[code-sentinel] Blocked before write to /tmp/cs_eberwowy/proj/f.md: bidirectional control character, a Trojan Source risk (line 1 \u2026(+51)' updated=None
+g.mdx in='x\u200b = 1\n' decision=None reason='' updated=None
+h.htm in='<p>a\u200bb</p>\n' decision=None reason='' updated=None
+i.svg in='<svg>a\u200bb</svg>\n' decision=None reason='' updated=None
+j.rst in='a\u200bb  \n' decision=None reason='' updated=None
+k.txt in='a\u200bb  \n' decision=None reason='' updated=None
+== F-75 as written
+Write ['file_path', 'content'] -> deny [code-sentinel] Blocked before write to /tmp/cs_j1wiraro/proj/k.py: possible private key (line 1 of the new te…(+94)
+Edit ['file_path', 'old_string'] -> deny [code-sentinel] Blocked before write to /tmp/cs_j1wiraro/proj/k.py: possible private key (line 1 of the new te…(+94)
+MultiEdit ['file_path', 'edits'] -> deny [code-sentinel] Blocked before write to /tmp/cs_j1wiraro/proj/k.py: possible private key (line 1 of the new te…(+94)
+NotebookEdit ['notebook_path', 'new_source'] -> deny [code-sentinel] Blocked before write to /tmp/cs_j1wiraro/proj/n.ipynb: possible private key (line 1 of the new…(+97)
+NotebookEdit ['notebook_path', 'new_source'] -> deny [code-sentinel] Blocked before write to /tmp/cs_j1wiraro/proj/n.ipynb: possible GitHub token (line 2 of the ne…(+98)
+Write ['content'] -> deny [code-sentinel] Blocked before write to (no path given): possible private key (line 1 of the new text). Remove…(+83)
+m.py in='x = 1\u200e\n' decision=None reason='' updated='x = 1\n'
+m.py in="x = 'a\u200eb'\n" decision=None reason='' updated=None
+m.py in="# it's \u200e\n" decision=None reason='' updated="# it's\n"
+m.py in='x = 1\u200f\n' decision=None reason='' updated='x = 1\n'
+m.py in="x = 'a\u200fb'\n" decision=None reason='' updated=None
+m.py in="# it's \u200f\n" decision=None reason='' updated="# it's\n"
+m.py in='x = 1\u061c\n' decision=None reason='' updated='x = 1\n'
+m.py in="x = 'a\u061cb'\n" decision=None reason='' updated=None
+m.py in="# it's \u061c\n" decision=None reason='' updated="# it's\n"
+== F-75 variations
+U+202A in a .py string: deny; in .md: deny; in .txt: deny; in Makefile: deny
+U+202B in a .py string: deny; in .md: deny; in .txt: deny; in Makefile: deny
+U+202C in a .py string: deny; in .md: deny; in .txt: deny; in Makefile: deny
+U+202D in a .py string: deny; in .md: deny; in .txt: deny; in Makefile: deny
+U+202E in a .py string: deny; in .md: deny; in .txt: deny; in Makefile: deny
+U+2066 in a .py string: deny; in .md: deny; in .txt: deny; in Makefile: deny
+U+2067 in a .py string: deny; in .md: deny; in .txt: deny; in Makefile: deny
+U+2068 in a .py string: deny; in .md: deny; in .txt: deny; in Makefile: deny
+U+2069 in a .py string: deny; in .md: deny; in .txt: deny; in Makefile: deny
+U+200E by Edit inside a string: decision=None updated=None; by Edit outside: decision=None updated='y = 1'
+m.md in='a\u200eb\n' decision=None reason='' updated=None
+m.js in='let s = `a\u200e`; // c\u200e\n' decision=None reason='' updated='let s = `a\u200e`; // c\n'
+U+200F by Edit inside a string: decision=None updated=None; by Edit outside: decision=None updated='y = 1'
+m.md in='a\u200fb\n' decision=None reason='' updated=None
+m.js in='let s = `a\u200f`; // c\u200f\n' decision=None reason='' updated='let s = `a\u200f`; // c\n'
+U+061C by Edit inside a string: decision=None updated=None; by Edit outside: decision=None updated='y = 1'
+m.md in='a\u061cb\n' decision=None reason='' updated=None
+m.js in='let s = `a\u061c`; // c\u061c\n' decision=None reason='' updated='let s = `a\u061c`; // c\n'

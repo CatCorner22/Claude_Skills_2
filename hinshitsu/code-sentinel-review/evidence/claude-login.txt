@@ -1,0 +1,4 @@
+$ claude --version; claude -p "say hi"
+2.1.341 (Claude Code)
+Not logged in · Please run /login
+exit: 1

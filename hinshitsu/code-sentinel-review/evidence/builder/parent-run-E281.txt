@@ -1,0 +1,245 @@
+Parent baseline for E-281/E-285 against 864507c
+Current tests copied; lib/sentinel.py and atlas.py replaced with git-show parent files.
+
+=== SeventhAudit.test_hangul_fillers_are_kept_in_invisible_preservation_profiles (expected FAIL) ===
+exit=1; actual=FAIL
+F
+======================================================================
+FAIL: test_hangul_fillers_are_kept_in_invisible_preservation_profiles (__main__.SeventhAudit.test_hangul_fillers_are_kept_in_invisible_preservation_profiles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 2491, in test_hangul_fillers_are_kept_in_invisible_preservation_profiles
+    self.write(rel, text)
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 70, in write
+    self.assertTrue(expect_deny, spec)
+AssertionError: False is not true : {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny', 'permissionDecisionReason': '[code-sentinel] Blocked before write to /tmp/tmp_ax53f47/proj/a.html: invisible Hangul filler, which can make an invisible name (line 1 of the new text). Remove the character, then retry.'}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.291s
+
+FAILED (failures=1)
+
+=== SeventhAudit.test_uncertain_glued_spans_still_report_conflicts_and_placeholders (expected FAIL) ===
+exit=1; actual=FAIL
+F
+======================================================================
+FAIL: test_uncertain_glued_spans_still_report_conflicts_and_placeholders (__main__.SeventhAudit.test_uncertain_glued_spans_still_report_conflicts_and_placeholders)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 2521, in test_uncertain_glued_spans_still_report_conflicts_and_placeholders
+    self.assertEqual(self.decision(rel, conflict), "deny", rel)
+AssertionError: None != 'deny' : a.css
+
+----------------------------------------------------------------------
+Ran 1 test in 0.135s
+
+FAILED (failures=1)
+
+=== SeventhAudit.test_carriage_return_inside_a_go_raw_string_is_preserved (expected FAIL) ===
+exit=1; actual=FAIL
+F
+======================================================================
+FAIL: test_carriage_return_inside_a_go_raw_string_is_preserved (__main__.SeventhAudit.test_carriage_return_inside_a_go_raw_string_is_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 2527, in test_carriage_return_inside_a_go_raw_string_is_preserved
+    self.assertEqual((self.cwd / "a.go").read_bytes().decode("utf-8"), go)
+AssertionError: 'var s = `first\nsecond`\nvar n = 1\n' != 'var s = `first\r\nsecond`\nvar n = 1\n'
+- var s = `first
++ var s = `first
+?               +
+  second`
+  var n = 1
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.207s
+
+FAILED (failures=1)
+
+=== SeventhAudit.test_carriage_return_inside_an_uncertain_javascript_span_is_preserved (expected FAIL) ===
+exit=1; actual=FAIL
+F
+======================================================================
+FAIL: test_carriage_return_inside_an_uncertain_javascript_span_is_preserved (__main__.SeventhAudit.test_carriage_return_inside_an_uncertain_javascript_span_is_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 2532, in test_carriage_return_inside_an_uncertain_javascript_span_is_preserved
+    self.assertEqual((self.cwd / "a.js").read_bytes().decode("utf-8"), javascript)
+AssertionError: 'const/* "\ncontinued */ x = "x\xa0y";\n' != 'const/* "\r\ncontinued */ x = "x\xa0y";\n'
+- const/* "
++ const/* "
+?          +
+  continued */ x = "x y";
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.217s
+
+FAILED (failures=1)
+
+=== SeventhAudit.test_clean_python_does_not_reparse_or_report_parser_memory (expected FAIL) ===
+exit=1; actual=FAIL
+F
+======================================================================
+FAIL: test_clean_python_does_not_reparse_or_report_parser_memory (__main__.SeventhAudit.test_clean_python_does_not_reparse_or_report_parser_memory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 2543, in test_clean_python_does_not_reparse_or_report_parser_memory
+    parse.assert_not_called()
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/unittest/mock.py", line 910, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'parse' to not have been called. Called 1 times.
+Calls: [call('x = 1\n')].
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+
+=== SeventhAudit.test_unterminated_glued_comments_are_fast_in_every_profile (expected FAIL) ===
+exit=1; actual=FAIL
+F
+======================================================================
+FAIL: test_unterminated_glued_comments_are_fast_in_every_profile (__main__.SeventhAudit.test_unterminated_glued_comments_are_fast_in_every_profile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 2559, in test_unterminated_glued_comments_are_fast_in_every_profile
+    done = subprocess.run(
+           ^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/home/ubuntu/.pyenv/versions/3.12.16/bin/python3', '/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/lib/sentinel.py', 'hook', 'pre-edit']' timed out after 8 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 2569, in test_unterminated_glued_comments_are_fast_in_every_profile
+    self.fail(f"{rel} pre-edit exceeded its 8-second subprocess timeout")
+AssertionError: a.css pre-edit exceeded its 8-second subprocess timeout
+
+----------------------------------------------------------------------
+Ran 1 test in 8.047s
+
+FAILED (failures=1)
+
+=== SeventhAuditAtlas.test_existing_symlink_parent_step_target_leaves_the_project (expected FAIL) ===
+exit=1; actual=FAIL
+F
+======================================================================
+FAIL: test_existing_symlink_parent_step_target_leaves_the_project (__main__.SeventhAuditAtlas.test_existing_symlink_parent_step_target_leaves_the_project)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 2648, in test_existing_symlink_parent_step_target_leaves_the_project
+    self.mixed_symlink_parent_target(True)
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 2645, in mixed_symlink_parent_target
+    self.assertIn("leaves the project -> link/../outside.md", done.stderr)
+AssertionError: 'leaves the project -> link/../outside.md' not found in 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.094s
+
+FAILED (failures=1)
+
+=== SeventhAuditAtlas.test_missing_symlink_parent_step_target_leaves_the_project (expected FAIL) ===
+exit=1; actual=FAIL
+F
+======================================================================
+FAIL: test_missing_symlink_parent_step_target_leaves_the_project (__main__.SeventhAuditAtlas.test_missing_symlink_parent_step_target_leaves_the_project)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 2651, in test_missing_symlink_parent_step_target_leaves_the_project
+    self.mixed_symlink_parent_target(False)
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 2645, in mixed_symlink_parent_target
+    self.assertIn("leaves the project -> link/../outside.md", done.stderr)
+AssertionError: 'leaves the project -> link/../outside.md' not found in 'MINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.094s
+
+FAILED (failures=1)
+
+=== SecondAudit.test_post_edit_lists_all_25_new_undefined_names (expected FAIL) ===
+exit=1; actual=FAIL
+F
+======================================================================
+FAIL: test_post_edit_lists_all_25_new_undefined_names (__main__.SecondAudit.test_post_edit_lists_all_25_new_undefined_names)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 1342, in test_post_edit_lists_all_25_new_undefined_names
+    self.assertIn(finding, result["reason"])
+AssertionError: '/tmp/tmpr_319qjj/proj/many.py:13:1: F821 Undefined name `undefined_12`' not found in '[code-sentinel] /tmp/tmpr_319qjj/proj/many.py has 25 new problem(s) from your edit. Fix them now, before any other step:\n- /tmp/tmpr_319qjj/proj/many.py:1:1: F821 Undefined name `undefined_0`\n- /tmp/tmpr_319qjj/proj/many.py:2:1: F821 Undefined name `undefined_1`\n- /tmp/tmpr_319qjj/proj/many.py:3:1: F821 Undefined name `undefined_2`\n- /tmp/tmpr_319qjj/proj/many.py:4:1: F821 Undefined name `undefined_3`\n- /tmp/tmpr_319qjj/proj/many.py:5:1: F821 Undefined name `undefined_4`\n- /tmp/tmpr_319qjj/proj/many.py:6:1: F821 Undefined name `undefined_5`\n- /tmp/tmpr_319qjj/proj/many.py:7:1: F821 Undefined name `undefined_6`\n- /tmp/tmpr_319qjj/proj/many.py:8:1: F821 Undefined name `undefined_7`\n- /tmp/tmpr_319qjj/proj/many.py:9:1: F821 Undefined name `undefined_8`\n- /tmp/tmpr_319qjj/proj/many.py:10:1: F821 Undefined name `undefined_9`\n- /tmp/tmpr_319qjj/proj/many.py:11:1: F821 Undefined name `undefined_10`\n- /tmp/tmpr_319qjj/proj/many.py:12:1: F821 Undefined name `undefined_11`\n- and 13 more, not shown'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+
+=== PostEdit.test_yaml_without_pyyaml_is_noted_and_syntax_errors_still_block (expected FAIL) ===
+exit=1; actual=FAIL
+E
+======================================================================
+ERROR: test_yaml_without_pyyaml_is_noted_and_syntax_errors_still_block (__main__.PostEdit.test_yaml_without_pyyaml_is_noted_and_syntax_errors_still_block)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 433, in test_yaml_without_pyyaml_is_noted_and_syntax_errors_still_block
+    note["systemMessage"],
+    ~~~~^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (errors=1)
+
+=== Stop.test_stop_warns_about_changed_test_files_and_not_other_files (expected FAIL) ===
+exit=1; actual=FAIL
+F
+======================================================================
+FAIL: test_stop_warns_about_changed_test_files_and_not_other_files (__main__.Stop.test_stop_warns_about_changed_test_files_and_not_other_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-b3uk89yu/code-sentinel-skills/tests/test_sentinel.py", line 475, in test_stop_warns_about_changed_test_files_and_not_other_files
+    self.assertIn("test_calc.py", out.get("systemMessage", ""))
+AssertionError: 'test_calc.py' not found in ''
+
+----------------------------------------------------------------------
+Ran 1 test in 0.467s
+
+FAILED (failures=1)
+
+=== SecondAudit.test_old_findings_behind_a_syntax_error_are_not_new (expected PASS) ===
+exit=0; actual=PASS
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+
+Expectation mismatches: none
+
+=== SeventhAuditAtlas.test_missing_symlink_parent_step_without_a_lexical_twin_leaves_the_project (expected FAIL) ===
+exit=1; actual=FAIL
+F
+======================================================================
+FAIL: test_missing_symlink_parent_step_without_a_lexical_twin_leaves_the_project (__main__.SeventhAuditAtlas.test_missing_symlink_parent_step_without_a_lexical_twin_leaves_the_project)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E281-extra-hc816oin/code-sentinel-skills/tests/test_sentinel.py", line 2655, in test_missing_symlink_parent_step_without_a_lexical_twin_leaves_the_project
+    self.mixed_symlink_parent_target(False, twin=False)
+  File "/home/ubuntu/parent-E281-extra-hc816oin/code-sentinel-skills/tests/test_sentinel.py", line 2646, in mixed_symlink_parent_target
+    self.assertIn("leaves the project -> link/../outside.md", done.stderr)
+AssertionError: 'leaves the project -> link/../outside.md' not found in 'PAGE.md:1: broken link -> link/../outside.md\nMINDMAP.md: generated block is stale; run `atlas.py refresh`\nINDEX.md: generated block is stale; run `atlas.py refresh`\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.092s
+
+FAILED (failures=1)

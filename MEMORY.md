@@ -1870,3 +1870,14 @@ retraction of the previous pass's headline mechanism claim.
   Ask before touching them rather than picking a side silently — this is the one item that stayed open.
   **RESOLVED (user decision, 2026-11-06): keep the exception.** The standing archive/README.md rule
   stands; the listed examples were confirmed correct as-is and were not rewritten.
+- 2026-12-14 — E-273 milestone pass; added/merged/retired: none (no candidate passed the permanence
+  gates); flagged: none. Evidence: `/home/ubuntu/parent-run-E273.txt`,
+  `/home/ubuntu/checks-E273-run2.txt`.
+- 2026-12-14 — E-281 milestone pass; added/merged/retired: none (no candidate passed the permanence
+  gates); flagged: none. Evidence: `/home/ubuntu/parent-run-E281.txt`,
+  `/home/ubuntu/checks-E281-run2.txt`.
+- 2026-12-14 — E-287 milestone pass; added/merged/retired: none (no candidate passed the permanence
+  gates); flagged: none. Evidence: `/home/ubuntu/parent-run-E287.txt`,
+  `/home/ubuntu/checks-E287.txt`.
+- 2026-12-14 — E-293 milestone pass; added/merged/retired: none (no candidate passed the permanence
+  gates); flagged: none. Evidence: `/home/ubuntu/parent-run-E293.txt`, `/home/ubuntu/checks-E293.txt`.

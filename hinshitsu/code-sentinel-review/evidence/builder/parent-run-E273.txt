@@ -1,0 +1,301 @@
+Parent baseline: ac06ad4
+Test source: current E-273 tests/test_sentinel.py
+Per-test timeout: 120s
+
+SeventhAudit.test_no_mark_stubs_only_fail_at_the_end_of_their_block: FAIL (exit 1); 0.311s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_no_mark_stubs_only_fail_at_the_end_of_their_block (__main__.SeventhAudit.test_no_mark_stubs_only_fail_at_the_end_of_their_block)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-tm1e8wo6/code-sentinel-skills/tests/test_sentinel.py", line 2365, in test_no_mark_stubs_only_fail_at_the_end_of_their_block
+    self.assertNotEqual(self.decision(rel, text), "deny", text)
+AssertionError: 'deny' == 'deny' : # More tests here.
+def test_a():
+    assert 1
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.154s
+
+FAILED (failures=1)
+
+SeventhAudit.test_inline_stub_comments_are_only_read_after_empty_bodies: FAIL (exit 1); 0.326s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_inline_stub_comments_are_only_read_after_empty_bodies (__main__.SeventhAudit.test_inline_stub_comments_are_only_read_after_empty_bodies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-tm1e8wo6/code-sentinel-skills/tests/test_sentinel.py", line 2379, in test_inline_stub_comments_are_only_read_after_empty_bodies
+    self.assertEqual(self.decision(rel, text), "deny", text)
+AssertionError: None != 'deny' : def f():
+    pass  # ... rest of the code
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.182s
+
+FAILED (failures=1)
+
+SeventhAudit.test_bare_ellipsis_after_a_comment_needs_internal_indentation: FAIL (exit 1); 0.306s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_bare_ellipsis_after_a_comment_needs_internal_indentation (__main__.SeventhAudit.test_bare_ellipsis_after_a_comment_needs_internal_indentation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-tm1e8wo6/code-sentinel-skills/tests/test_sentinel.py", line 2387, in test_bare_ellipsis_after_a_comment_needs_internal_indentation
+    self.assertEqual(self.decision("a.py", "def f():\n    # setup\n    # ...\n"), "deny")
+AssertionError: None != 'deny'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.152s
+
+FAILED (failures=1)
+
+SeventhAudit.test_hangul_fillers_in_comments_are_kept_but_not_refused: FAIL (exit 1); 0.284s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_hangul_fillers_in_comments_are_kept_but_not_refused (__main__.SeventhAudit.test_hangul_fillers_in_comments_are_kept_but_not_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-tm1e8wo6/code-sentinel-skills/tests/test_sentinel.py", line 2394, in test_hangul_fillers_in_comments_are_kept_but_not_refused
+    self.write("a.py", text)
+  File "/tmp/parent-E273-tm1e8wo6/code-sentinel-skills/tests/test_sentinel.py", line 70, in write
+    self.assertTrue(expect_deny, spec)
+AssertionError: False is not true : {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny', 'permissionDecisionReason': '[code-sentinel] Blocked before write to /tmp/tmp021amlij/proj/a.py: invisible Hangul filler, which can make an invisible name (line 1 of the new text). Remove the character, then retry.'}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.143s
+
+FAILED (failures=1)
+
+SeventhAudit.test_uncertain_glued_block_comments_preserve_text_and_plain_comments_clean: FAIL (exit 1); 0.204s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_uncertain_glued_block_comments_preserve_text_and_plain_comments_clean (__main__.SeventhAudit.test_uncertain_glued_block_comments_preserve_text_and_plain_comments_clean)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-tm1e8wo6/code-sentinel-skills/tests/test_sentinel.py", line 2412, in test_uncertain_glued_block_comments_preserve_text_and_plain_comments_clean
+    self.assertEqual(whole(text, key), text)
+AssertionError: 'const/* " */ x = "x y";\n' != 'const/* " */ x = "x\xa0y";\n'
+- const/* " */ x = "x y";
+?                    ^
++ const/* " */ x = "x y";
+?                    ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+
+SeventhAudit.test_python_parser_memory_error_is_reported_and_text_stays_whole: FAIL (exit 1); 2.306s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_python_parser_memory_error_is_reported_and_text_stays_whole (__main__.SeventhAudit.test_python_parser_memory_error_is_reported_and_text_stays_whole)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-tm1e8wo6/code-sentinel-skills/tests/test_sentinel.py", line 2431, in test_python_parser_memory_error_is_reported_and_text_stays_whole
+    self.assertIn(notice, (pre or {}).get("hookSpecificOutput", {}).get("additionalContext", ""))
+AssertionError: "code-sentinel: /tmp/tmp3h977bmv/proj/a.py is too complex for Python's parser to confirm that cleanup keeps its meaning, so it was not cleaned." not found in '[code-sentinel] Python guardrails. Weak spots: Types are optional, so type errors show up at run time. Mutable default arguments and late-binding closures cause silent bugs. Broad `except` hides real failures. Slow for CPU-bound loops; the GIL limits threads. Do: Add type hints to every public function and run a type checker. Never use a mutable default argument; use `None` and build inside. Catch the narrowest exception; never a bare `except`. Use `pathlib`, f-strings, and context managers for files and locks. Pin dependencies in a lock file.'
+
+----------------------------------------------------------------------
+Ran 1 test in 2.163s
+
+FAILED (failures=1)
+
+SeventhAuditAtlas.test_distinct_missing_targets_are_fast_and_bounded_for_check_and_refresh: FAIL (exit 1); 11.289s
+--- stdout ---
+F-205 Atlas check: 3.670s; stderr lines=201
+F-205 Atlas refresh: 3.579s; stderr lines=40000
+--- stderr ---
+F
+======================================================================
+FAIL: test_distinct_missing_targets_are_fast_and_bounded_for_check_and_refresh (__main__.SeventhAuditAtlas.test_distinct_missing_targets_are_fast_and_bounded_for_check_and_refresh)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-tm1e8wo6/code-sentinel-skills/tests/test_sentinel.py", line 2447, in test_distinct_missing_targets_are_fast_and_bounded_for_check_and_refresh
+    self.assertLessEqual(len(done.stderr.splitlines()), 202, command)
+AssertionError: 40000 not less than or equal to 202 : refresh
+
+----------------------------------------------------------------------
+Ran 1 test in 11.138s
+
+FAILED (failures=1)
+
+SeventhAuditAtlas.test_dotdot_and_existing_symlinks_outside_the_project_still_fail: PASS; 0.210s
+--- stdout ---
+
+--- stderr ---
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.095s
+
+OK
+
+Updated test-file re-run against ac06ad4 after making MemoryError injection deterministic:
+SeventhAudit.test_python_parser_memory_error_is_reported_and_text_stays_whole: FAIL (exit 1); 1.106s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_python_parser_memory_error_is_reported_and_text_stays_whole (__main__.SeventhAudit.test_python_parser_memory_error_is_reported_and_text_stays_whole)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-memory-_3h0j235/code-sentinel-skills/tests/test_sentinel.py", line 2437, in test_python_parser_memory_error_is_reported_and_text_stays_whole
+    self.assertIn(notice, spec.get("additionalContext", ""))
+AssertionError: "code-sentinel: /tmp/tmp6bqogv27/proj/a.py is too complex for Python's parser to confirm that cleanup keeps its meaning, so it was not cleaned." not found in '[code-sentinel] Python guardrails. Weak spots: Types are optional, so type errors show up at run time. Mutable default arguments and late-binding closures cause silent bugs. Broad `except` hides real failures. Slow for CPU-bound loops; the GIL limits threads. Do: Add type hints to every public function and run a type checker. Never use a mutable default argument; use `None` and build inside. Catch the narrowest exception; never a bare `except`. Use `pathlib`, f-strings, and context managers for files and locks. Pin dependencies in a lock file.'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.909s
+
+FAILED (failures=1)
+
+Updated test-file re-runs against ac06ad4 after the test assertions were corrected:
+
+SeventhAudit.test_hangul_fillers_in_comments_are_kept_but_not_refused: FAIL (exit 1); 0.293s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_hangul_fillers_in_comments_are_kept_but_not_refused (__main__.SeventhAudit.test_hangul_fillers_in_comments_are_kept_but_not_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-updated-pli1tfkm/code-sentinel-skills/tests/test_sentinel.py", line 2394, in test_hangul_fillers_in_comments_are_kept_but_not_refused
+    self.write("a.py", text)
+  File "/tmp/parent-E273-updated-pli1tfkm/code-sentinel-skills/tests/test_sentinel.py", line 70, in write
+    self.assertTrue(expect_deny, spec)
+AssertionError: False is not true : {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny', 'permissionDecisionReason': '[code-sentinel] Blocked before write to /tmp/tmpvc4dizid/proj/a.py: invisible Hangul filler, which can make an invisible name (line 1 of the new text). Remove the character, then retry.'}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.135s
+
+FAILED (failures=1)
+
+SeventhAudit.test_uncertain_glued_block_comments_preserve_text_and_plain_comments_clean: FAIL (exit 1); 0.125s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_uncertain_glued_block_comments_preserve_text_and_plain_comments_clean (__main__.SeventhAudit.test_uncertain_glued_block_comments_preserve_text_and_plain_comments_clean)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-updated-pli1tfkm/code-sentinel-skills/tests/test_sentinel.py", line 2412, in test_uncertain_glued_block_comments_preserve_text_and_plain_comments_clean
+    self.assertEqual(whole(text, key), text)
+AssertionError: 'const/* " */ x = "x y";\n' != 'const/* " */ x = "x\xa0y";\n'
+- const/* " */ x = "x y";
+?                    ^
++ const/* " */ x = "x y";
+?                    ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+
+Superseded pre-edit re-run against ac06ad4 (the no-mark same-depth cases had not yet been moved into the pass cases):
+FourthAudit.test_sound_comments_pass_and_stubs_are_refused: PASS; 1.610s
+--- stdout ---
+
+--- stderr ---
+.
+----------------------------------------------------------------------
+Ran 1 test in 1.462s
+
+OK
+
+Final changed-test re-run against ac06ad4 after moving the no-mark cases to the same-depth pass list:
+FourthAudit.test_sound_comments_pass_and_stubs_are_refused: FAIL (exit 1); 1.120s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_sound_comments_pass_and_stubs_are_refused (__main__.FourthAudit.test_sound_comments_pass_and_stubs_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-legacy-final-mzovnpnd/code-sentinel-skills/tests/test_sentinel.py", line 1755, in test_sound_comments_pass_and_stubs_are_refused
+    self.assertNotEqual(self.decision(self.name(text), "y = 2\n" + text + "z = 3\n"), "deny", text)
+AssertionError: 'deny' == 'deny' : # Other methods go here
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.967s
+
+FAILED (failures=1)
+
+Changed existing-test re-run against ac06ad4 after treating the brace-prefixed stub as a denial:
+ThirdAudit.test_more_stubs_are_refused_and_sound_comments_pass: FAIL (exit 1); 0.591s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_more_stubs_are_refused_and_sound_comments_pass (__main__.ThirdAudit.test_more_stubs_are_refused_and_sound_comments_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-empty-brace-8t6gps_y/code-sentinel-skills/tests/test_sentinel.py", line 1519, in test_more_stubs_are_refused_and_sound_comments_pass
+    self.assertEqual(self.decision("s.js" if text[0] != "#" else "s.py", "x = 1\n" + text), "deny", text)
+AssertionError: None != 'deny' : {/* ... existing code ... */}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.438s
+
+FAILED (failures=1)
+
+New HTML-comment regression against ac06ad4:
+SeventhAudit.test_hangul_fillers_in_html_comments_are_kept: FAIL (exit 1); 0.346s
+--- stdout ---
+
+--- stderr ---
+F
+======================================================================
+FAIL: test_hangul_fillers_in_html_comments_are_kept (__main__.SeventhAudit.test_hangul_fillers_in_html_comments_are_kept)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/parent-E273-html-comment-m59aumsj/code-sentinel-skills/tests/test_sentinel.py", line 2404, in test_hangul_fillers_in_html_comments_are_kept
+    self.write("a.html", text)
+  File "/tmp/parent-E273-html-comment-m59aumsj/code-sentinel-skills/tests/test_sentinel.py", line 70, in write
+    self.assertTrue(expect_deny, spec)
+AssertionError: False is not true : {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny', 'permissionDecisionReason': '[code-sentinel] Blocked before write to /tmp/tmpbcfuyz67/proj/a.html: invisible Hangul filler, which can make an invisible name (line 1 of the new text). Remove the character, then retry.'}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.201s
+
+FAILED (failures=1)
+
+Final current-test-source results against ac06ad4 (the intermediate FourthAudit PASS above is superseded by the corrected re-run):
+- SeventhAudit.test_no_mark_stubs_only_fail_at_the_end_of_their_block: FAIL.
+- SeventhAudit.test_inline_stub_comments_are_only_read_after_empty_bodies: FAIL.
+- SeventhAudit.test_bare_ellipsis_after_a_comment_needs_internal_indentation: FAIL.
+- SeventhAudit.test_hangul_fillers_in_comments_are_kept_but_not_refused: FAIL.
+- SeventhAudit.test_hangul_fillers_in_html_comments_are_kept: FAIL.
+- SeventhAudit.test_uncertain_glued_block_comments_preserve_text_and_plain_comments_clean: FAIL.
+- SeventhAudit.test_python_parser_memory_error_is_reported_and_text_stays_whole: FAIL.
+- SeventhAuditAtlas.test_distinct_missing_targets_are_fast_and_bounded_for_check_and_refresh: FAIL.
+- SeventhAuditAtlas.test_dotdot_and_existing_symlinks_outside_the_project_still_fail: PASS (expected preservation control).
+- FourthAudit.test_sound_comments_pass_and_stubs_are_refused: FAIL (corrected current-test-source re-run).
+- ThirdAudit.test_more_stubs_are_refused_and_sound_comments_pass: FAIL.

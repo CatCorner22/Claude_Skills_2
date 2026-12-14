@@ -1,0 +1,118 @@
+== F-120 as written
+code=1: stop -> BLOCK
+status=1: stop -> BLOCK
+success=False: stop -> BLOCK
+killed=True: stop -> BLOCK
+signal='SIGKILL': stop -> BLOCK
+stderr='boom\nExit code 2': stop -> BLOCK
+{"stdout": null}: stop -> BLOCK
+clean response (must count): stop -> NOTHING (counted as proof)
+== F-120 variations
+exit=1: stop -> NOTHING (counted as proof)
+rc=2: stop -> NOTHING (counted as proof)
+status='failed': stop -> BLOCK
+status='error': stop -> BLOCK
+ok=False: stop -> NOTHING (counted as proof)
+failed=True: stop -> NOTHING (counted as proof)
+exitStatus=1: stop -> NOTHING (counted as proof)
+exit_status=1: stop -> NOTHING (counted as proof)
+timedout=True: stop -> NOTHING (counted as proof)
+timeout=True: stop -> NOTHING (counted as proof)
+cancelled=True: stop -> NOTHING (counted as proof)
+canceled=True: stop -> NOTHING (counted as proof)
+aborted=True: stop -> NOTHING (counted as proof)
+stderr='exit code 2': stop -> NOTHING (counted as proof)
+stderr='Exit status 1': stop -> NOTHING (counted as proof)
+stdout='Exit code 1': stop -> NOTHING (counted as proof)
+stderr='Command failed with exit code 1': stop -> NOTHING (counted as proof)
+stderr='x\n  Exit code 1': stop -> BLOCK
+stdout='Command timed out after 2m 0s': stop -> NOTHING (counted as proof)
+stderr='Error: command not found': stop -> NOTHING (counted as proof)
+is_error='false': stop -> BLOCK
+code='0': stop -> BLOCK
+exitCode=0: stop -> NOTHING (counted as proof)
+status='success': stop -> NOTHING (counted as proof)
+stdout='all tests ran in the background thread\nOK': stop -> NOTHING (counted as proof)
+stdout='Command running in background with ID: bash_1': stop -> NOTHING (counted as proof)
+stdout='x\nCommand was moved to the background': stop -> BLOCK
+noOutputExpected=True: stop -> NOTHING (counted as proof)
+stdout='The command is running in the background': stop -> NOTHING (counted as proof)
+response is a string: stop -> BLOCK
+response is a list: stop -> BLOCK
+response null... (default clean used): stop -> NOTHING (counted as proof)
+response {}: stop -> BLOCK
+error null: stop -> NOTHING (counted as proof)
+run_in_background true: stop -> BLOCK
+other shape, exitCode 1: stop -> BLOCK
+tool_use_error: stop -> NOTHING (counted as proof)
+content list: stop -> BLOCK
+== F-121 as written
+stop 1: BLOCK
+post-edit, name of 300 letters: exit 0  
+stop 2: exit 0 {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITI…(+261) 
+stop 3: exit 0 {"decision": "block", "reason": "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITI…(+261) 
+== F-121 variations
+'/tmp/cs_ib7qz1s3/proj/a\x00b.py' | pre-edit exit 1 code-sentinel pre-edit error: ValueError('lstat: embedded null character in path') | post-edit exit 0  | stop exit 0 BLOCK 
+'/tmp/cs_ib7qz1s3/proj/d/d/d/d/d/d/d/d/d/' | pre-edit exit 0  | post-edit exit 0  | stop exit 0 BLOCK 
+'/proc/1/mem.py' | pre-edit exit 0  | post-edit exit 0  | stop exit 0 BLOCK 
+'/tmp/cs_ib7qz1s3/proj/a.py/b.py' | pre-edit exit 0  | post-edit exit 0  | stop exit 0 BLOCK 
+'\udcff.py' | pre-edit exit 0  | post-edit exit 0  | stop exit 0 BLOCK 
+'/dev/null/x.js' | pre-edit exit 0  | post-edit exit 0  | stop exit 0 BLOCK 
+'/tmp/cs_ib7qz1s3/proj/\xe9\xe9\xe9\xe9\xe9\xe9\xe9\xe9\xe9\xe9\xe9\xe9\xe9\xe9\xe9\xe9\xe9\xe9' | pre-edit exit 0  | post-edit exit 0  | stop exit 0 BLOCK 
+'~nouser/x.py' | pre-edit exit 0  | post-edit exit 0  | stop exit 0 BLOCK 
+'' | pre-edit exit 0  | post-edit exit 0  | stop exit 0 BLOCK 
+== F-122 as written
+SIGHUP on `sleep 30; touch MARK`: hook exit 1; running before: 3 line(s); after: 29085 bash -c cd /home/ubuntu/repos/cs-audit/scratch/probe; cat > i.py <<'EOF' from hx import * import signal CLEAN = {"stdout": "", "stderr": "", "interrupted": False, "isImage": False} def proof(resp, note, **extra):     p = P(); p.goal("test -f ok.txt"); p.write("a.py", "x = 1\n"); p.bash("test -f ok.txt", resp, **extra); o = p.stop(); print(f"{note}: stop -> {'NOTHING (counted as proof)' if o is None else sdec(o)}") print("== F-120 as written") for k, v in [("code", 1), ("status", 1), ("success", False), ("killed", True), ("signal", "SIGKILL"), ("stderr", "boom\nExit code 2")]:     proof({**CLEAN, k: v}, f"{k}={v!r}") proof({"stdout": None}, '{"stdout": null}'); proof(CLEAN, "clean response (must count)") print("== F-120 variations") for k, v in [("exit", 1), ("rc", 2), ("status", "failed"), ("status", "error"), ("ok", False), ("failed", True), ("exitStatus", 1), ("exit_status", 1), ("timedout", True), ("timeout", True), ("cancelled", True), ("canceled", True), ("aborted", True), ("stderr", "exit code 2"), ("stderr", "Exit status 1"), ("stdout", "Exit code 1"), ("stderr", "Command failed with exit code 1"), ("stderr", "x\n  Exit code 1"), ("stdout", "Command timed out after 2m 0s"), ("stderr", "Error: command not found"), ("is_error", "false"), ("code", "0"), ("exitCode", 0), ("status", "success"), ("stdout", "all tests ran in the background thread\nOK"), ("stdout", "Command running in background with ID: bash_1"), ("stdout", "x\nCommand was moved to the background"), ("noOutputExpected", True), ("stdout", "The command is running in the background")]:     proof({**CLEAN, k: v}, f"{k}={v!r}") proof("ok", "response is a string"); proof(["ok"], "response is a list"); proof(None, "response null... (default clean used)"); proof({}, "response {}"); proof({"stdout": "", "error": None}, "error null"); proof(CLEAN, "run_in_background true", run_in_background=True) proof({"output": "", "exitCode": 1}, "other shape, exitCode 1"); proof({"stdout": "", "tool_use_error": "x"}, "tool_use_error"); proof({"content": [{"type": "text", "text": "Exit code 1"}]}, "content list") print("== F-121 as written") p = P(); p.goal("false"); p.write("a.py", "x = 1\n"); print("stop 1:", sdec(p.stop())) long = str(p.cwd / ("a" * 300 + ".py")); rc, out, err, dt = p.raw("post-edit", tool_name="Write", tool_input={"file_path": long, "content": "x = 1\n"}); print("post-edit, name of 300 letters: exit", rc, short(out, 200), err.strip()[-200:]) for i in (2, 3): rc, out, err, dt = p.raw("stop"); print(f"stop {i}: exit {rc} {short(out, 200)} {err.strip()[-200:]}") print("== F-121 variations") for bad in [str(p.cwd / "a\x00b.py"), str(p.cwd / ("d/" * 3000) / "x.py"), "/proc/1/mem.py", str(p.cwd / "a.py" / "b.py"), "\udcff.py", "/dev/null/x.js", str(p.cwd / ("é" * 200 + ".py")), "~nouser/x.py", ""]:     p = P(); p.goal("false"); p.write("a.py", "x = 1\n")     r = []     for name in ("pre-edit", "post-edit"):         try: rc, out, err, dt = p.raw(name, tool_name="Write", tool_input={"file_path": bad, "content": "x = 1\n"}); r.append(f"{name} exit {rc} {err.strip()[-110:]}")         except Exception as e: r.append(f"{name}: harness could not send it ({type(e).__name__})")     rc, out, err, dt = p.raw("stop"); print(ascii(bad[:40]), "|", " | ".join(r), "| stop exit", rc, sdec(json.loads(out)) if out.strip() else "NOTHING", err.strip()[-100:]) print("== F-122 as written") def sig(s, cmd="sleep 30; touch MARK", hookname="stop", wait=2):     p = P(); p.goal(cmd, trust=True); p.hook("session-start", source="startup"); p.write("a.py", "x = 1\n")     h = subprocess.Popen([sys.executable, str(SENT), "hook", hookname], env=p.env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)     h.stdin.write(json.dumps({"session_id": "s1", "cwd": str(p.cwd)})); h.stdin.close(); time.sleep(wait)     before = subprocess.run(["pgrep", "-af", str(p.cwd)[:0] + cmd.split(";")[0]], capture_output=True, text=True).stdout.strip()     try: h.send_signal(s)     except Exception as e: print(e)     try: rc = h.wait(10)     except subprocess.TimeoutExpired: rc = "still running after 10 s"     time.sleep(0.5); after = subprocess.run(["pgrep", "-af", cmd.split(";")[0]], capture_output=True, text=True).stdout.strip()     print(f"{signal.Signals(s).name} on `{cmd}`: hook exit {rc}; running before: {before.count(chr(10)) + bool(before)} line(s); after: {after or '(none running)'}")     subprocess.run(["pkill", "-f", cmd.split(";")[0]]) sig(signal.SIGHUP) print("== F-122 variations") for s in (signal.SIGQUIT, signal.SIGTERM, signal.SIGINT, signal.SIGUSR1, signal.SIGUSR2, signal.SIGPIPE, signal.SIGALRM, signal.SIGXCPU, signal.SIGABRT): sig(s, cmd=f"sleep 3{int(s) % 10}; touch MARK") sig(signal.SIGHUP, cmd="(setsid sleep 41 &) ; sleep 42") sig(signal.SIGHUP, cmd="trap '' HUP TERM; sleep 43") print("== F-123 as written") def yml(name, text, n=2):     for _ in range(n):         p = P(); (p.cwd / name).write_text(text); rc, out, err, dt = p.raw("post-edit", tool_name="Write", tool_input={"file_path": str(p.cwd / name), "content": text}); print(f"{name} {len(text.encode())} bytes: exit={rc} {dt:.1f}s out={short(out, 260)} err={err.strip()[-120:]!r}") yml("u5.yaml", "- a: 1\n" * 284000) print("== F-123 variations") yml("v1.yaml", "- a: 1\n" * 71000, 1); yml("v2.yml", "a: [" * 100000 + "\n", 1); yml("v3.yaml", "&a " * 160000 + "\n", 1); yml("v4.yaml", "a: &a [x]\n" + "b: [*a, *a, *a, *a, *a, *a]\n" * 17000, 1); yml("v5.yaml", "- {a: 1, b: [1, 2, 3], c: {d: e}}\n" * 15000, 1); yml("v6.yaml", "? " * 240000 + "\n", 1); yml("v7.yaml", "- " * 249000 + "\n", 1); yml("v8.yaml", "a: 1\n\tb: 2\n" + "c: 3\n" * 120000, 1); yml("v9.json", "[" * 400000, 1); yml("v10.toml", "a = [" * 200000 + "\n", 1); yml("v11.json", '{"a": 1, ' * 10 + '"b": [' + "1, " * 1500000 + "1]}\n", 1); yml("v12.toml", "[a]\nb = 1\n" * 150000, 1); yml("v13.py", "x = [\n" + "    1,\n" * 600000 + "]\n", 1); yml("v14.sh", "echo 1\n" * 600000, 1); yml("v15.js", "let a = 1;\n" * 400000, 1); yml("v16.py", "(" * 100000 + "\n", 1); yml("v17.yaml", "a:\n" + "".join(" " * (i % 500 + 1) + "b:\n" for i in range(60000)), 1) EOF python3 i.py 2>&1 | tee out_i.txt
+== F-122 variations
+SIGQUIT on `sleep 33; touch MARK`: hook exit 1; running before: 2 line(s); after: (none running)
+SIGTERM on `sleep 35; touch MARK`: hook exit 1; running before: 2 line(s); after: (none running)
+SIGINT on `sleep 32; touch MARK`: hook exit 1; running before: 2 line(s); after: (none running)
+SIGUSR1 on `sleep 30; touch MARK`: hook exit -10; running before: 2 line(s); after: 31662 /bin/sh -c sleep 30; touch MARK
+31663 sleep 30
+SIGUSR2 on `sleep 32; touch MARK`: hook exit -12; running before: 2 line(s); after: 31706 /bin/sh -c sleep 32; touch MARK
+31707 sleep 32
+SIGPIPE on `sleep 33; touch MARK`: hook exit still running after 10 s; running before: 2 line(s); after: 31750 /bin/sh -c sleep 33; touch MARK
+31751 sleep 33
+SIGALRM on `sleep 34; touch MARK`: hook exit -14; running before: 2 line(s); after: 31794 /bin/sh -c sleep 34; touch MARK
+31795 sleep 34
+SIGXCPU on `sleep 34; touch MARK`: hook exit -24; running before: 2 line(s); after: 31838 /bin/sh -c sleep 34; touch MARK
+31839 sleep 34
+SIGABRT on `sleep 36; touch MARK`: hook exit -6; running before: 2 line(s); after: 31883 /bin/sh -c sleep 36; touch MARK
+31884 sleep 36
+SIGHUP on `(setsid sleep 41 &) ; sleep 42`: hook exit 1; running before: 0 line(s); after: (none running)
+SIGHUP on `trap '' HUP TERM; sleep 43`: hook exit 1; running before: 1 line(s); after: (none running)
+== F-123 as written
+u5.yaml 1988000 bytes: exit=0 0.1s out={"systemMessage": "[code-sentinel] /tmp/cs_b32kz8po/proj/u5.yaml is too long for the built-in yaml check; check it with the Bash tool"}
+ err=''
+u5.yaml 1988000 bytes: exit=0 0.1s out={"systemMessage": "[code-sentinel] /tmp/cs_5b3w5403/proj/u5.yaml is too long for the built-in yaml check; check it with the Bash tool"}
+ err=''
+== F-123 variations
+v1.yaml 497000 bytes: exit=0 4.6s out= err=''
+v2.yml 400001 bytes: exit=0 0.1s out={"decision": "block", "reason": "[code-sentinel] /tmp/cs_h9bz_0uu/proj/v2.yml has 1 new problem(s) from your edit. Fix them now, before any other step:\n- /tmp/cs_h9bz_0uu/proj/v2.yml: maximum recursion depth exceeded"}
+ err=''
+v3.yaml 480001 bytes: exit=0 0.1s out={"decision": "block", "reason": "[code-sentinel] /tmp/cs_pf7461l1/proj/v3.yaml has 1 new problem(s) from your edit. Fix them now, before any other step:\n- /tmp/cs_pf7461l1/proj/v3.yaml: expected '<document start>', but found '<anchor>' in \"<unicode string>\"…(+64) err=''
+v4.yaml 476010 bytes: exit=0 2.7s out= err=''
+v5.yaml 510000 bytes: exit=0 0.1s out={"systemMessage": "[code-sentinel] /tmp/cs_ii2vey12/proj/v5.yaml is too long for the built-in yaml check; check it with the Bash tool"}
+ err=''
+v6.yaml 480001 bytes: exit=0 0.1s out={"decision": "block", "reason": "[code-sentinel] /tmp/cs_8cpso7wr/proj/v6.yaml has 1 new problem(s) from your edit. Fix them now, before any other step:\n- /tmp/cs_8cpso7wr/proj/v6.yaml: maximum recursion depth exceeded"}
+ err=''
+v7.yaml 498001 bytes: exit=0 0.1s out={"decision": "block", "reason": "[code-sentinel] /tmp/cs_p7ofnnto/proj/v7.yaml has 1 new problem(s) from your edit. Fix them now, before any other step:\n- /tmp/cs_p7ofnnto/proj/v7.yaml: maximum recursion depth exceeded"}
+ err=''
+v8.yaml 600011 bytes: exit=0 0.1s out={"systemMessage": "[code-sentinel] /tmp/cs_itwk6rqm/proj/v8.yaml is too long for the built-in yaml check; check it with the Bash tool"}
+ err=''
+v9.json 400000 bytes: exit=0 0.1s out={"decision": "block", "reason": "[code-sentinel] /tmp/cs_jl80eywx/proj/v9.json has 1 new problem(s) from your edit. Fix them now, before any other step:\n- /tmp/cs_jl80eywx/proj/v9.json: maximum recursion depth exceeded while decoding a JSON array from a unico…(+12) err=''
+v10.toml 1000001 bytes: exit=0 0.1s out={"decision": "block", "reason": "[code-sentinel] /tmp/cs_qvxiw5jf/proj/v10.toml has 1 new problem(s) from your edit. Fix them now, before any other step:\n- /tmp/cs_qvxiw5jf/proj/v10.toml: Invalid value (at line 1, column 6)"}
+ err=''
+v11.json 4500100 bytes: exit=0 0.1s out={"systemMessage": "[code-sentinel] /tmp/cs_3tkoz0y5/proj/v11.json is too long for the built-in json check; check it with the Bash tool"}
+ err=''
+v12.toml 1500000 bytes: exit=0 0.1s out={"decision": "block", "reason": "[code-sentinel] /tmp/cs_ibr4klhz/proj/v12.toml has 1 new problem(s) from your edit. Fix them now, before any other step:\n- /tmp/cs_ibr4klhz/proj/v12.toml: Cannot declare ('a',) twice (at line 3, column 3)"}
+ err=''
+v13.py 4200008 bytes: exit=0 1.4s out= err=''
+v14.sh 4200000 bytes: exit=0 20.6s out={"systemMessage": "[code-sentinel] shellcheck timed out after 20s on /tmp/cs_mphbvzo7/proj/v14.sh, so its lint check did not run; run it yourself"}
+ err=''
+v15.js 4400000 bytes: exit=0 0.2s out={"decision": "block", "reason": "[code-sentinel] /tmp/cs_8iyh1bzx/proj/v15.js has 1 new problem(s) from your edit. Fix them now, before any other step:\n- /tmp/cs_8iyh1bzx/proj/v15.js:2 let a = 1; ^ SyntaxError: Identifier 'a' has already been declared"}
+ err=''
+v16.py 100001 bytes: exit=0 0.3s out={"decision": "block", "reason": "[code-sentinel] /tmp/cs_uf2jtneg/proj/v16.py has 1 new problem(s) from your edit. Fix them now, before any other step:\n- /tmp/cs_uf2jtneg/proj/v16.py:1: too many nested parentheses"}
+ err=''
+v17.yaml 15210003 bytes: exit=0 0.2s out={"systemMessage": "[code-sentinel] /tmp/cs_tccrolzn/proj/v17.yaml is too long for the built-in yaml check; check it with the Bash tool"}
+ err=''

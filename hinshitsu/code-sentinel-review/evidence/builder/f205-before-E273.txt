@@ -1,0 +1,4 @@
+F-205 baseline on ac06ad4
+workload: one page with 40,000 distinct missing Markdown targets
+refresh: 3.562s, exit=1, stderr=40,000 lines / 1,428,890 chars, stdout=1 line
+check: 3.521s, exit=1, stderr=201 lines / 6,718 chars, stdout=0 lines
