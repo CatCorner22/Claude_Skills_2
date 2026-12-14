@@ -53,7 +53,7 @@ ANCHOR = re.compile(rf"""<\w+\b{ATTRS}(?<![\w-])(?:id|name)\s*=\s*["']?([^\s"'<>
 RAW = re.compile(r"<(pre|code|script|style|textarea)\b[^>]{0,500}>", re.IGNORECASE)
 RANGE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9]-[A-Za-z0-9]|[^\w.-]")  # in `[^a-z]`: a pattern, not a footnote
 SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]+:")
-FOOT_DEF = re.compile(r"^ {0,3}(?:> ?)?\[\^([^\]\n]{1,80})\]:[ \t]*(.*)$", re.MULTILINE)
+FOOT_DEF = re.compile(r"^ {0,3}(?:> {0,3})*\[\^([^\]\n]{1,80})\]:[ \t]*(.*)$", re.MULTILINE)
 FOOT_REF = re.compile(r"(?<!\\)\[\^([^\]\n]{1,80})\]")
 BEGIN = re.compile(r"<!-- atlas:begin (\w+) -->")
 GIT_WAIT = 30  # seconds

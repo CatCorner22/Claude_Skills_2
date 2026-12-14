@@ -142,7 +142,7 @@ What none of them combine: character cleaning before the write, a new-problems-o
 
 ## How it was tested
 
-- Results of the checks for each repair batch are in the repository's `hinshitsu/code-sentinel-review/evidence/builder/` folder; each file names the commit it checked.
+- Results of the checks for each repair batch are in the repository's `hinshitsu/code-sentinel-review/evidence/builder/` folder; the `AUDIT-LOG.md` entry that cites each file names the commit.
 - `claude plugin validate`: the manifest, hooks, and skills load.
 - A manual run with Ruff installed confirmed that an old unused import is ignored and a new one blocks.
 - Not tested: a live Claude Code session. The build machine had no Claude login.

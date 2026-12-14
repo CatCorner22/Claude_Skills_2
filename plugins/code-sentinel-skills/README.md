@@ -188,7 +188,7 @@ with no failure signal, and the governing project directory.
 - Claude Code's response fields and recognized failure sentences determine whether a Bash proof
   counts; an unrecognized failure signal can be missed.
 - A proof run counts as passed when the response reports no error, even if its output text says
-  `Killed`, `exit status 1`, or `command not found`.
+  `exit status 1` or `command not found`.
 - A passing proof does not show that the tests still test the goal. At Stop, the hook names test-like
   paths recorded through supported edit events when their digest differs from the last notice; it
   suppresses a notice when that path is among proof inputs changed since the previous Stop. It recognizes

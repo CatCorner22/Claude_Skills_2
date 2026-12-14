@@ -2833,6 +2833,35 @@ class TwelfthAudit(Project):
         ):
             self.assertEqual(sentinel.protected(text, "javascript"), bytearray(len(text)), text)
 
+    def test_f294_jsx_expression_brace_pair_precomputation_is_linear(self):
+        nested = "const x = " + ("<div>{" + " " * 120) * 3200 + "a\u3164b" + ("}</div>" * 3200) + ";\n"
+        unclosed = "const x = <>" + ("<p>{" + "a" * 200) * 2100 + "a\u3164b</>;\n"
+        began = time.monotonic()
+        self.decision("p2.tsx", nested)
+        self.decision("p4.jsx", unclosed)
+        self.assertLess(time.monotonic() - began, 5)
+
+    def test_f296_markdown_code_does_not_hide_waiting_questions(self):
+        self.goal("false")
+        self.write("main.py", "value = 1\n")
+        for message in (
+            "I edited the `<pre>` element.\nWAITING ON USER: which port?",
+            "Check the `<code>` tag.\nWAITING ON USER: which port?",
+            "```html\n<pre>\nhello\n```\nWAITING ON USER: which port?",
+        ):
+            with self.subTest(message=message):
+                result = self.hook("stop", last_assistant_message=message)
+                self.assertTrue(result.get("systemMessage", "").startswith("[code-sentinel] NOT DONE"), result)
+
+        for message in (
+            "Example:\n<pre>\nWAITING ON USER: which port?\n</pre>",
+            "Example:\n<PRE>\nWAITING ON USER: which port?\n</PRE>",
+            "Example:\n<code>\nWAITING ON USER: which port?",
+        ):
+            with self.subTest(message=message):
+                result = self.hook("stop", last_assistant_message=message)
+                self.assertEqual(result.get("decision"), "block", result)
+
     def test_f288_placeholder_docs_match_stubs_eligibility(self):
         self.assertEqual(list(sentinel.stubs("# note\n#  ...\n", True, "python")), [])
         self.assertEqual(list(sentinel.stubs("#  ...\n# ...\n", True, "python")), [(7, "# ...")])
@@ -2911,11 +2940,37 @@ class TwelfthAudit(Project):
         self.assertTrue(any("defined but never used" in issue for issue in negative), negative)
         self.assertTrue(any("used but never defined" in issue for issue in negative), negative)
 
+    def test_f297_nested_blockquote_footnotes_are_definitions_but_code_blocks_are_not(self):
+        self.assertEqual(self.run_atlas("init").returncode, 0)
+        atlas_dir = self.cwd / "docs" / "atlas"
+        page = atlas_dir / "PAGE.md"
+        page.write_text("# Page\n\n> > [^a]: x\n\nSee [^a].\n", encoding="utf-8")
+        self.run_atlas("refresh")
+        valid = self.run_atlas("check")
+        self.assertEqual(valid.returncode, 0, valid.stderr)
+
+        page.write_text("# Page\n\n    [^a]: x\n\nSee [^a].\n", encoding="utf-8")
+        invalid = self.run_atlas("check")
+        self.assertEqual(invalid.returncode, 1, invalid.stderr)
+        self.assertIn("footnote [^a] is used but never defined", invalid.stderr)
+        self.assertIsNone(atlas.FOOT_DEF.match("    [^a]: x"))
+
+    def run_atlas(self, command):
+        return subprocess.run(
+            [sys.executable, str(ATLAS), command, str(self.cwd), "--no-git"],
+            env=self.env,
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=120,
+        )
+
     def test_f292_atlas_reference_points_to_batch_evidence_without_a_fixed_number(self):
         reference = " ".join((ROOT / "docs/atlas/REFERENCE.md").read_text(encoding="utf-8").split())
         self.assertIn("Results of the checks for each repair batch", reference)
         self.assertIn("`hinshitsu/code-sentinel-review/evidence/builder/` folder", reference)
-        self.assertIn("each file names the commit it checked", reference)
+        self.assertIn("the `AUDIT-LOG.md` entry that cites each file names the commit", reference)
+        self.assertNotIn("each file names the commit it checked", reference)
         self.assertNotRegex(reference, r"checks-E\d+\.txt")
 
     def test_f293_notebook_edit_docs_match_cell_specific_checks(self):
@@ -2994,8 +3049,13 @@ class DocsAudit(unittest.TestCase):
 
     def test_readme_limits_explain_proof_output_false_failure_words(self):
         limits = self.read("README.md").split("## Limits", 1)[1]
-        self.assertIn("A proof run counts as passed when the response reports no error", limits)
-        for phrase in ("`Killed`", "`exit status 1`", "`command not found`"):
+        self.assertIn(
+            "A proof run counts as passed when the response reports no error, even if its output text says "
+            "`exit status 1` or `command not found`.",
+            " ".join(limits.split()),
+        )
+        self.assertNotIn("`Killed`", limits)
+        for phrase in ("`exit status 1`", "`command not found`"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, limits)
 
@@ -3171,7 +3231,7 @@ class DocsAudit(unittest.TestCase):
         self.assertIn("`pre-bash`", reference)
         self.assertIn("`bash-failed`", reference)
         self.assertIn("Results of the checks for each repair batch", reference)
-        self.assertIn("each file names the commit it checked", reference)
+        self.assertIn("the `AUDIT-LOG.md` entry that cites each file names the commit", reference)
         self.assertNotIn("checks-E298.txt", reference)
 
     def test_wu2_f274_readme_limits_name_memory_fallback_and_watched_inputs(self):

@@ -879,29 +879,23 @@ def jsx_text_spans(text, path, key):
     mask = protected(text, key, comments)
     comment_starts = [begin for begin, _ in comments]
     spans, depth = [], 0
-
-    def expression_end(opening):
-        nesting, comment = 0, bisect.bisect_right(comment_starts, opening) - 1
-        at = opening
-        while at < len(text):
-            if mask[at]:
-                at += 1
-                continue
-            while comment + 1 < len(comments) and comments[comment + 1][1] <= at:
-                comment += 1
-            if comment + 1 < len(comments) and comments[comment + 1][0] <= at:
-                comment += 1
-            if comment >= 0 and comments[comment][0] <= at < comments[comment][1]:
-                at = comments[comment][1]
-                continue
-            if text[at] == "{":
-                nesting += 1
-            elif text[at] == "}":
-                nesting -= 1
-                if not nesting:
-                    return at
+    brace_matches, brace_stack = {}, []
+    comment = at = 0
+    while at < len(text):
+        if mask[at]:
             at += 1
-        return None
+            continue
+        while comment < len(comments) and comments[comment][1] <= at:
+            comment += 1
+        if comment < len(comments) and comments[comment][0] <= at < comments[comment][1]:
+            at = comments[comment][1]
+            comment += 1
+            continue
+        if text[at] == "{":
+            brace_stack.append(at)
+        elif text[at] == "}" and brace_stack:
+            brace_matches[brace_stack.pop()] = at
+        at += 1
 
     for hit in JSX_TAG.finditer(text):
         if mask[hit.start()]:
@@ -926,7 +920,7 @@ def jsx_text_spans(text, path, key):
                 if mask[end.start()]:
                     start = end.start() + 1
                     continue
-                close = expression_end(end.start())
+                close = brace_matches.get(end.start())
                 if close is None:
                     break
                 start = close + 1
@@ -1892,8 +1886,48 @@ def proof_files(cwd, cmds):
 
 def waiting(message):
     """True when the last line outside code fences and HTML code blocks asks the user."""
-    stack, visible = [], []
+
+    def without_inline_code(line):
+        runs, at = [], 0
+        while at < len(line):
+            if line[at] != "`":
+                at += 1
+                continue
+            end = at + 1
+            while end < len(line) and line[end] == "`":
+                end += 1
+            runs.append((at, end, end - at))
+            at = end
+        pending, spans = {}, []
+        for start, end, width in runs:
+            if width in pending:
+                spans.append((pending.pop(width), end))
+            else:
+                pending[width] = start
+        merged = []
+        for start, end in sorted(spans):
+            if merged and start <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+            else:
+                merged.append((start, end))
+        visible, at = [], 0
+        for start, end in merged:
+            visible.append(line[at:start])
+            at = end
+        visible.append(line[at:])
+        return "".join(visible)
+
+    stack, visible, fence = [], [], ""
     for line in str(message or "").splitlines():
+        mark = re.match(r" {0,3}(`{3,}|~{3,})(.*)", line)
+        if fence:
+            if mark and mark.group(1).startswith(fence) and not mark.group(2).strip():
+                fence = ""
+            continue
+        if mark:
+            fence = mark.group(1)
+            continue
+        line = without_inline_code(line)
         chunks, pos = [], 0
         for tag in HTML_CODE_TAG.finditer(line):
             if not stack:
@@ -1913,13 +1947,6 @@ def waiting(message):
             chunks.append(line[pos:])
         visible.append("".join(chunks))
     lines = [line for line in visible if line.strip()]
-    fence = ""  # the mark of the fence that is open: only as many of the same character, or more, close it
-    for line in lines:
-        mark = re.match(r" {0,3}(`{3,}|~{3,})(.*)", line)
-        if mark and not fence:
-            fence = mark.group(1)
-        elif mark and mark.group(1).startswith(fence) and not mark.group(2).strip():
-            fence = ""
     return bool(lines) and not fence and bool(WAITING.match(lines[-1]))
 
 
