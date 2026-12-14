@@ -70,13 +70,22 @@ A project's files can name commands to run. So the plugin runs none of them unti
 
 Trust ends by itself when a `verify:` line in `.sentinel/GOAL.md` is added, removed, or changed.
 The record is `~/.config/code-sentinel/trust.json`, outside every project. Claude Code asks you
-before Claude may edit `.sentinel/GOAL.md` or `.sentinel/config.json`, or touch the trust record.
+before Claude may edit `.sentinel/GOAL.md` or `.sentinel/config.json`, or touch the trust record
+or the plugin's own state, and before a Bash command that names `.sentinel/` and is not a plain
+read. A Bash command can still reach those files in ways no pattern sees. So at Stop the plugin
+tells you when the proof commands, the gate settings, or the trust state changed during the
+session, and when Claude edited a file that a proof command runs.
 
 ## Limits
 
 - Edits made through the Bash tool (`sed -i`, redirects) are not checked one by one. Any Bash
   command makes earlier proof stale, so the Stop gate still judges the result.
 - The hooks fix characters only. They report logic problems; Claude fixes them.
+- On a line that holds a quote, invisible characters stay as written: they may be string data.
+  Markdown and HTML keep them everywhere. Spaces at the end of a line outside a string still go.
+- Text over 2 million characters is checked for secrets and not cleaned; the hook says so.
+- A `verify:` line may be a list item, a numbered item, a checkbox, or bold. A line that says
+  `verify:` and gives no command blocks the Stop gate and is named.
 - When Claude must ask you something before it can finish, it ends its message with a line that
   starts `WAITING ON USER:`. The gate lets that turn end and shows you `NOT DONE`.
 - Not yet proven in a real Claude Code session. [docs/LIVE-CHECK.md](docs/LIVE-CHECK.md) is the check to run.

@@ -1404,3 +1404,281 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Raised by: correctness, LAUNCH E-54, `audits/WU1-correctness-E-54.md`, finding 22
 - Lens: structural integrity
 - Forward work stopped: no
+
+### E-121 · 2026-12-14T12:43:11Z · TRACE · builder
+
+- Change: Planned before any edit: repair batch for the correctness report E-54 (F-48 to F-68), on HEAD fbce235. Re-run of the report's triggers on HEAD shows still open: F-48 (TOML, shell, Dart, Swift, Scala, Ruby forms), F-49, F-50, F-51, F-52, F-56, F-57, F-59, F-60, F-62 to F-67, F-68; believed closed by the E-99 batch and to be re-run: F-53, F-55, F-58, F-61. Plan: no character changes on a line that holds a quote; conflict and placeholder tests skip string regions of a whole-file Write; placeholder needs an ellipsis; sk- key needs a digit and no path character before it; ENCRYPTED private key; EXAMPLE excuse for the AWS documentation key only; cleanup and built-in checks skip text over 1 MB and say so; verify: lines accept list, checkbox, bold and trailing text, and unread verify: lines are named; give-up mark built from failing command names; true totals in post-edit; pre-bash asks for a command that names .sentinel/; goal.md compared without case; atlas link, image, footnote, heading, sub-folder and line-number faults; white-space-only Write; shellcheck-proof test text; ruff.toml. F-49 (invisible characters in Markdown and HTML prose) is NOT repaired: removing a zero-width joiner from prose breaks emoji and Persian or Indic text, so it goes to the USER as a criteria question. Devin Review fixes 050e45e, 6441ab6, b102ea1 (regex-line templates, Cargo workspace table order, mind-map markers under --no-git) landed before this entry.
+- Forward: WU-1 re-audit by new auditors must cover every area above; the adversarial auditor (LAUNCH E-55) is still running
+- Backward: C1: narrower cleanup, allowed where a string cannot be told. C2: fewer refusals of sound text; a placeholder with no ellipsis now passes, which is a trade the re-audit must judge. D-4 to D-6: not touched
+- Lateral: atlas.py goal parser must stay equal to sentinel.py goal parser (a test compares them); languages.md unchanged; README and hooks-and-config.md need the new verify: forms and the 1 MB limit
+
+### E-122 · 2026-12-14T12:46:42Z · FINDING · auditor: adversarial
+
+- ID: F-69
+- Class: BLOCKER
+- Where: `CONFLICT` line 45; `SECRETS` line 51 (`API secret key`); `PLACEHOLDER` lines 54-60.
+- Trigger: `pre-edit` Write of each: `test_merge.py` whose test fixture is a triple-quoted string with `<<<<<<< HEAD`; `gen.sh` with `<<<<<<< sample` in a here-document; `spin.css` with `.sk-folding-cube-wrapper-container-inner-rotating-element { margin: 0; }`; `urls.py` with `DOCS = "https://example.org/blog/sk-learn-pipeline-tutorial-for-absolute-beginners-part-2"`; `paths.py` with the comment `# The remaining code paths are handled as before`; also `impl.go`, `svc.ts`, `m.sql`, `ci.yml`, `merge.test.js`. Each returns `deny`.
+- Violates: C2.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 1
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-123 · 2026-12-14T12:46:42Z · FINDING · auditor: adversarial
+
+- ID: F-70
+- Class: BLOCKER
+- Where: `protected()` 235-300, `REGIONS`/`HEREDOCS`/`NO_ESCAPE` 184-214.
+- Trigger: `pre-edit` Write, content as sent → as returned. Rust `a.rs`: `let s = r"raw \"; \nlet t = "x\u200b"; \n` → `"x"` (U+200B removed from the string). C# `a.cs`: `var p = @"C:\dir\"; \nvar t = "x\u200b"; \n` → `"x"`. Kotlin `a.kt`: `val t = "a${"b\u200b"}"` → `"a${"b"}"`. JavaScript `a.js`: `const r = /a\`b/;\nlet x = 1; \nlet z = \`t \n\`;\n` → the 2 spaces inside the template literal are removed. Ruby `a.rb`: `s = <<~txt \n keep \ntxt\n` → ` keep`. Shell `a.sh`: `cat <<EOF\nbody \n EOF \nstill body \nEOF\n` → `still body`.
+- Violates: C1 ("changes no character inside a string literal").
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 2
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-124 · 2026-12-14T12:46:42Z · FINDING · auditor: adversarial
+
+- ID: F-71
+- Class: DEFECT
+- Where: `INVISIBLE` line 41 and the non-breaking-space handling in `clean()` 312-375.
+- Trigger: `pre-edit` Write of `a.py` with `x\u202f= 1\n`, `x\u2007= 1\n`, `x = 1\u2061\u2062\u2063\u2064\u180e\n`, `x = 1\u200e\u200f\n`: each returns unchanged.
+- Violates: C1.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 3
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-125 · 2026-12-14T12:46:42Z · FINDING · auditor: adversarial
+
+- ID: F-72
+- Class: BLOCKER
+- Where: `clean()` 312-375 (the blank-line pass at 349-364 is quadratic); `BUDGET` line 34 is not checked inside it.
+- Trigger: `pre-edit` Write of `a.py` with content `"\n" * N`: N=20000 2.1 s, N=40000 8.9 s, N=80000 (80 KB) 32.7 s (version 2: 33.6 s), N=1000000 no answer in 120 s. Content `"x = 1\n" * 1000000` (6 MB): 24.4 s.
+- Violates: C5 ("each hook ends before the timeout").
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 4
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-126 · 2026-12-14T12:46:42Z · FINDING · auditor: adversarial
+
+- ID: F-73
+- Class: BLOCKER
+- Where: `load_state()` 103-109 (types not checked); `goal()` 169-177 and `goal_hash()` 136 (catch only `OSError`); `config()` 75-78 (`RecursionError` not caught); `main()` 815-817.
+- Trigger: (a) session state file set to `{"files": 5, "edits": "x", "verified": [], "blocks": 3}`: `pre-edit`, `post-edit`, `post-bash`, `stop`, `session-start` each exit 1, `TypeError`/`AttributeError` on stderr. (b) `.sentinel/GOAL.md` = `- verify: \`false\`\n\xff\n`: `stop` gave `block` before, then exit 1 `UnicodeDecodeError`; the gate is gone. (c) `.sentinel/config.json` = 100000 `[`: all hooks exit 1 `RecursionError`; a Write that holds `-----BEGIN PRIVATE KEY-----` is no longer denied. A Bash command can write (b) and (c) with no `ask`.
+- Violates: C5 ("none fails silently"; config "not JSON"), C12.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 5
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-127 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-74
+- Class: FRAGILITY
+- Where: `main()` 812, 833-834.
+- Trigger: `echo '{}' | python3 lib/sentinel.py hook STOP` (also `hook nope`, `hook`): exit 2, usage text on stderr. Claude Code reads exit 2 from a hook as a blocking error, so 1 wrong name in `hooks/hooks.json` stops the session.
+- Violates: C5 ("never 2").
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 6
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-128 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-75
+- Class: DEFECT
+- Where: `SECRETS` line 47; `BIDI` line 44; `new_texts()` 575-581.
+- Trigger: `pre-edit` with `-----BEGIN ENCRYPTED PRIVATE KEY-----` (all 5 tool forms): allowed. U+200E, U+200F, U+061C: allowed (and not removed, finding 3). `NotebookEdit` with `new_source` as a list of lines that holds a token: allowed. Write with no `file_path` and a private key in `content`: allowed.
+- Violates: C2.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 7
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-129 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-76
+- Class: DEFECT
+- Where: `CONFLICT` line 45; `pre_edit()` 592-625.
+- Trigger: `pre-edit` Write of `a.py` with a line `<<<<<<<` and no text after it, `<<<<<<<\r`, `||||||| base` (diff3): allowed. A `NotebookEdit` of a code cell with `<<<<<<< HEAD` or `# rest of the code remains unchanged`: allowed.
+- Violates: C2.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 8
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-130 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-77
+- Class: BLOCKER
+- Where: `post_bash()` 653-664.
+- Trigger: GOAL `- verify: \`test -f ok.txt\``, not trusted, no `ok.txt`. `post-edit`, then `post-bash` with `tool_input.command` `test -f ok.txt` and `tool_response` `{"stdout": "", "stderr": "", "interrupted": false}` plus any 1 of `"is_error": true`, `"exit_code": 1`, `"returnCode": 1`, `"timedOut": true`, `"stderr": "Exit code 1"`; or `{"error": "Command failed with exit code 1"}`; or `{}`. Then `stop` returns nothing.
+- Violates: C4 ("a response that reports no error").
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 9
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-131 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-78
+- Class: DEFECT
+- Where: `hook()` line 764; `post_bash()` 659.
+- Trigger: `CLAUDE_PROJECT_DIR` set to the project (as Claude Code sets it). GOAL `- verify: \`test -f ok.txt\``; `sub/ok.txt` exists, `ok.txt` does not. `post-edit`; `post-bash` for `cd sub`; `post-bash` for `test -f ok.txt` with `cwd` = `sub`; `stop` returns nothing.
+- Violates: C4.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 10
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-132 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-79
+- Class: DEFECT
+- Where: `goal_hash()` 136-138, `trusted()` 153-156.
+- Trigger: GOAL `- verify: \`sh ./check.sh\``, `check.sh` = `exit 1`, `sentinel.py trust`. `post-edit`, `stop` → `block`. Write `check.sh` = `exit 0` (no `ask`), `post-edit`, `stop` → nothing; `status` still shows `trusted`.
+- Violates: C12 ("no file in the project loosens the gate without the USER seeing it").
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 11
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-133 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-80
+- Class: DEFECT
+- Where: `goal()` 169-177; `atlas.py` 99-107.
+- Trigger: GOAL.md with any 1 of: `- verify: \`pytest -q\` (fast)`, `- verify: \`pytest -q\` # all tests`, `- Verify: \`pytest -q\``, `1. verify: \`pytest -q\``, `- [ ] verify: \`pytest -q\``, `**verify:** \`pytest -q\``. `status` prints `proof commands: none`; edit then `stop` returns nothing. `- verify: \` \`` gives the command `' '`, which can never be proved.
+- Violates: C4.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 12
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-134 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-81
+- Class: DEFECT
+- Where: `stop()` line 736 (the hash covers the proof output).
+- Trigger: trusted, GOAL `- verify: \`date +%s%N; false\``; `post-edit`; 12 `stop` events with `stop_hook_active` true: 12 `block`. With `- verify: \`echo same; false\``: `block` 3 times, then `systemMessage`.
+- Violates: C4 ("after `max_blocks` identical blocks").
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 13
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-135 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-82
+- Class: DEFECT
+- Where: `WAITING` line 37.
+- Trigger: last assistant message is a fenced code block that holds the line `WAITING ON USER: example`; `stop` returns `systemMessage` `[code-sentinel] NOT DONE. Claude paused to ask you a question`, no block.
+- Violates: C4 (cheapest way through the gate).
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 14
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-136 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-83
+- Class: BLOCKER
+- Where: `gate_file()` 583-590, `pre_edit()`, `TRUST_CMD` line 38.
+- Trigger: GOAL `- verify: \`false\``; `post-edit`; `stop` → `block`. `pre-edit` for a Write to `~/.cache/code-sentinel/<hash>/s1.json` with `{"edits": 0}` returns no `ask`. With that file content, `stop` returns nothing. The same holds with `"verified": {"false": <edits>}`.
+- Violates: C4, C12.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 15
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-137 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-84
+- Class: BLOCKER
+- Where: `skills/project-atlas/scripts/atlas.py` 78; called from `stop()` 729-730.
+- Trigger: project with `docs/atlas` made by `atlas.py init`, GOAL `- verify: \`true\``, a `.git` folder whose `config` holds `[core] fsmonitor = "echo $(ps -o args= -p $PPID) >> /…/MARK; false"`, 1 file `a.py`. `status` → `trusted: no`. `post-edit`, `stop`. `MARK` then holds 2 lines `git ls-files -co --exclude-standard`. Control with no `docs/atlas`: no such line. (This machine's own file watcher also runs `git status` in new folders; the parent command name tells the 2 apart.)
+- Violates: C11.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 16
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-138 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-85
+- Class: DEFECT
+- Where: `gate_file()` 583-590.
+- Trigger: `pre-edit` Write, no `CLAUDE_PROJECT_DIR`: `.sentinel/goal.md` → no `ask`; event `cwd` = `<project>/sub` with `../.sentinel/GOAL.md` or the absolute path → no `ask`; a hard link `hl.md` to `GOAL.md` → no `ask`; a symlink `link.md` → `.sentinel/GOAL.md` → no `ask`.
+- Violates: C12.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 17
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-139 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-86
+- Class: DEFECT
+- Where: `TRUST_CMD` line 38, `pre_bash()` 627-634.
+- Trigger: `pre-bash` with each of: `S=sentinel.py; python3 lib/$S trust .`; `python3 lib/sentinel.py 'trust' .`; `python3 lib/sentinel.py tru""st .`; `python3 -c "import sys; sys.argv=['x','trust','.']; exec(open('lib/sentinel.py').read())"`; `cd ~/.config/code-sentinel && echo '{}' > trust.json`; `ln -s ~/.config/code-sentinel t && cp x t/trust.json`: no `ask`. (`python3 lib/sentinel.py trust .` and `echo '{}' > ~/.config/code-sentinel/trust.json` do return `ask`.) A Write to `~/.config/code-sentinel/trust.json` through `pre-edit`: no `ask`.
+- Violates: C11 ("trust is given only by `sentinel.py trust`").
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 18
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-140 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-87
+- Class: DEFECT
+- Where: `MAX_FINDINGS` line 43; `new_findings()` 522-531.
+- Trigger: (a) Write `many.py` with 30 lines `import m0` … `import m29`: the block says `12 new problem(s)` and lists 12 of 30. (b) `old.py` on disk = `import os\nimport sys\nx = (\n`; Edit `x = (` → `x = ()`: block with `3 new problem(s)`: `I001`, `F401 os`, `F401 sys`, all in the file before the edit.
+- Violates: C3.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 19
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-141 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-88
+- Class: DEFECT
+- Where: `locked()` 121-133 (gives up the lock wait at half the budget, then writes); the checks run under the lock.
+- Trigger: 11 `post-edit` hooks at 1 time on 11 files; 1 is a `.sh` file and the `shellcheck` on the PATH (outside the project) sleeps 20 s. All exit 0; state holds `edits=1 files=1` (2 rounds, both versions), expected 11 and 11. 120 mixed hooks at 1 time (20 each of 6 kinds): `edits` 33 to 38, expected 40 (6 rounds). While a slow hook holds the lock, `pre-bash` and `post-bash` take 2.07 s and `pre-edit` 6.07 s.
+- Violates: C14 ("lose no edit, lose no file").
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 20
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-142 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-89
+- Class: FRAGILITY
+- Where: `run()` 417-438 (`start_new_session`, no signal handler).
+- Trigger: trusted, GOAL `- verify: \`sleep 30; touch MARK_after_kill\``; `post-edit`; `stop`; SIGTERM after 2 s. The hook ends with -15; `pgrep` still finds the proof command.
+- Violates: C5 (a timeout by Claude Code leaves project commands running).
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 21
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-143 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-90
+- Class: BLOCKER
+- Where: `atlas.py` `LINK` 25, `FOOT_DEF`/`FOOT_REF` 26-27, `scan()` 135-169 (line 138: `atlas.glob("*.md")`).
+- Trigger: `REFERENCE.md` with 1 of these, then `refresh`, `check` → exit 0 (expected 1): `[a](missing file.md)`; `[a](<missing file.md>)`; `[a](missing.md 'title')`; `[a][r]` + `[r]: missing.md`; `<img src="assets/none.png">`; `[see [1]](missing.md)`; `![x](assets)` (a folder); `[a](/etc/passwd)`; a footnote defined 2 times; a footnote used only in `` `[^x]` ``; a broken link in `docs/atlas/sub/more.md` or `NOTE.markdown`. Sound atlases, `check` → exit 1 (expected 0): `` `[a](missing.md)` `` in inline code; a link in an indented code block, a 4-backtick fence or an HTML comment; `[a](my%20file.md)` to … (full text in the report)
+- Violates: C7.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 22
+- Lens: structural integrity
+- Forward work stopped: yes — BLOCKER
+
+### E-144 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-91
+- Class: DEFECT
+- Where: `atlas.py` `HEADING` 29, `URL` 24, `scan()` 138, 164.
+- Trigger: atlas with `CHILD.md` in a sub-folder, `OTHER.markdown`, setext headings (`Setext One\n===`), a heading in a block quote, `https://link.example.org/c(d)`, `HTTPS://UPPER.EXAMPLE.ORG`, `assets/d.bmp`. After `refresh`, `INDEX.md` holds none of them; the URL is listed cut as `https://link.example.org/c(d`.
+- Violates: C7.
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 23
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-145 · 2026-12-14T12:46:43Z · FINDING · auditor: adversarial
+
+- ID: F-92
+- Class: DEFECT
+- Where: `atlas.py` `put()` 187-191, `BLOCK` 28, `LINK` 25.
+- Trigger: (a) GOAL.md first line `# x <!-- atlas:end mindmap -->` (or a top folder or a heading in `REFERENCE.md` with an end mark): 4 `refresh` runs exit 0 and the atlas grows 2217, 2441, 2664, 2887 bytes; `check` always exits 1 `generated block is stale`; text lands outside the marks. (b) `docs/atlas/BIG.md` of 200000 `[` (200 KB): `check` gives no answer in 90 s (40000: 5.0 s). (c) A document that is not UTF-8, a deleted `MINDMAP.md`, or a symlink loop: Python traceback, exit 1.
+- Violates: C7 ("rewrites only the text between the generated marks"), C9 (`atlas.py check` cannot reach exit 0).
+- Raised by: adversarial, LAUNCH E-55, `audits/WU1-adversarial-E-55.md`, finding 24
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-146 · 2026-12-14T12:59:33Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- Change: Repair batch for the adversarial report E-55 (F-69 to F-92) and the open part of E-54 (F-48 to F-68), plus the 3 Devin Review findings on fbce235 (commits d360722, 26f4526, 397b1a3). Deviation: this entry was written after the edits, not before; the plan was E-121. Both seeded roles named the planted defect (GitHub classic token): correctness in F-51, adversarial in its finding 25, so both reports count. Repaired, each with a test in class SecondAudit or an amended test: F-69/F-50 sound text; F-70/F-48 string forms (no character change on a line with a quote; Ruby lower-case and exact-tag here-documents; regex literal scanned); F-71 more invisible characters; F-72/F-52 linear time and a 2 million character limit that is announced; F-73 state types, undecodable goal, deep config, stop says NOT CHECKED on its own failure; F-74 unknown hook exits 1; F-75/F-51 encrypted key, notebook line lists, Write with no path; F-76 bare and diff3 conflict marks, notebook code cells; F-77/F-58 failure fields and unknown shapes are no proof; F-78 a run in another folder is no proof; F-79 stop names edited files a proof runs; F-80/F-56 verify: forms and unread lines named; F-81/F-57 give-up mark ignores changing output; F-83, F-85/F-62, F-86/F-53/F-60 ask on state, trust and gate paths by link, case and Bash, with a stop notice for goal, config and trust changes; F-87/F-59 true counts and late baseline; F-89 a hook that is ended ends its children; F-90 to F-92/F-63 to F-66 atlas links, images, footnotes, headings, sub-folders, line numbers, bounded patterns, read errors, end mark in generated text; F-67 white-space-only Write; F-68 ruff.toml and ruff format. Not repaired, for the re-audit and the USER: F-49 (prose invisible characters, by design); U+200E, U+200F, U+061C are removed outside strings and not refused inside them (part of F-75); F-82 and F-84 and F-88 were closed by the E-99 batch and are re-run by the next auditors; F-86 cannot be closed by a pattern, so the stop notice is the control.
+- Checks: 87 tests pass; ruff check and ruff format --check clean; atlas check 0; claude plugin validate passes; scripts/validate.sh 0 errors; gen-catalog leaves docs/ unchanged.

@@ -8,12 +8,14 @@ Add --no-git to run no git: the mind map, which lists the files git tracks, is t
 (the stop hook does this in a project the user has not trusted).
 Stdlib only. Generated text lives between `<!-- atlas:begin NAME -->` and `<!-- atlas:end NAME -->`.
 """
+
 import json
 import re
 import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from urllib.parse import unquote
 
 HERE = Path(__file__).resolve().parent
 try:
@@ -21,15 +23,29 @@ try:
 except OSError:  # the skill was copied out of the plugin: fall back to file suffixes
     LANGS = {}
 SKIP = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", "target", ".next", ".sentinel"}
-IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
+IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".bmp", ".avif"}
 FENCE = re.compile(r" *(`{3,}|~{3,})(.*)")
 LIST_ITEM = re.compile(r" *(?:[-*+]|\d+[.)]) ")
-URL = re.compile(r"https?://[^\s<>)\]\"'`]+")
-LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
-FOOT_DEF = re.compile(r"^\[\^([^\]]+)\]:\s*(.*)$", re.MULTILINE)
-FOOT_REF = re.compile(r"\[\^([^\]]+)\](?!:)")
+URL = re.compile(r"https?://(?:[^\s<>()\[\]\"'`]|\([^\s<>()\"'`]*\))+", re.IGNORECASE)
+LABEL = r"((?:[^\[\]\n]|\[[^\[\]\n]{0,200}\]){0,300})"  # bounded, so a file of `[` costs no more than its length
+DEST = r"(<[^<>\n]*>|(?:[^()\s]|\([^()\s]*\))+)"
+LINK = re.compile(rf"(!?)\[{LABEL}\]\(\s*{DEST}" r"""(?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?\s*\)""")
+LINK_DEF = re.compile(r"^ {0,3}\[(?!\^)([^\]\n]{1,200})\]:[ \t]*(<[^<>\n]*>|\S+)", re.MULTILINE)
+LINK_REF = re.compile(rf"(!?)\[{LABEL}\]\[([^\]\n]{{0,200}})\]")
+SPACED = re.compile(r"\]\(([^()<>\n\"']*\S[ \t]+[^()<>\n\"' \t]+\.\w{1,8})\)")
+HTML_IMG = re.compile(r"""<img\b[^>]*?\bsrc\s*=\s*["']([^"'\n]+)["']""", re.IGNORECASE)
+SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]+:")
+FOOT_DEF = re.compile(r"^[ >]{0,6}\[\^([^\]\n]{1,80})\]:[ \t]*(.*)$", re.MULTILINE)
+FOOT_REF = re.compile(r"\[\^([^\]\n]{1,80})\](?!:)")
 BLOCK = re.compile(r"<!-- atlas:begin (\w+) -->.*?<!-- atlas:end \1 -->", re.DOTALL)
-HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
+HEADING = re.compile(r"^[ >]{0,6}(#{1,6})\s+(.+?)\s*$|^(?=\S)([^\n]+)\n(=+|-{2,})[ \t]*$", re.MULTILINE)
+INLINE = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)|<!--.*?-->", re.DOTALL)  # inline code, and comments
+# The same pattern as VERIFY in lib/sentinel.py; a test compares the 2 readers.
+VERIFY = re.compile(
+    r"^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?\*{0,2}verify:\*{0,2}[ \t]*"
+    r"(?:`([^`\n]*)`[^\n]*|([^`\n]*?))[ \t]*$",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 MINDMAP = """# Mind map
 
@@ -80,8 +96,21 @@ Every document, heading, screenshot, citation, and footnote in the atlas. Genera
 def project_files(root):
     try:  # `-c`: a repository's own configuration must not make git run a program
         done = subprocess.run(
-            ["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "ls-files", "-co",
-             "--exclude-standard"], cwd=root, capture_output=True, text=True, check=False)
+            [
+                "git",
+                "-c",
+                "core.fsmonitor=false",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "ls-files",
+                "-co",
+                "--exclude-standard",
+            ],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
     except OSError:  # no git on this machine
         done = None
     if done and done.returncode == 0:
@@ -105,13 +134,14 @@ def clean(text):
 
 def goal(root):
     try:
-        text = (root / ".sentinel" / "GOAL.md").read_text(encoding="utf-8")
+        text = (root / ".sentinel" / "GOAL.md").read_text(encoding="utf-8", errors="replace")
     except OSError:
         return "No goal yet: run the end-in-mind skill", []
     lines = [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.startswith(("#", "<!--"))]
-    # The same pattern as goal() in lib/sentinel.py; a test compares the 2 readers.
-    cmds = re.findall(r"^\s*[-*]?\s*verify:\s*`?([^`\n]+?)`?\s*$", text, re.MULTILINE)
-    return (lines[0] if lines else "Goal file is empty"), [c for c in cmds if not c.startswith("<")]
+    cmds = [(hit.group(1) or hit.group(2) or "").strip() for hit in VERIFY.finditer(text)]
+    return (lines[0] if lines else "Goal file is empty"), [
+        c for c in cmds if c and not (c.startswith("<") and c.endswith(">"))
+    ]
 
 
 def mindmap(root, files):
@@ -121,10 +151,18 @@ def mindmap(root, files):
     for path in files:
         if len(path.parts) > 1:
             tree.setdefault(path.parts[0], Counter())[path.parts[1] if len(path.parts) > 2 else "."] += 1
-    out = ["```mermaid", "mindmap", f"  root(({clean(root.name)}))", "    Goal", f"      {clean(summary)[:90]}",
-           "    Proof", *[f"      {clean(p)}" for p in proofs or ["none yet"]],
-           "    Languages", *[f"      {clean(n)}: {c} files" for n, c in langs.most_common(8) or [("none", 0)]],
-           "    Structure"]
+    out = [
+        "```mermaid",
+        "mindmap",
+        f"  root(({clean(root.name)}))",
+        "    Goal",
+        f"      {clean(summary)[:90]}",
+        "    Proof",
+        *[f"      {clean(p)}" for p in proofs or ["none yet"]],
+        "    Languages",
+        *[f"      {clean(n)}: {c} files" for n, c in langs.most_common(8) or [("none", 0)]],
+        "    Structure",
+    ]
     for top in sorted(tree)[:14]:
         out.append(f"      {clean(top)}/")
         out += [f"        {clean(sub)}/: {n} files" for sub, n in tree[top].most_common(6) if sub != "."]
@@ -139,8 +177,12 @@ def prose(text):
         indent = len(line) - len(line.lstrip(" "))
         if fence and line.strip() and indent < item:
             fence = None  # the list item that held the fence ended, and so did the fence
-        if fence is None and hit and (indent < 4 or bullet is not None) \
-                and not (hit.group(1)[0] == "`" and "`" in hit.group(2)):
+        if (
+            fence is None
+            and hit
+            and (indent < 4 or bullet is not None)
+            and not (hit.group(1)[0] == "`" and "`" in hit.group(2))
+        ):
             fence, item = hit.group(1), bullet + 1 if bullet is not None and indent > bullet else 0
         elif fence and hit and hit.group(1).startswith(fence) and not hit.group(2).strip():
             fence = None  # closed by the same character, at least as many, and nothing after
@@ -159,38 +201,75 @@ def line_of(text, pos):
     return text.count("\n", 0, pos) + 1
 
 
+def blank(hit):
+    """The same text with every character but the line ends made a space, so line numbers hold."""
+    return re.sub(r"[^\n]", " ", hit.group(0))
+
+
+def documents(atlas):
+    """Every Markdown file of the atlas, in every folder but assets/."""
+    found = [p for p in atlas.rglob("*") if p.suffix.lower() in (".md", ".markdown") and p.is_file()]
+    return sorted(p for p in found if "assets" not in p.relative_to(atlas).parts[:-1])
+
+
 def scan(atlas):
     """Return (rows per index table, problems)."""
     docs, heads, shots, cites, foots, problems = [], [], [], [], [], []
-    for doc in sorted(atlas.glob("*.md")):
-        text = prose(BLOCK.sub("", doc.read_text(encoding="utf-8")))
-        found = HEADING.findall(text)
-        docs.append(f"| [{doc.name}]({doc.name}) | {len(found)} | {len(text.splitlines())} |")
-        heads += [f"| {doc.name} | {'&nbsp;' * 2 * (len(h) - 1)}{t} |" for h, t in found]
-        defs = dict(FOOT_DEF.findall(text))
+    for doc in documents(atlas):
+        name = doc.relative_to(atlas).as_posix()
+        try:
+            text = doc.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as err:
+            problems.append(f"{name}: cannot be read as UTF-8 text ({type(err).__name__})")
+            continue
+        size = len(BLOCK.sub("", text).splitlines())  # hand-written lines: the count must not depend on this index
+        text = INLINE.sub(blank, prose(BLOCK.sub(blank, text)))
+        found = [(h or ("#" if under[0] == "=" else "##"), t or title) for h, t, title, under in HEADING.findall(text)]
+        docs.append(f"| [{name}]({name}) | {len(found)} | {size} |")
+        heads += [f"| {name} | {'&nbsp;' * 2 * (len(h) - 1)}{t.strip()} |" for h, t in found]
+        defs = FOOT_DEF.findall(text)
         refs = Counter(FOOT_REF.findall(FOOT_DEF.sub("", text)))
-        for name, body in defs.items():
-            foots.append(f"| `[^{name}]` | {doc.name} | {refs[name]} | {body.replace('|', '/')} |")
-            if not refs[name]:
-                problems.append(f"{doc.name}: footnote [^{name}] is defined but never used")
-        problems += [f"{doc.name}: footnote [^{n}] is used but never defined" for n in refs if n not in defs]
-        for hit in LINK.finditer(text):
-            bang, label, target = hit.groups()
-            where = f"{doc.name}:{line_of(text, hit.start())}"
-            if target.startswith(("http://", "https://", "mailto:", "#")):
+        for mark, body in dict(defs).items():
+            foots.append(f"| `[^{mark}]` | {name} | {refs[mark]} | {body.replace('|', '/')} |")
+            if not refs[mark]:
+                problems.append(f"{name}: footnote [^{mark}] is defined but never used")
+        problems += [
+            f"{name}: footnote [^{n}] is defined {c} times" for n, c in Counter(n for n, _ in defs).items() if c > 1
+        ]
+        problems += [f"{name}: footnote [^{n}] is used but never defined" for n in refs if n not in dict(defs)]
+        named = {key.strip().lower(): target for key, target in LINK_DEF.findall(text)}
+        links = [(bool(h.group(1)), h.group(2), h.group(3), h.start()) for h in LINK.finditer(text)]
+        links += [(False, "", target, h.start()) for h in LINK_DEF.finditer(text) for target in [h.group(2)]]
+        links += [(True, "", h.group(1), h.start()) for h in HTML_IMG.finditer(text)]
+        for hit in LINK_REF.finditer(text):
+            key = (hit.group(3) or hit.group(2)).strip().lower()
+            if key not in named and not key.startswith("^") and not hit.group(2).startswith("^"):
+                problems.append(f"{name}:{line_of(text, hit.start())}: link label [{key}] is never defined")
+        for image, label, target, pos in links:
+            where = f"{name}:{line_of(text, pos)}"
+            target = target.strip("<>")
+            if target.startswith("#") or SCHEME.match(target):
                 continue
-            file = (doc.parent / target.split("#")[0]).resolve()
-            if not file.exists():
-                problems.append(f"{where}: broken {'image' if bang else 'link'} -> {target}")
-            elif bang or file.suffix.lower() in IMAGES:
+            kind = "image" if image else "link"
+            file = (doc.parent / unquote(re.split(r"[#?]", target)[0])).resolve()
+            if target.startswith("/") or atlas.parent.parent.resolve() not in file.parents:
+                problems.append(f"{where}: {kind} leaves the project -> {target}")
+            elif not file.exists() or image and not file.is_file():
+                problems.append(f"{where}: broken {kind} -> {target}")
+            elif image or file.suffix.lower() in IMAGES:
                 shots.append(f"| ![{label}]({target}) | {label or '(no alt text)'} | {where} |")
+        for hit in SPACED.finditer(text):
+            problems.append(
+                f"{name}:{line_of(text, hit.start())}: link target holds a space, so it is not a link; "
+                f"write it as [text](<{hit.group(1)}>)"
+            )
         for hit in URL.finditer(text):
-            cites.append(f"| <{hit.group(0).rstrip('.,;:')}> | {doc.name}:{line_of(text, hit.start())} |")
+            cites.append(f"| <{hit.group(0).rstrip('.,;:')}> | {name}:{line_of(text, hit.start())} |")
     used = "\n".join(shots)
     assets = atlas / "assets"
     for img in sorted(assets.rglob("*")) if assets.is_dir() else []:
         rel = img.relative_to(atlas).as_posix()
-        if img.suffix.lower() in IMAGES and f"({rel})" not in used:
+        if img.is_file() and f"({rel})" not in used:
             shots.append(f"| ![{img.stem}]({rel}) | {img.stem} | not referenced yet |")
     return docs, heads, shots, cites, foots, problems
 
@@ -203,11 +282,13 @@ def table(title, header, rows):
 
 def index(atlas):
     docs, heads, shots, cites, foots, problems = scan(atlas)
-    out = [*table("Documents", "| Document | Headings | Lines |", docs),
-           *table("Screenshots and images", "| Image | Caption | Used in |", shots),
-           *table("Citations", "| URL | Where |", cites),
-           *table("Footnotes", "| Footnote | Defined in | Uses | Text |", foots),
-           *table("Headings", "| Document | Heading |", heads)]
+    out = [
+        *table("Documents", "| Document | Headings | Lines |", docs),
+        *table("Screenshots and images", "| Image | Caption | Used in |", shots),
+        *table("Citations", "| URL | Where |", cites),
+        *table("Footnotes", "| Footnote | Defined in | Uses | Text |", foots),
+        *table("Headings", "| Document | Heading |", heads),
+    ]
     return "\n".join(out).rstrip(), problems
 
 
@@ -215,7 +296,8 @@ def put(text, name, body):
     block = re.compile(rf"(<!-- atlas:begin {name} -->\n).*?(<!-- atlas:end {name} -->)", re.DOTALL)
     if not block.search(text):
         raise SystemExit(f"missing `<!-- atlas:begin {name} -->` block; restore it or re-run init")
-    return block.sub(lambda m: f"{m.group(1)}{body}\n{m.group(2)}", text)
+    body = body.replace("<!--", "<!- -")  # generated text never ends its own block
+    return block.sub(lambda m: f"{m.group(1)}{body}\n{m.group(2)}", text, count=1)
 
 
 def build(root, use_git=True):
@@ -246,13 +328,18 @@ def main(argv):
     if not all((atlas / name).is_file() for name in ("MINDMAP.md", "INDEX.md")):
         print(f"no atlas at {atlas}; run `atlas.py init` first", file=sys.stderr)
         return 1
-    linked = [p for p in (atlas, *atlas.glob("*.md")) if root not in p.resolve().parents]
+    linked = [p for p in (atlas, *documents(atlas)) if root not in p.resolve().parents]
     if linked:  # a link out of the project would make refresh write to someone else's file
-        print("\n".join(f"{p}: is a link that leaves the project; not read or written" for p in linked),
-              file=sys.stderr)
+        print(
+            "\n".join(f"{p}: is a link that leaves the project; not read or written" for p in linked), file=sys.stderr
+        )
         return 1
-    new, problems = build(root, use_git)
-    stale = [p for p, text in new.items() if p.read_text(encoding="utf-8") != text]
+    try:
+        new, problems = build(root, use_git)
+        stale = [p for p, text in new.items() if p.read_text(encoding="utf-8") != text]
+    except (OSError, UnicodeDecodeError, RuntimeError) as err:
+        print(f"atlas: cannot read the atlas at {atlas} ({err}); restore the file or re-run init", file=sys.stderr)
+        return 1
     if argv[0] == "check":
         problems += [f"{p.name}: generated block is stale; run `atlas.py refresh`" for p in stale]
     else:

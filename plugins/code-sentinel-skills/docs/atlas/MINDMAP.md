@@ -15,6 +15,7 @@ mindmap
       Markdown: 21 files
       JSON: 3 files
       Python: 3 files
+      TOML: 1 files
     Structure
       .claude-plugin/
       commands/
