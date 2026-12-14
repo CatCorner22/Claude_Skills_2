@@ -145,9 +145,10 @@ session, and when a file that a proof command names, or its build file (`Makefil
   earlier proofs unchanged. The prompts before a Bash command match the command's text. A command
   that hides its words (`T=tru; sentinel.py ${T}st .`) or reaches code-sentinel's files through a
   variable or glob without naming the folder gets no prompt. The trust folder is
-  `~/.config/code-sentinel`; the session-state folder is `CLAUDE_PLUGIN_DATA` when set, otherwise
-  `~/.cache/code-sentinel`. A command that names either configured folder gets a prompt. Those
-  files belong to the same user as Claude's Bash tool, so the plugin cannot protect them from it.
+  `~/.config/code-sentinel`; the session-state folder is the value of `CLAUDE_PLUGIN_DATA` when set,
+  otherwise `~/.cache/code-sentinel`. Bash commands that name either configured folder get a prompt,
+  including the folder `CLAUDE_PLUGIN_DATA` names when it is set. Those files belong to the same
+  user as Claude's Bash tool, so the plugin cannot protect them from it.
   What follows from that:
   - A command that hides the word `trust` can put the project on the trust record. In that
     session code-sentinel still runs none of the project's commands, and the Stop notice says the
@@ -164,7 +165,8 @@ session, and when a file that a proof command names, or its build file (`Makefil
 - A passing proof does not show that the tests still test the goal. At Stop, the hook names test
   files changed in the session.
 - If cleanup would change a Python file but the parser cannot confirm that its meaning stays the
-  same (for example, because it runs out of memory), the file is left uncleaned and the hook says so.
+  same (for example, because it runs out of memory), only trailing spaces and tabs outside strings
+  are removed; for a whole-file write, the final newline is fixed, and the hook says so.
 - Placeholder detection is by pattern, so some omissions can pass: `TODO: implement the rest` or
   `existing code unchanged` after partial code; a no-mark comment followed by a stand-in such as
   `return None`; an inline `/* ... */` as a whole function body; an annotated TypeScript header

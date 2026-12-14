@@ -2581,12 +2581,13 @@ class SeventhAudit(ThirdAudit):
             self.assertTrue(done.stdout.strip(), done.stderr)
             json.loads(done.stdout)
 
-    def test_python_parser_memory_error_is_reported_and_text_stays_whole(self):
+    def test_python_parser_memory_error_keeps_only_safe_whitespace_cleanup(self):
         content = "x = " + "not " * 400000 + "1 \n"
         path = str(self.cwd / "a.py")
         notice = (
             f"code-sentinel: {path} is too complex for Python's parser to confirm that cleanup "
-            "keeps its meaning, so it was not cleaned."
+            "keeps its meaning, so only trailing spaces and tabs outside strings were removed; "
+            "for a whole-file write, the final newline was fixed."
         )
         event = {
             "cwd": str(self.cwd),
@@ -2597,11 +2598,11 @@ class SeventhAudit(ThirdAudit):
             result = sentinel.pre_edit(event, str(self.cwd), {"files": {}, "langs": []}, sentinel.DEFAULTS)
         spec = (result or {}).get("hookSpecificOutput", {})
         self.assertIn(notice, spec.get("additionalContext", ""))
-        self.assertNotIn("updatedInput", spec)
+        self.assertEqual(spec["updatedInput"]["content"], content.replace("1 \n", "1\n"))
         self.assertEqual(event["tool_input"]["content"], content)
 
         self.write("a.py", content)
-        self.assertEqual((self.cwd / "a.py").read_text(encoding="utf-8"), content)
+        self.assertEqual((self.cwd / "a.py").read_text(encoding="utf-8"), content.replace("1 \n", "1\n"))
 
 
 class EighthAudit(Project):
@@ -2630,7 +2631,7 @@ class EighthAudit(Project):
         self.assertEqual(whole(identifier, "javascript"), identifier)
         self.assertEqual(whole(visible_text, "javascript"), visible_text)
         self.assertEqual(self.decision("a.jsx", identifier), "deny")
-        self.assertEqual(self.decision("visible.jsx", visible_text), "deny")
+        self.assertIsNone(self.decision("visible.jsx", visible_text))
 
 
 class NinthAudit(Project):
@@ -2679,6 +2680,139 @@ class NinthAudit(Project):
             self.assertEqual(sentinel.project_dir({"cwd": str(child)}), str(parent))
             with mock.patch.object(sentinel.os, "getuid", return_value=uid + 1):
                 self.assertNotEqual(sentinel.project_dir({"cwd": str(child)}), str(parent))
+
+
+class TenthAudit(Project):
+    def test_parser_memory_fallback_keeps_only_safe_trailing_whitespace_cleanup(self):
+        content = "value\u00a0 = 1\u200b \t"
+        with mock.patch.object(sentinel.ast, "parse", side_effect=MemoryError):
+            cleaned, notes = sentinel.clean(content, 0, len(content), "python", True, False)
+        self.assertEqual(cleaned, "value\u00a0 = 1\u200b\n")
+        self.assertIn(sentinel.PARSER_MEMORY, notes)
+        self.assertIn("stripped trailing whitespace", notes)
+        self.assertIn("set exactly one final newline", notes)
+
+    def test_hangul_text_fillers_are_allowed_but_identifiers_are_denied(self):
+        self.assertIsNone(self.decision("visible.jsx", "const x = <p>안녕\u3164하세요</p>;\n"))
+        self.assertIsNone(self.decision("nested.tsx", "const x = <div><p>안녕\u115f하세요</p></div>;\n"))
+        self.assertEqual(self.decision("identifier.py", "\u3164x = 1\n"), "deny")
+        self.assertEqual(self.decision("identifier.js", "const \u3164x = 1;\n"), "deny")
+
+    def test_fillers_in_regex_and_strings_on_regex_lines_are_not_refused(self):
+        self.assertIsNone(self.decision("regex.js", "const matcher = /\u3164/;\n"))
+        self.assertIsNone(self.decision("string-regex.js", 'const text = "a\u3164b"; const matcher = /x/;\n'))
+
+    def test_lone_carriage_returns_are_converted_outside_strings_only(self):
+        js = "const a = 1;\rconst b = 2;\n"
+        pre, _ = self.write("lone.js", js)
+        self.assertEqual((self.cwd / "lone.js").read_bytes(), b"const a = 1;\nconst b = 2;\n")
+        self.assertIn(
+            "converted a lone carriage return to a line break",
+            pre["hookSpecificOutput"]["additionalContext"],
+        )
+
+        go = "package p\nvar s = `a\rb`\n"
+        self.write("lone.go", go)
+        self.assertEqual((self.cwd / "lone.go").read_bytes(), go.encode())
+
+        crlf = self.cwd / "crlf.js"
+        crlf.write_bytes(b"old = 1\r\n")
+        event = {
+            "tool_name": "Write",
+            "tool_input": {"file_path": str(crlf), "content": js},
+        }
+        output = self.hook("pre-edit", **event)
+        self.assertEqual(
+            output["hookSpecificOutput"]["updatedInput"]["content"],
+            "const a = 1;\r\nconst b = 2;\r\n",
+        )
+
+        python = "a = 1\rb = 2\n"
+        with mock.patch.object(sentinel, "same_meaning", wraps=sentinel.same_meaning) as check:
+            cleaned, _ = sentinel.clean(python, 0, len(python), "python", True, False)
+        check.assert_called_once()
+        self.assertEqual(cleaned, "a = 1\nb = 2\n")
+
+    def test_missing_directory_before_dotdot_is_broken_for_atlas_commands(self):
+        self.assertEqual(self.run_atlas("init").returncode, 0)
+        atlas = self.cwd / "docs" / "atlas"
+        (atlas / "x.md").write_text("# Target\n", encoding="utf-8")
+        (atlas / "PAGE.md").write_text("[target](gone/../x.md)\n", encoding="utf-8")
+        self.run_atlas("refresh")
+        for command in ("check", "refresh"):
+            result = self.run_atlas(command)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("PAGE.md:1: broken link -> gone/../x.md", result.stderr)
+
+    def run_atlas(self, command):
+        return subprocess.run(
+            [sys.executable, str(ATLAS), command, str(self.cwd), "--no-git"],
+            env=self.env,
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=120,
+        )
+
+
+class DocsAudit(unittest.TestCase):
+    def read(self, rel):
+        return (ROOT / rel).read_text(encoding="utf-8")
+
+    def test_f216_readme_names_failed_bash_hook_and_plugin_data_folder(self):
+        readme = " ".join(self.read("README.md").split())
+        self.assertIn("`PostToolUseFailure` hook (`bash-failed`)", readme)
+        self.assertIn(
+            "A matching `post-bash` whose response reports a failure is not counted and leaves earlier proofs unchanged.",
+            readme,
+        )
+        self.assertIn("session-state folder is the value of `CLAUDE_PLUGIN_DATA` when set", readme)
+        self.assertIn(
+            "Bash commands that name either configured folder get a prompt, including the folder "
+            "`CLAUDE_PLUGIN_DATA` names when it is set.",
+            readme,
+        )
+
+    def assert_labeled(self, rel, needle):
+        lines = self.read(rel).splitlines()
+        matches = [index for index, line in enumerate(lines) if needle in line.replace('"', "")]
+        self.assertTrue(matches, f"missing {needle!r} in {rel}")
+        for index in matches:
+            nearby = "\n".join(lines[max(0, index - 3) : index + 1])
+            self.assertIn("Claude Code only", nearby, f"{needle!r} in {rel}")
+
+    def test_f218_plugin_file_steps_are_labeled_claude_code_only(self):
+        end = "skills/end-in-mind/SKILL.md"
+        atlas = "skills/project-atlas/SKILL.md"
+        guardrails = "skills/language-guardrails/SKILL.md"
+        self.assert_labeled(end, "GOAL.template.md")
+        for command in (
+            "scripts/atlas.py init",
+            "scripts/atlas.py refresh",
+            "scripts/atlas.py check",
+            "atlas.py init [dir]",
+            "atlas.py refresh [dir]",
+            "atlas.py check [dir]",
+        ):
+            self.assert_labeled(atlas, command)
+        self.assert_labeled(guardrails, "sentinel.py langs")
+
+    def test_f219_readme_uses_an_installed_plugin_status_path(self):
+        readme = self.read("README.md")
+        self.assertIn('find "$HOME/.claude/plugins/cache" -type f -path', readme)
+        self.assertIn('status "$PWD"', readme)
+        self.assertNotIn("python3 lib/sentinel.py status", readme)
+
+    def test_f223_session_start_distinguishes_trusted_and_untrusted_projects(self):
+        row = next(line for line in self.read("README.md").splitlines() if line.startswith("| Session start |"))
+        self.assertIn("In a trusted project, loads the goal into context", row)
+        self.assertIn("otherwise points Claude to `.sentinel/GOAL.md` to read as project data", row)
+
+    def test_e287_hooks_reference_names_pyyaml_instead_of_no_packages(self):
+        reference = self.read("skills/real-time-code-audit/references/hooks-and-config.md")
+        self.assertNotIn("no packages", reference.lower())
+        self.assertIn("PyYAML", reference)
+        self.assertIn("YAML syntax checks", reference)
 
 
 class SeventhAuditAtlas(ThirdAuditAtlas):

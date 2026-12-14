@@ -3243,3 +3243,7 @@ Plan: Fix F-226 in plugins/code-sentinel-skills/lib/sentinel.py by scanning orig
   - F-234 · BLOCKER · `atlas.py` `scan()` · a link through a missing folder and `..` to an existing file passes `check` and `refresh` · C7.
   - F-235 · BLOCKER (test coverage) · `tests/test_sentinel.py` · the text repairs of F-216, F-218, F-219, F-223 and E-287 fault 3 have no test that fails at the parent · C9.
 - The USER, asked whether to accept F-230 and F-233 as KNOWN LIMITS, chose, word for word: "Go, but fix both limits too". The USER also lifted the pause on pushes in the same answer. All 6 go to the builder.
+
+### E-293 · 2026-12-14T20:37:18Z · TRACE · builder
+
+Plan: implement F-230 parser-memory trailing-whitespace fallback, F-231/F-232 Hangul filler and protection-mask fixes, F-233 safe lone-CR conversion, F-234 Atlas missing-prefix validation, and F-235 parent-failing documentation tests. Update sentinel.py, atlas.py, README, hooks reference, tests, and plugin version; run parent proofs and requested checks before one local commit, without pushing.

@@ -385,7 +385,7 @@ def documents(atlas):
 def scan(atlas):
     """Return (rows per index table, problems)."""
     docs, heads, shots, cites, foots, problems = [], [], [], [], [], []
-    marks, jumps, target_cache, candidate_cache, anchor_cache = {}, {}, {}, {}, {}
+    marks, jumps, target_cache, candidate_cache, anchor_cache, prefix_cache = {}, {}, {}, {}, {}, {}
     project_root = os.path.realpath(os.fspath(atlas.parent.parent))
 
     def inside(path):
@@ -407,6 +407,22 @@ def scan(atlas):
             if (include_final or index < len(parts) - 1) and os.path.islink(path):
                 return True
         return False
+
+    def parents_exist(parent, target):
+        if ".." not in target:
+            return True
+        parts = target.split(os.path.sep)
+        if os.path.altsep:
+            parts = [subpart for part in parts for subpart in part.split(os.path.altsep)]
+        for index, part in enumerate(parts):
+            if part == "..":
+                prefix = os.path.join(parent, *parts[:index]) if index else parent
+                key = os.path.normcase(prefix)
+                if key not in prefix_cache:
+                    prefix_cache[key] = os.path.isdir(prefix)
+                if not prefix_cache[key]:
+                    return False
+        return True
 
     for doc in documents(atlas):
         name = doc.relative_to(atlas).as_posix()
@@ -508,14 +524,17 @@ def scan(atlas):
                 if candidate_key not in candidate_cache:
                     normalized = os.path.normpath(candidate)
                     outside = absolute or not inside(normalized)
-                    linked = False if absolute else has_symlink(doc_parent, target_path, outside)
-                    resolve = linked or not outside and os.path.lexists(normalized)
-                    if resolve:
-                        path = os.path.realpath(candidate)
-                        outside = absolute or not inside(path)
-                        exists = os.path.exists(path) if not outside else False
+                    if not absolute and not parents_exist(doc_parent, target_path):
+                        path, outside, exists = normalized, False, False
                     else:
-                        path, exists = normalized, False
+                        linked = False if absolute else has_symlink(doc_parent, target_path, outside)
+                        resolve = linked or not outside and os.path.lexists(normalized)
+                        if resolve:
+                            path = os.path.realpath(candidate)
+                            outside = absolute or not inside(path)
+                            exists = os.path.exists(path) if not outside else False
+                        else:
+                            path, exists = normalized, False
                     candidate_cache[candidate_key] = (path, outside, exists)
                 path, outside, exists = candidate_cache[candidate_key]
                 file = Path(path)

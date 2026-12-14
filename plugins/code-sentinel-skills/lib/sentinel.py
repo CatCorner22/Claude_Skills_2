@@ -102,6 +102,8 @@ MAX_CLEAN = 2_000_000  # characters; longer text is checked for secrets and left
 MAX_BUILTIN = {"yaml": 500_000}  # bytes; PyYAML takes about 10 s for each million
 BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
 HANGUL_FILLER = re.compile("[\u115f\u1160\u3164\uffa0]")
+HANGUL_FILLER_CHARS = frozenset("\u115f\u1160\u3164\uffa0")
+HANGUL_LETTER = re.compile("[\u1100-\u11ff\u3130-\u318f\ua960-\ua97f\uac00-\ud7af\ud7b0-\ud7ff]")
 # `=======` alone is a heading underline. A mark after a bare carriage return or an invisible character is one too.
 CONFLICT = re.compile(
     rf"(?:^|(?<=\r))[{INVISIBLE}]*(?:<{{7}}|>{{7}}|\|{{7}})[{INVISIBLE}]*(?:[ \r{NO_BREAK}]|$)", re.MULTILINE
@@ -726,6 +728,7 @@ def protected(text, key, comments=None):
             char == "/"
             and key in ("javascript", "typescript")
             and text[i + 1 : i + 2] not in ("/", "*")
+            and text[i - 1 : i] != "<"
             and REGEX_AHEAD.search(text, max(bounds(i)[0], i - 40), i)
         ):
             begin, end = bounds(i)
@@ -810,7 +813,9 @@ def protected(text, key, comments=None):
         else:
             i += 1
     for begin, end in lines:
-        guard(begin, end, 2)
+        for at in range(begin, end):
+            if mask[at] == 0:
+                mask[at] = 2
     return mask
 
 
@@ -842,12 +847,31 @@ def clean(full, start, end, key, whole, crlf):
     Return (clean_text, notes). Only removes characters that cannot change meaning: nothing inside a
     string literal changes, and where the scanner cannot tell, the line is left as it is.
     """
+    original_full, original_start, original_end = full, start, end
+    original, original_mask = full[start:end], protected(full, key)
+    mask, notes = original_mask, []
+    region, region_mask = [], bytearray()
+    for offset, char in enumerate(original):
+        at = start + offset
+        if char == "\r" and (at + 1 == len(original_full) or original_full[at + 1] != "\n") and not original_mask[at]:
+            replacement = "\r\n" if crlf else "\n"
+            region.append(replacement)
+            region_mask.extend(bytes(len(replacement)))
+            notes.append("converted a lone carriage return to a line break")
+        else:
+            region.append(char)
+            region_mask.append(original_mask[at])
+    region = "".join(region)
+    if region != original:
+        full = original_full[:start] + region + original_full[end:]
+        mask = original_mask[:start] + region_mask + original_mask[end:]
+        end = start + len(region)
     if whole and not full.strip():  # only white space: nothing to keep but the end of the last line
         text = "\r\n" if crlf and "\n" in full else "\n" if "\n" in full else ""
-        return text, [] if text == full else ["set exactly one final newline"]
-    mask = protected(full, key)
+        extra = [] if text == original else ["set exactly one final newline"]
+        return text, list(dict.fromkeys([*notes, *extra]))
     prose = keeps_invisible(key, full)
-    notes, lines, pos = [], [], start
+    lines, pos = [], start
     parts = full[start:end].split("\n")
     for number, line in enumerate(parts):
         last = number == len(parts) - 1
@@ -915,11 +939,52 @@ def clean(full, start, end, key, whole, crlf):
             notes.append("set exactly one final newline")
     else:
         text = "\n".join(line for line, _ in lines)
-    if text == full[start:end]:
+    if text == original:
         return text, list(dict.fromkeys(notes))
+
+    def whitespace_fallback():
+        source_mask = original_mask[original_start:original_end]
+        kept, found, begin, pos = [], [], 0, 0
+        while pos < len(original):
+            if original[pos] not in "\r\n":
+                pos += 1
+                continue
+            tail = pos
+            while tail > begin and original[tail - 1] in " \t" and not source_mask[tail - 1]:
+                tail -= 1
+            if tail < pos:
+                found.append("stripped trailing whitespace")
+            kept.append(original[begin:tail])
+            if original.startswith("\r\n", pos):
+                kept.append("\r\n")
+                pos += 2
+            else:
+                kept.append(original[pos])
+                pos += 1
+            begin = pos
+        tail = len(original)
+        if whole:
+            while tail > begin and original[tail - 1] in " \t" and not source_mask[tail - 1]:
+                tail -= 1
+        if tail < len(original):
+            found.append("stripped trailing whitespace")
+        kept.append(original[begin:tail])
+        safe = "".join(kept)
+        if whole and original.strip() and not (source_mask and source_mask[-1]):
+            ending = "\r\n" if crlf else "\n"
+            final = safe.rstrip("\r\n") + ending
+            if final != safe:
+                safe = final
+                found.append("set exactly one final newline")
+        return safe, list(dict.fromkeys(found))
+
     skipped = []
-    if not same_meaning(key, full, full[:start] + text + full[end:], skipped):
-        return full[start:end], skipped
+    candidate = original_full[:original_start] + text + original_full[original_end:]
+    if not same_meaning(key, original_full, candidate, skipped):
+        if PARSER_MEMORY in skipped:
+            safe, fallback_notes = whitespace_fallback()
+            return safe, list(dict.fromkeys([*skipped, *fallback_notes]))
+        return original, skipped
     return text, list(dict.fromkeys(notes))
 
 
@@ -1006,7 +1071,7 @@ def hard_violations(text, code, key=None, full=None, start=0):
         where = hit.start() if hasattr(hit, "start") else hit
         return f"line {text.count(chr(10), 0, where - base) + 1} of the new text"
 
-    def plain(hits, ignore_comments=False):
+    def plain(hits, ignore_comments=False, skip_uncertain=False):
         """The first of (where, what) outside strings, and optionally comments, in the new text."""
         for where, what in hits:
             if start <= where < max(start + len(text), start + 1):
@@ -1017,7 +1082,8 @@ def hard_violations(text, code, key=None, full=None, start=0):
                     seen["comments"] = spans
                     seen["comment_starts"] = [begin for begin, _ in spans]
                     seen["comments_known"] = known
-                if seen["mask"][where] != 1:
+                mask = seen["mask"][where]
+                if mask != 1 and not (skip_uncertain and mask >= 1):
                     if ignore_comments and seen["comments_known"]:
                         at = bisect.bisect_right(seen["comment_starts"], where) - 1
                         if at >= 0 and where < seen["comments"][at][1]:
@@ -1053,8 +1119,19 @@ def hard_violations(text, code, key=None, full=None, start=0):
         return found
     if not (key in TEXTUAL or key == "yaml") and (
         hit := plain(
-            ((mark.start(), mark.group(0)) for mark in HANGUL_FILLER.finditer(whole)),
+            (
+                (mark.start(), mark.group(0))
+                for mark in HANGUL_FILLER.finditer(whole)
+                if not any(
+                    char not in HANGUL_FILLER_CHARS and HANGUL_LETTER.fullmatch(char)
+                    for char in (
+                        whole[mark.start() - 1 : mark.start()],
+                        whole[mark.end() : mark.end() + 1],
+                    )
+                )
+            ),
             ignore_comments=True,
+            skip_uncertain=True,
         )
     ):
         found.append(("filler", f"invisible Hangul filler, which can make an invisible name ({line(hit[0])})"))
@@ -1421,7 +1498,8 @@ def pre_edit(ev, cwd, state, cfg):
     if PARSER_MEMORY in notes:
         context.append(
             f"code-sentinel: {path} is too complex for Python's parser to confirm that cleanup keeps its meaning, "
-            "so it was not cleaned."
+            "so only trailing spaces and tabs outside strings were removed; for a whole-file write, "
+            "the final newline was fixed."
         )
         notes = [note for note in notes if note != PARSER_MEMORY]
     if notes == ["too long to clean"]:
