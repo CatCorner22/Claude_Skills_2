@@ -88,10 +88,11 @@ session, and when a file that a proof command names, or its build file (`Makefil
   command makes earlier proof stale, so the Stop gate still judges the result.
 - The hooks fix characters only. They report logic problems; Claude fixes them.
 - Invisible characters inside a string stay as written: they may be string data. Outside a string
-  they go, between 2 strings on one line too. A line the scanner can misread is left whole: one
-  with code set inside a string (`${x}`, `#{x}`, `{x}`, `$(x)`, `\(x)`), one that leaves a string open, and one
-  with a back quote in a language that gives it no string. A joiner between 2 letters stays,
-  because it can be part of a name.
+  they go, between 2 strings on one line too. The invisible-character pass leaves a line it can
+  misread alone: one with code set inside a string (`${x}`, `#{x}`, `{x}`, `$(x)`, `\(x)`), one
+  that leaves a string open, and one with a back quote in a language that gives it no string.
+  Trailing spaces are still removed. A joiner between 2 letters stays, because it can be part of a
+  name.
 - Markdown, HTML and YAML keep invisible characters and non-breaking spaces everywhere, because
   text with no quotes around it is data there. So does a JavaScript or TypeScript file that holds
   JSX (`/>`, `</div>`, `<>`). Spaces at the end of a line still go, except in Markdown. A file of
@@ -103,26 +104,31 @@ session, and when a file that a proof command names, or its build file (`Makefil
   vowel separator (U+180E), zero-width spaces, joiners and direction marks (U+200B to U+200F), the
   word joiner and invisible operators (U+2060 to U+2064), deprecated format characters (U+206A to
   U+206F), the byte-order mark (U+FEFF), interlinear annotation marks (U+FFF9 to U+FFFB), musical
-  format controls (U+1D173 to U+1D17A), tag characters (U+E0001, U+E0020 to U+E007F), and Hangul
-  fillers (U+115F, U+1160, U+3164, U+FFA0). Made a plain space: U+00A0, U+1680, U+2000 to U+200A,
+  format controls (U+1D173 to U+1D17A), and tag characters (U+E0001, U+E0020 to U+E007F). Made a
+  plain space: U+00A0, U+1680, U+2000 to U+200A,
   U+202F, U+205F and U+3000. Every other character is kept, rare format characters, variation
-  selectors and control characters among them.
+  selectors and control characters among them. Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) are
+  refused outside strings in code files because one can be an invisible variable name.
 - A comment is refused as a placeholder only in these forms. (1) A comment made of an elision
   mark (`...`, `…`, or brackets around the whole comment) and words that name what was left out,
   one of them a word for code such as `code`, `imports`, `methods`, `implementation`, `file`:
-  `# ... existing imports ...`, `# [rest of the implementation]`, `x = 1  # ... rest of the code`.
+  `# ... existing imports ...`, `# [rest of the implementation]`. Every form below is a comment
+  alone on its line; a comment after code on its line always passes.
   (2) A comment alone on its line, with no mark, that says `rest of the code here`,
   `rest of the file remains the same`, `other methods go here`, `your code here` and the like,
   again with a word for code. (3) A comment alone on its line that is only `snip` or `snipped`.
-  (4) A comment alone on its line that is only `...` or `…`, where its block or the file ends.
+  (4) A comment alone on its line that is only `...` or `…`, where its block or the file ends. A
+  bare `...` after a comment line, a line ending in `,`, or a `- ` list item passes.
   Everything else passes: a comment with any other word in it, one that names no code
   (`# the rest is unchanged`, `# your name here`), an empty comment, and so a stub written as a
   sentence (`// existing code unchanged`, `# TODO: implement the rest`). A line over 200
   characters is not read for a stub.
 - The prompts before a Bash command match the command's text. A command that hides its words
-  (`T=tru; sentinel.py ${T}st .`) or deletes code-sentinel's own files under `~/.config` and
-  `~/.cache` gets no prompt. Those files belong to the same user as Claude's Bash tool, so the
-  plugin cannot protect them from it. What follows from that:
+  (`T=tru; sentinel.py ${T}st .`) or reaches code-sentinel's own files under `~/.config` and
+  `~/.cache` without naming those code-sentinel folders (through a variable or glob) gets no
+  prompt. A command that names either code-sentinel folder gets a prompt. Those files belong to
+  the same user as Claude's Bash tool, so the plugin cannot protect them from it. What follows
+  from that:
   - A command that hides the word `trust` can put the project on the trust record. In that
     session code-sentinel still runs none of the project's commands, and the Stop notice says the
     project became trusted. From your next session on it runs them, with no step from you. If
@@ -136,9 +142,9 @@ session, and when a file that a proof command names, or its build file (`Makefil
 - A Bash run counts as proof by the fields of the response Claude Code sends and by a fixed set
   of its sentences (`Command timed out`, a line that is only `Exit code 1`, `moved to the background`). A failure
   that Claude Code words another way is not seen.
-- The scanner does not parse JSX. A back quote in JSX text (``<p>run `make`</p>``) reads as the
-  start of a template string, so the lines after it are treated as string data: they are not
-  cleaned, and a placeholder comment or conflict marker in them is not refused.
+- The scanner does not parse JSX. A back quote in JSX text (``<p>run `make`</p>``) can make the
+  scanner read the lines after it as the start of a template string; where it does, those lines
+  are not cleaned, and a placeholder comment or conflict marker in them is not refused.
 - A `GOAL.md` over 200,000 bytes is not read; the Stop gate blocks and names it.
 - A session is governed by the goal of the folder it began in, whatever folder Claude steps into:
   a nested project with its own `.sentinel/`, a `.sentinel/` that appears during the session, a

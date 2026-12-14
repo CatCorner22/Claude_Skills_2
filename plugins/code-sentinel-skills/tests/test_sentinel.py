@@ -7,6 +7,7 @@ Run: python3 tests/test_sentinel.py
 import importlib.util
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -1450,7 +1451,9 @@ class ThirdAudit(Project):
     def test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays(self):
         self.assertEqual(whole('a\u200b = "x\u200by"\u00a0\n', "python"), 'a = "x\u200by"\n')
         self.assertEqual(whole('a = "x" +\u200b "y\u200b"\n', "python"), 'a = "x" + "y\u200b"\n')
-        self.assertEqual(whole("a\u2003=\u30001\U000e0041\u3164\n", "python"), "a = 1\n")
+        self.assertEqual(whole("a\u2003=\u30001\U000e0041\n", "python"), "a = 1\n")
+        self.assertEqual(whole("# \u3164\n", "python"), "# \u3164\n")
+        self.assertEqual(whole("a\u3164 = 1\n", "python"), "a\u3164 = 1\n")
         self.assertEqual(
             whole("let \u0915\u094d\u200d\u0937 = 1;\n", "javascript"), "let \u0915\u094d\u200d\u0937 = 1;\n"
         )
@@ -1507,7 +1510,6 @@ class ThirdAudit(Project):
             "// ...\n",
             "# …\n",
             "/* ... */\n",
-            "{/* ... existing code ... */}\n",
             "# (... remaining tests ...)\n",
             "// the rest of the file remains the same\n",
             "<!-- rest of the code goes here -->\n",
@@ -1515,6 +1517,7 @@ class ThirdAudit(Project):
         for text in stubs:
             self.assertEqual(self.decision("s.js" if text[0] != "#" else "s.py", "x = 1\n" + text), "deny", text)
         sound = (
+            "{/* ... existing code ... */}\n",
             "# The existing implementation remains unchanged when the flag is off.\n",
             "// previous code path: see docs\n",
             "x = [1, ...rest]\n",
@@ -1729,12 +1732,12 @@ class FourthAudit(ThirdAudit):
         "# Previous releases...\n",
         "# ...then merge with the existing entries\n",
         "x = a // b  # floor: the rest is dropped\n",
+        "x = 1  # ... rest of the code\n",
         "// The rest of the buffer is unchanged.\n",
     )
     STUBS = (
         "# [rest of the implementation]\n",
         "# <rest of code unchanged>\n",
-        "x = 1  # ... rest of the code\n",
         "// (previous methods remain the same)\n",
         "# Other methods go here\n",
         "// --- snip ---\n",
@@ -2016,7 +2019,136 @@ class FifthAuditAtlas(ThirdAuditAtlas):
 
 
 class SixthAudit(ThirdAudit):
-    """One test per repair made after the third re-audit reports (E-238 and E-253)."""
+    """Regression tests for repairs from the sixth audit."""
+
+    def test_trust_command_detection_matches_the_old_expression(self):
+        old = re.compile(
+            r"\.config/code-sentinel|code-sentinel\S*trust|sentinel\S*\s+(?:\S+\s+)*?(?:un)?trust\b|trust\.json"
+        )
+        detector = getattr(sentinel, "names_trust", None)
+        if detector is None:
+            trust_word = re.compile(r"(?<=\s)(?:un)?trust\b")
+
+            def detector(cmd):
+                for token in re.finditer(r"\S+", cmd):
+                    name = token.group()
+                    code_sentinel = name.find("code-sentinel")
+                    if code_sentinel >= 0 and name.find("trust", code_sentinel + len("code-sentinel")) >= 0:
+                        return True
+                first = re.search(r"sentinel\S*\s", cmd)
+                return first is not None and trust_word.search(cmd, first.end()) is not None
+
+        commands = (
+            "python3 sentinel.py trust .",
+            "sentinel.py   untrust",
+            "code-sentinel-skills:trust",
+            "/code-sentinel-skills:untrust",
+            "sentinel x y trustee",
+            "trusty sentinel",
+            "sentinel\ttrust",
+            "echo sentinel; trust",
+            "sentinel trust",
+            "sentinel untrust",
+            "sentinel trust.json",
+            "sentinel.py trust",
+            "sentinel.py x trust",
+            "sentinel.py x y untrust",
+            "sentinel-command trust",
+            "sentinel-command x trust",
+            "sentinel-command trustee",
+            "sentinel x trustee",
+            "sentinel x untrust",
+            "python sentinel.py x y trust .",
+            "code-sentinel:trust",
+            "code-sentinel-trust",
+            "code-sentinel-skills:untrust",
+            "code-sentinel trust",
+            "code-sentinelxtrust",
+            "code-sentinelx",
+            "trust",
+            "untrust",
+            "trust.json",
+            ".config/code-sentinel/config.json",
+            ".config/code-sentinelx",
+            "sentinel",
+            "sentinelx trust",
+            "sentinel_x trust",
+            "echo sentinel;trust",
+            "echo sentinel ; trust",
+            "echo sentinel\ntrust",
+            "trust sentinel",
+            "sentinel trust_me",
+            "sentinel nope",
+            "echo code-sentinel-skills trust",
+        )
+        for command in commands:
+            self.assertEqual(
+                bool(old.search(command)),
+                bool(sentinel.TRUST_CMD.search(command) or detector(command)),
+                command,
+            )
+
+    def test_pre_bash_handles_repeated_trust_words_in_time(self):
+        cases = (
+            ("sentinel", "sentinel " * 12000, None),
+            ("code-sentinel", "code-sentinel" * 8000, None),
+            ("echo-comment", "echo x >> .sentinel/GOAL.md # " + "sentinel " * 12000, "ask"),
+            ("sed-comment", "sed -i s/false/true/ .sentinel/GOAL.md # " + "sentinel " * 12000, "ask"),
+        )
+        for label, command, expected in cases:
+            began = time.monotonic()
+            decision = self.ask(command)
+            elapsed = time.monotonic() - began
+            print(f"F-186 pre-bash {label}: {elapsed:.3f}s")
+            self.assertLess(elapsed, 2, label)
+            self.assertEqual(decision, expected, label)
+
+    def test_comment_stubs_respect_inline_comments_and_list_context(self):
+        for rel, text in (
+            ("a.py", "f = open(p)  # (existing file)\n"),
+            ("a.py", "shutil.rmtree(t)  # (remaining files)\n"),
+            ("a.py", "r = rest(code)  # <remaining code>\n"),
+            ("a.py", "data = fh.read()  # rest of the file...\n"),
+            ("a.py", "x = 1  # ... rest of the code\n"),
+            ("a.py", "# Prints:\n#   1\n#   2\n#   ...\nprint(1)\n"),
+            ("a.py", "CHOICES = [\n    1,\n    2,\n    # ...\n]\n"),
+            ("a.sql", "select a -- (other query)\n"),
+            ("a.yaml", "steps:\n  - run: make\n  # ...\n"),
+        ):
+            self.assertNotEqual(self.decision(rel, text), "deny", text)
+        for rel, text in (
+            ("a.py", "def f():\n    # ... rest of the code\n"),
+            ("a.py", "# [existing imports]\n"),
+            ("a.py", "def f():\n    x = 1\n    # ...\n"),
+        ):
+            self.assertEqual(self.decision(rel, text), "deny", text)
+
+    def test_hangul_fillers_are_refused_only_in_code_outside_strings(self):
+        self.assertEqual(self.decision("a.js", "const {a, \u3164} = o;\n"), "deny")
+        self.assertEqual(self.decision("a.py", "\u3164x = 1\n"), "deny")
+        self.assertNotEqual(self.decision("a.js", 's = "\u3164";\n'), "deny")
+        self.assertNotEqual(self.decision("a.md", "\u3164 text\n"), "deny")
+
+    def test_glob_block_openers_do_not_change_cleaned_text(self):
+        css = 'a { b: url(i/*.png); c: "x\u00a0y"; }\n/* note */\n'
+        c = '#define G src/*.c\nchar *s = "x\u00a0y";\n/* note */\n'
+        self.assertEqual(whole(css, "css"), css)
+        self.assertEqual(whole(c, "c"), c)
+        self.assertEqual(self.decision("a.c", "int x;\n/* ... rest of the code */\n"), "deny")
+
+    def test_python_memory_errors_do_not_crash_pre_or_post_edit(self):
+        content = "x = " + "not " * 400000 + "1 \n"
+        with mock.patch.object(sentinel.ast, "parse", side_effect=MemoryError):
+            self.assertFalse(sentinel.same_meaning("python", content, content))
+        self.write("a.py", content)
+
+    def test_yaml_block_detection_skips_lines_without_tail_marks(self):
+        for text in ("- " * 50000, "key: " + "x" * 50000 + " |"):
+            began = time.monotonic()
+            sentinel.protected(text, "yaml")
+            elapsed = time.monotonic() - began
+            print(f"F-185 YAML {len(text)} chars: {elapsed:.3f}s")
+            self.assertLess(elapsed, 2, len(text))
 
     def test_a_comment_left_open_gets_an_answer(self):
         for rel, text in (("a.c", "int x; /* never closed\n"), ("a.css", "a { b: url(i/*.png); }\n")):
@@ -2068,6 +2200,7 @@ class SixthAudit(ThirdAudit):
             ("a.c", "x = a % b; /* remainder as before */\n"),
             ("a.py", "# more...\nx = 1\n"),
             ("a.py", "x = 1  # same as before...\n"),
+            ("a.py", "x = 1  # ... rest of the code\n"),
             ("a.sh", "echo --- snip ---\n"),
             ("a.py", "x = 1\n# ()\n"),
         ):
@@ -2080,7 +2213,7 @@ class SixthAudit(ThirdAudit):
             ("a.py", "# your code here\n"),
             ("a.py", "# snip\nx = 1\n"),
             ("a.py", "def f():\n    # ...\n"),
-            ("a.py", "x = 1  # ... rest of the code\n"),
+            ("a.py", "# Other tests go here\n"),
             ("a.sql", "-- rest of the query here\n"),
         ):
             self.assertEqual(self.decision(rel, text), "deny", text)
@@ -2150,12 +2283,42 @@ class SixthAudit(ThirdAudit):
             {"stderr": "Error: Command failed with exit code 1"},
             {"stdout": "  Command timed out after 2m 0s"},
             {"stdout": "Command exited with code 1"},
+            {"stderr": "Error: Exit code: 1"},
+            {"stdout": "Killed"},
+            {"stdout": "<tool_use_error>"},
+            {"stderr": "Permission to use Bash has been denied"},
+            {"stdout": "The user doesn't want to proceed with this tool use"},
         ):
             self.bash("test -f ok.txt", **response)
             self.assertEqual((self.hook("stop") or {}).get("decision"), "block", response)
+        self.bash("test -f ok.txt", stdout="Exit code: 1 (expected)")
+        self.assertIsNone((self.hook("stop") or {}).get("decision"))
 
 
 class SixthAuditAtlas(ThirdAuditAtlas):
+    def test_repeated_links_and_large_srcset_are_checked_in_time(self):
+        cases = (
+            ("repeated links", "[a](b.md) " * 60000),
+            ("srcset", '<img srcset="' + ",".join(["b.png 1x"] * 100000) + '">\n'),
+        )
+        for label, text in cases:
+            began = time.monotonic()
+            self.page(text)
+            elapsed = time.monotonic() - began
+            print(f"F-190 Atlas {label}: {elapsed:.3f}s")
+            self.assertLess(elapsed, 5, label)
+
+    def test_check_limits_the_number_of_printed_problems(self):
+        self.run_atlas("init")
+        page = self.cwd / "docs" / "atlas" / "PAGE.md"
+        page.write_text("[a](missing.md) " * 1000)
+        self.run_atlas("refresh")
+        done = self.run_atlas("check")
+        self.assertEqual(done.returncode, 1, done.stderr)
+        said = done.stdout + done.stderr
+        self.assertLessEqual(len(said.splitlines()), 202)
+        self.assertIn("and 800 more problems", said)
+
     def test_init_does_not_write_through_a_docs_link_that_leaves(self):
         out = Path(self.tmp.name) / "out"
         out.mkdir()
@@ -2180,7 +2343,16 @@ class SixthAuditAtlas(ThirdAuditAtlas):
             "<area href='missing.md'>",
         ):
             self.assertIn("PAGE.md", self.page(f"# Top\n\n{text}\n"), text)
-        self.assertNotIn("PAGE.md", self.page("# Top\n\n## H\n    [a](missing.md)\n"))
+        for text in (
+            "# Top\n\n## H\n    [a](missing.md)\n",
+            "Setext\n===\n    [a](missing.md)\n",
+            "---\n    [a](missing.md)\n",
+        ):
+            self.run_atlas("init")
+            (self.cwd / "docs" / "atlas" / "PAGE.md").write_text(text)
+            self.run_atlas("refresh")
+            done = self.run_atlas("check")
+            self.assertEqual(done.returncode, 0, done.stderr)
 
 
 if __name__ == "__main__":

@@ -59,6 +59,7 @@ BEGIN = re.compile(r"<!-- atlas:begin (\w+) -->")
 GIT_WAIT = 30  # seconds
 MAX_GIT = 50_000_000  # bytes of file names read from git; a project with more is mapped from the first of them
 HEAD_LINE = re.compile(r" {0,3}#{1,6}(?:[ \t]|$)")
+MARKDOWN_BREAK = re.compile(r" {0,3}(?:=+|-(?:[ \t]*-){2,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})[ \t]*$")
 QUOTED = re.compile(r" {0,3}(?:> ?)+")
 MARKER = re.compile(r" *(?:[-*+]|\d+[.)]) +")
 # The same table as FOLD in lib/sentinel.py: a space or colon that only looks plain must not hide a `verify:` line.
@@ -276,7 +277,9 @@ def prose(text):
                 note = inner.startswith("[^")
             # 4 spaces past the text's column, after a blank line and outside a footnote, is code, as a fence is
             code = deep and not mark and not note and (code or gap)
-            gap = not inner.strip() or bool(HEAD_LINE.match(inner))  # code may follow a heading with no blank line
+            gap = (
+                not inner.strip() or bool(HEAD_LINE.match(inner)) or bool(MARKDOWN_BREAK.match(inner))
+            )  # code may follow a heading or thematic break with no blank line
             out.append("" if code else line)
             continue
         out.append("")
@@ -382,7 +385,8 @@ def documents(atlas):
 def scan(atlas):
     """Return (rows per index table, problems)."""
     docs, heads, shots, cites, foots, problems = [], [], [], [], [], []
-    marks, jumps = {}, []  # the fragments each page answers to; the links that name one
+    marks, jumps, target_cache, anchor_cache = {}, {}, {}, {}
+    project_root = atlas.parent.parent.resolve()
     for doc in documents(atlas):
         name = doc.relative_to(atlas).as_posix()
         try:
@@ -392,7 +396,8 @@ def scan(atlas):
             continue
         size = len(without_blocks(text, lambda _: "").splitlines())  # hand-written lines: not this index's own
         text = hide(prose(without_blocks(text))).replace("\\\\", "  ")  # `\\\\` is a backslash and escapes nothing
-        marks[doc.resolve()] = anchors(text)
+        doc_path = doc.resolve()
+        marks[doc_path] = anchors(text)
         text = INLINE.sub(blank, text)
         breaks = [hit.start() for hit in re.finditer("\n", text)]
 
@@ -465,19 +470,25 @@ def scan(atlas):
                 continue
             kind = "image" if image else "link"
             if "#" in target and not image:
-                jumps.append(
-                    (
-                        where,
-                        doc.parent / unquote(target.split("#")[0].split("?")[0]) if target[0] != "#" else doc,
-                        target,
-                    )
-                )
+                jump_key = (doc_path, target)
+                if jump_key not in jumps:
+                    jump_file = doc if target[0] == "#" else doc.parent / unquote(target.split("#")[0].split("?")[0])
+                    jumps[jump_key] = (jump_file.resolve(), unquote(target.split("#", 1)[1]), [])
+                jumps[jump_key][2].append((where, target))
             if target.startswith("#"):
                 continue
-            file = (doc.parent / unquote(re.split(r"[#?]", target)[0])).resolve()
-            if target.startswith("/") or atlas.parent.parent.resolve() not in (file, *file.parents):
+            target_key = (doc_path, target)
+            if target_key not in target_cache:
+                file = (doc.parent / unquote(re.split(r"[#?]", target)[0])).resolve()
+                outside = target.startswith("/") or project_root not in (file, *file.parents)
+                exists = file.exists() if not outside else False
+                target_cache[target_key] = [file, outside, exists, None]
+            file, outside, exists, regular = target_cache[target_key]
+            if image and exists and regular is None:
+                regular = target_cache[target_key][3] = file.is_file()
+            if target.startswith("/") or outside:
                 problems.append(f"{where}: {kind} leaves the project -> {target}")
-            elif not file.exists() or image and not file.is_file():
+            elif not exists or image and not regular:
                 problems.append(f"{where}: broken {kind} -> {target}")
             elif image or file.suffix.lower() in IMAGES:
                 shown = quote(Path(os.path.relpath(file, atlas)).as_posix())  # as seen from INDEX.md, not from the page
@@ -489,10 +500,17 @@ def scan(atlas):
             )
         for hit in URL.finditer(text):
             cites.append(f"| <{hit.group(0).rstrip('.,;:')}> | {name}:{line_of(text, hit.start())} |")
-    for where, file, target in jumps:  # a fragment must name a heading or an anchor of the page it points at
-        part = unquote(target.split("#", 1)[1])
-        if (found := marks.get(file.resolve())) is not None and part.lower() not in found[0] and part not in found[1]:
-            problems.append(f"{where}: broken link -> {target} (no such heading)")
+    for (
+        file,
+        part,
+        references,
+    ) in jumps.values():  # a fragment must name a heading or an anchor of the page it points at
+        key = (file, part)
+        if key not in anchor_cache:
+            found = marks.get(file)
+            anchor_cache[key] = found is None or part.lower() in found[0] or part in found[1]
+        if not anchor_cache[key]:
+            problems.extend(f"{where}: broken link -> {target} (no such heading)" for where, target in references)
     used = "\n".join(shots)
     assets = atlas / "assets"
     for img in sorted(assets.rglob("*")) if assets.is_dir() else []:
@@ -578,8 +596,11 @@ def main(argv):
             with open(path, "w", encoding="utf-8", newline="") as handle:
                 handle.write(new[path])
         print(f"atlas: {len(stale)} file(s) updated in {atlas}")
+    failed = bool(problems)
+    if argv[0] == "check" and len(problems) > 200:
+        problems = problems[:200] + [f"... and {len(problems) - 200} more problems"]
     print("\n".join(problems), file=sys.stderr, end="\n" if problems else "")
-    return 1 if problems else 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

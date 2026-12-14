@@ -48,16 +48,20 @@ START = time.monotonic()
 deadline = START + 20
 WAITING = re.compile(r"WAITING ON USER:[ \t]*[^\W_]")  # at the line's first column, with the question after it
 # Matched after quotes and backslashes are removed, so `"trust"` and `tr\ust` do not slip past.
-TRUST_CMD = re.compile(
-    r"\.config/code-sentinel|code-sentinel\S*trust|sentinel\S*\s+(?:\S+\s+)*?(?:un)?trust\b|trust\.json"
-)
+TRUST_CMD = re.compile(r"\.config/code-sentinel|trust\.json")
+TRUST_WORD = re.compile(r"(?<=\s)(?:un)?trust\b")
 # Claude Code's own words for a command it did not wait for, or that failed; a test's output that
 # mentions a background is not this.
 BACKGROUND = re.compile(
     r"^(?:The )?Command\b[^\n]{0,200}\b(?:moved to|running in)(?: the)? background"
     r"|^[ \t]*(?:Error: )?(?:The )?Command (?:timed out|(?:failed with exit|exited with) code [1-9]"
     r"|was (?:interrupted|cancelled|canceled|killed))"
-    r"|^[ \t]*(?:<error>)?Exit code:? [1-9]\d*[ \t]*(?:</error>[ \t]*)?$|^\[Request interrupted",
+    r"|^[ \t]*(?:<error>)?Exit code:? [1-9]\d*[ \t]*(?:</error>[ \t]*)?$"
+    r"|^[ \t]*Error: Exit code:? [1-9]\d*[ \t]*$"
+    r"|^[ \t]*Killed[ \t]*$|<tool_use_error>"
+    r"|^[ \t]*Permission to use \w+ has been denied"
+    r"|^[ \t]*The user doesn't want to proceed with this tool use"
+    r"|^\[Request interrupted",
     re.IGNORECASE | re.MULTILINE,
 )
 # In a Bash response these fields say nothing of failure. Any other field that is set means: not a proof.
@@ -80,10 +84,10 @@ HARMLESS = frozenset(
 PASSED = ("success", "ok", "succeeded", "completed")  # `false` in one of these means: not a proof
 
 # Characters that are invisible in a diff and never belong in source.
-# Format controls, tag characters and fillers: not all of Unicode's `Cf`, which also holds visible Arabic signs.
+# Format controls and tag characters: not all of Unicode's `Cf`, which also holds visible Arabic signs.
 INVISIBLE = (
     "\u00ad\u061c\u180e\u200b-\u200f\u2060-\u2064\u206a-\u206f\ufeff\ufff9-\ufffb"
-    "\U0001d173-\U0001d17a\U000e0001\U000e0020-\U000e007f\u115f\u1160\u3164\uffa0"
+    "\U0001d173-\U0001d17a\U000e0001\U000e0020-\U000e007f"
 )
 NO_BREAK = "\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000"  # spaces that look like a space and are not one
 ODD = re.compile(f"[{INVISIBLE}{NO_BREAK}]")
@@ -98,6 +102,7 @@ MAX_CLEAN = 2_000_000  # characters; longer text is checked for secrets and left
 MAX_BUILTIN = {"yaml": 500_000}  # bytes; PyYAML takes about 10 s for each million
 MAX_FINDINGS = 12
 BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
+HANGUL_FILLER = re.compile("[\u115f\u1160\u3164\uffa0]")
 # `=======` alone is a heading underline. A mark after a bare carriage return or an invisible character is one too.
 CONFLICT = re.compile(
     rf"(?:^|(?<=\r))[{INVISIBLE}]*(?:<{{7}}|>{{7}}|\|{{7}})[{INVISIBLE}]*(?:[ \r{NO_BREAK}]|$)", re.MULTILINE
@@ -195,7 +200,7 @@ def stubs(text, ends=True, key=None):
     ("... rest of the code", "[existing imports]"), "rest of the code here" and "other methods go here"
     with no mark, a `snip` line, and a comment that is only an ellipsis at the end of its block.
     A comment with any other word in it is a sentence about the code and is sound. So is one that names no
-    code ("# the rest is unchanged"), and one after code on its line, unless it has a mark and names code.
+    code ("# the rest is unchanged"), and every comment after code on its line.
     `ends`: the text is a whole file, so its last line ends a block.
     """
     lines = text.split("\n")
@@ -204,6 +209,11 @@ def stubs(text, ends=True, key=None):
         after[number] = later
         if lines[number].strip():
             later = lines[number]
+    before, earlier = [None] * len(lines), None  # the previous line that is not blank, found in 1 pass
+    for number, line in enumerate(lines):
+        before[number] = earlier
+        if line.strip():
+            earlier = line
     pos = -1
     for number, line in enumerate(lines):
         pos += 1
@@ -219,6 +229,8 @@ def stubs(text, ends=True, key=None):
         if hit.group(0) == "--" and key in HASH | SLASH:
             continue  # `--` opens no comment there: `echo --- snip ---`
         alone = not line[: hit.start()].strip()
+        if not alone:
+            continue
         body = line[hit.end() :].strip()
         body = re.sub(r"[ \t]*(?:\*+/\}?|-->)$", "", body).lstrip("*").strip()
         body = body[:-1].strip() if body.endswith(".") and not body.endswith("..") else body
@@ -232,7 +244,10 @@ def stubs(text, ends=True, key=None):
         said = " ".join(words)
         named = bool(NOUNS & set(words))
         if not words:
-            if not dots or not alone:
+            if not dots:
+                continue
+            previous = before[number].strip() if before[number] else ""
+            if previous.startswith(("#", "//", "--", "/*", "*", "<!--", "- ")) or previous.endswith(","):
                 continue
             below = after[number]
             depth = len(line) - len(line.lstrip(" \t"))
@@ -575,6 +590,7 @@ HEREDOCS = {  # ruby: `list << item` is a method call, so the tag must touch `<<
     "ruby": re.compile(r"<<[-~]([\"'`]?)([A-Za-z_]\w*)\1|<<([\"'`]?)([A-Z_][A-Z0-9_]*)\3"),
 }
 YAML_BLOCK = re.compile(r"^([ \t]*)(?:-[ \t]+)*(?:[^#\n]*:[ \t]+)?[|>][-+0-9]*[ \t]*(?:#.*)?$")
+YAML_TAIL = re.compile(r"[|>][-+0-9]*[ \t]*(?:#[^\n]*)?$")
 # Whole regions that are data, found before the scan. `(?:...|\Z)`: an open region runs to the end.
 REGIONS = {
     "html": re.compile(r"<(pre|textarea|script|style)\b.*?(?:</\1\s*>|\Z)", re.DOTALL | re.IGNORECASE),
@@ -648,8 +664,14 @@ def protected(text, key):
             if depth is not None and (not line.strip() or indent > depth):
                 guard(pos, pos + len(line) + 1)
             else:
-                hit = YAML_BLOCK.match(line)
-                depth = len(hit.group(1)) if hit else None
+                if YAML_TAIL.search(line):
+                    if len(line) > 1000:
+                        depth = indent
+                    else:
+                        hit = YAML_BLOCK.match(line)
+                        depth = len(hit.group(1)) if hit else None
+                else:
+                    depth = None
             pos += len(line) + 1
     i, lines = 0, []
     breaks = [hit.start() for hit in re.finditer("\n", text)] if key in ("javascript", "typescript") else []
@@ -726,9 +748,14 @@ def protected(text, key):
         ):
             i = text.find("\n", i) % (size + 1)
         elif key in SLASH | {"sql"} and text.startswith("/*", i):
-            end = -1 if endless else text.find("*/", i + 2)
-            endless = end < 0  # no `*/` from here on: this is no comment (`src/*.js` in JSX text), nor is a later one
-            i = i + 2 if endless else end + 2
+            if i and COMMENT_GLUE.match(text, i - 1):
+                i += 2
+            else:
+                end = -1 if endless else text.find("*/", i + 2)
+                endless = (
+                    end < 0
+                )  # no `*/` from here on: this is no comment (`src/*.js` in JSX text), nor is a later one
+                i = i + 2 if endless else end + 2
         elif key in HEREDOCS and text.startswith("<<", i) and (hit := HEREDOCS[key].match(text, i)):
             body = text.find("\n", i) % (size + 1)
             upto = body  # a line may open several here-documents: their bodies follow in that order
@@ -755,6 +782,8 @@ def same_meaning(key, before, after):
         return True
     try:
         return ast.dump(ast.parse(before)) == ast.dump(ast.parse(after))
+    except MemoryError:
+        return False
     except (SyntaxError, ValueError, RecursionError):
         return True
 
@@ -876,6 +905,7 @@ def clean_input(tool, ti, path, key):
 NEXT = {  # what to do about each kind of refused text
     "secret": "Remove the secret and read it from an environment variable or a secret store",
     "bidi": "Remove the character",
+    "filler": "Remove the character",
     "conflict": "Resolve the conflict and remove the markers",
     "placeholder": "Write the complete, real content",
 }
@@ -948,6 +978,8 @@ def hard_violations(text, code, key=None, full=None, start=0):
         found.append(("bidi", f"bidirectional control character, a Trojan Source risk ({at(hit)})"))
     if not code:
         return found
+    if hit := plain((mark.start(), mark.group(0)) for mark in HANGUL_FILLER.finditer(whole)):
+        found.append(("filler", f"invisible Hangul filler, which can make an invisible name ({line(hit[0])})"))
     if hit := plain((mark.start(), "") for mark in CONFLICT.finditer(whole)):
         found.append(("conflict", f"merge conflict marker ({line(hit[0])})"))
     if hit := plain(stubs(whole, full is not None, key)):
@@ -1036,6 +1068,8 @@ def builtin_check(kind, path):
         return f"{path}:{err.lineno}: {err.msg}" if err.lineno else f"{path}: {err.msg}"
     except (OSError, ValueError) as err:
         return f"{path}: {err}"
+    except (MemoryError, RecursionError) as err:
+        return f"{path}: {type(err).__name__}: {' '.join(str(err).split())}"
     except Exception as err:  # noqa: BLE001 - yaml.YAMLError, without importing yaml at module level
         return f"{path}: {' '.join(str(err).split())}"
     return ""
@@ -1341,6 +1375,20 @@ def pre_edit(ev, cwd, state, cfg):
 
 
 READ_ONLY = re.compile(r"\s*(?:cat|head|tail|less|more|grep|rg|ls|wc|stat|file|sha256sum)\b[^;&|<>`$\n\r]*")
+COMMENT_GLUE = re.compile(r"[\w.*]")
+
+
+def names_trust(cmd):
+    """Find trust commands without backtracking over repeated command words."""
+    for token in re.finditer(r"\S+", cmd):
+        name = token.group()
+        code_sentinel = name.find("code-sentinel")
+        if code_sentinel >= 0 and name.find("trust", code_sentinel + len("code-sentinel")) >= 0:
+            return True
+    if not re.search(r"\s", cmd):
+        return False
+    first = re.search(r"sentinel\S*\s", cmd)
+    return first is not None and TRUST_WORD.search(cmd, first.end()) is not None
 
 
 def pre_bash(ev, cwd, state, cfg):
@@ -1348,7 +1396,7 @@ def pre_bash(ev, cwd, state, cfg):
     cmd = re.sub(r"[\"'\\]", "", str((ev.get("tool_input") or {}).get("command", "")))
     home = str(Path.home())
     private = [str(folder).replace(home, "", 1).strip("/") for folder in (trust_file().parent, data_dir())]
-    if TRUST_CMD.search(cmd) or any(folder and folder in cmd for folder in private):
+    if TRUST_CMD.search(cmd) or names_trust(cmd) or any(folder and folder in cmd for folder in private):
         why = (
             "This command names the trust command, or the folder where code-sentinel keeps which projects it "
             "trusts to run their own commands and what this session has proven. Approve only if you want that."
