@@ -282,7 +282,7 @@ def protected(text, key):
                 hit = YAML_BLOCK.match(line)
                 depth = len(hit.group(1)) if hit else None
             pos += len(line) + 1
-    i = 0
+    i, lines = 0, []
     while i < size:
         if mask[i]:
             i += 1
@@ -302,10 +302,14 @@ def protected(text, key):
         elif (char == "/" and key in ("javascript", "typescript") and text[i + 1:i + 2] not in ("/", "*")
               and REGEX_AHEAD.search(text, max(text.rfind("\n", 0, i) + 1, i - 40), i)):
             begin, end = text.rfind("\n", 0, i) + 1, text.find("\n", i) % (size + 1)
-            # The whole line, and every template that opens on it, to that template's end.
-            while (tick := text.find("`", begin, end)) != -1:
-                begin = template_end(text, tick)
-            i = guard(text.rfind("\n", 0, i) + 1, max(begin, end))
+            j, group = i + 1, False  # the literal ends at the next `/` outside a `[...]` class
+            while j < end and (text[j] != "/" or group):
+                group = text[j] == "[" or group and text[j] != "]"
+                j += 2 if text[j] == "\\" else 1
+            # Whether this is a regex or a division is a guess, so the whole line is kept (below, once
+            # the scan has passed it). No closing `/`: a backtick on the line may open anything.
+            lines.append((begin, size if j >= end and "`" in text[begin:end] else end))
+            i = j + 1 if j < end else lines[-1][1]
         elif char == '"' and key == "csharp" and text[max(i - 2, 0):i].endswith("@") | (text[max(i - 2, 0):i] == "@$"):
             j = i + 1  # verbatim string: `\` is a plain character and `""` is a quote
             while j < size and (text[j] != '"' or text.startswith('""', j)):
@@ -332,6 +336,8 @@ def protected(text, key):
             i = guard(min(body, size), close.end() if close else size)
         else:
             i += 1
+    for begin, end in lines:
+        guard(begin, end)
     return mask
 
 

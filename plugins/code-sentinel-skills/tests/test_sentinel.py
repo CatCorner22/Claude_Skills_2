@@ -637,6 +637,8 @@ class Engine(Project):
         # A template that opens on a regex line and runs on is kept to its end; the code after it is cleaned.
         self.assertEqual(whole(text, "javascript"), text.replace(";  \n", ";\n"))
         self.assertEqual(whole("const a = b / c;  \nconst d = 1;\u00a0\n", "javascript"), "const a = b / c;\nconst d = 1;\n")
+        ticked = "const r = /`/; const t = `a\u00a0  \n\u200bb`;\nconst d = 1;\u00a0\n"  # a backtick inside the regex
+        self.assertEqual(whole(ticked, "javascript"), ticked.replace("1;\u00a0", "1;"))
         closed = "const r = /x/.test(s) ? `a` : `b`;\nconst d = 1;\u00a0\n"  # templates that close on the regex line
         self.assertEqual(whole(closed, "javascript"), closed.replace("\u00a0", ""))
         self.assertEqual(whole("a: 1  \n", "yaml"), "a: 1\n")
