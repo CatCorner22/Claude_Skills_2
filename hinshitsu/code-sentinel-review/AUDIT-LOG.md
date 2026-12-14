@@ -1682,3 +1682,21 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Work unit: WU-1
 - Change: Repair batch for the adversarial report E-55 (F-69 to F-92) and the open part of E-54 (F-48 to F-68), plus the 3 Devin Review findings on fbce235 (commits d360722, 26f4526, 397b1a3). Deviation: this entry was written after the edits, not before; the plan was E-121. Both seeded roles named the planted defect (GitHub classic token): correctness in F-51, adversarial in its finding 25, so both reports count. Repaired, each with a test in class SecondAudit or an amended test: F-69/F-50 sound text; F-70/F-48 string forms (no character change on a line with a quote; Ruby lower-case and exact-tag here-documents; regex literal scanned); F-71 more invisible characters; F-72/F-52 linear time and a 2 million character limit that is announced; F-73 state types, undecodable goal, deep config, stop says NOT CHECKED on its own failure; F-74 unknown hook exits 1; F-75/F-51 encrypted key, notebook line lists, Write with no path; F-76 bare and diff3 conflict marks, notebook code cells; F-77/F-58 failure fields and unknown shapes are no proof; F-78 a run in another folder is no proof; F-79 stop names edited files a proof runs; F-80/F-56 verify: forms and unread lines named; F-81/F-57 give-up mark ignores changing output; F-83, F-85/F-62, F-86/F-53/F-60 ask on state, trust and gate paths by link, case and Bash, with a stop notice for goal, config and trust changes; F-87/F-59 true counts and late baseline; F-89 a hook that is ended ends its children; F-90 to F-92/F-63 to F-66 atlas links, images, footnotes, headings, sub-folders, line numbers, bounded patterns, read errors, end mark in generated text; F-67 white-space-only Write; F-68 ruff.toml and ruff format. Not repaired, for the re-audit and the USER: F-49 (prose invisible characters, by design); U+200E, U+200F, U+061C are removed outside strings and not refused inside them (part of F-75); F-82 and F-84 and F-88 were closed by the E-99 batch and are re-run by the next auditors; F-86 cannot be closed by a pattern, so the stop notice is the control.
 - Checks: 87 tests pass; ruff check and ruff format --check clean; atlas check 0; claude plugin validate passes; scripts/validate.sh 0 errors; gen-catalog leaves docs/ unchanged.
+
+### E-147 · 2026-12-14T13:00:30Z · LAUNCH · orchestrator
+
+- Role: re-audit of F-9 to F-47 (rule 14.3(a))
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-reaudit-F9-F47.md`
+- Commit under review: 1fd293b8bd9b7435bc9cff4dd77b7ffd8e7da7fe
+- SUB-AGENT identifier: recorded in the RESOLUTION entries that cite this launch
+- Report: `audits/WU1-reaudit-F9-F47-E-147.md`
+
+### E-148 · 2026-12-14T13:00:30Z · LAUNCH · orchestrator
+
+- Role: re-audit of F-48 to F-92 (rule 14.3(a))
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-reaudit-F48-F92.md`
+- Commit under review: 1fd293b8bd9b7435bc9cff4dd77b7ffd8e7da7fe
+- SUB-AGENT identifier: recorded in the RESOLUTION entries that cite this launch
+- Report: `audits/WU1-reaudit-F48-F92-E-148.md`
