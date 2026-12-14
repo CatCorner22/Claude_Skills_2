@@ -92,6 +92,7 @@ PLACEHOLDER = re.compile(
     rf"|stays the same))?[ \t]*(?P<trail>{DOTS})?[ \t]*(?:\*/|-->)?[ \t]*$",
     re.IGNORECASE | re.MULTILINE,
 )
+VERIFY_LINE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?\*{0,2}verify:", re.IGNORECASE)
 VERIFY = re.compile(  # the same pattern as in atlas.py; a test compares the 2 readers
     r"^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?\*{0,2}verify:\*{0,2}[ \t]*"
     r"(?:`([^`\n]*)`[^\n]*|([^`\n]*?))[ \t]*$",
@@ -258,7 +259,7 @@ def goal(cwd):
 def unread(text):
     """Lines of the goal that say `verify:` and give no command the gate can run."""
     kept = {hit.group(0) for hit in VERIFY.finditer(text) if (hit.group(1) or hit.group(2) or "").strip()}
-    return [line.strip() for line in text.splitlines() if "verify:" in line.lower() and line not in kept]
+    return [line.strip() for line in text.splitlines() if VERIFY_LINE.match(line) and line not in kept]
 
 
 def digest(path):

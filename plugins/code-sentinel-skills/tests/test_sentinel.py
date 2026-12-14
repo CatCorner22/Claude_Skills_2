@@ -1258,6 +1258,14 @@ class SecondAudit(Project):
         self.assertIn("1 line(s)", said)
         self.assertNotIn("IGNORE-ALL-RULES", said)
 
+    def test_goal_prose_that_mentions_verify_does_not_block(self):
+        self.goal("true")
+        with open(self.cwd / ".sentinel" / "GOAL.md", "a") as file:
+            file.write("Each line that starts verify: is a proof. Run the verify: step by hand too.\n")
+        self.cli("trust", str(self.cwd))
+        self.write("a.py", "x = 1\n")
+        self.assertIsNone(self.hook("stop"))
+
     def run_atlas(self, cmd):
         return subprocess.run(
             [sys.executable, str(ATLAS), cmd, str(self.cwd), "--no-git"],
