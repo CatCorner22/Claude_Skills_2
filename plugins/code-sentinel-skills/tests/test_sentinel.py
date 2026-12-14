@@ -2003,6 +2003,11 @@ class FifthAuditAtlas(ThirdAuditAtlas):
         )
         self.assertIn("PAGE.md", self.page("# Top\n\n<img alt='x' src='assets/\nnone.png'>\n"))
 
+    def test_two_dollars_in_a_comment_or_code_open_no_math(self):
+        for hidden in ("<!--\n- $$\n-->", "<pre>\n- $$\n</pre>"):
+            said = self.page(f"# Top\n\n{hidden}\n\n[a](missing.md)\n\n$$ x $$\n")
+            self.assertIn("PAGE.md", said, hidden)
+
 
 if __name__ == "__main__":
     unittest.main()

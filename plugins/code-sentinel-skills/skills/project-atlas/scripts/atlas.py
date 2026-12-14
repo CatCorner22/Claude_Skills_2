@@ -331,13 +331,6 @@ def hide(text):
     while (start := text.find("<!--", pos)) >= 0 and (end := text.find("-->", start + 4)) >= 0:
         cuts.append((start, end + 3))
         pos = end + 3
-    pos = 0
-    while (start := text.find("$$", pos)) >= 0 and (end := text.find("$$", start + 2)) >= 0:  # display math
-        if not MATH_LEAD.fullmatch(text, text.rfind("\n", 0, start) + 1, start):  # `echo $$` in a sentence is not math
-            pos = start + 2
-            continue
-        cuts.append((start, end + 2))
-        pos = end + 2
     open_ended = set()  # tags with no closing tag after some point: no later one of the kind can close
     for hit in RAW.finditer(text):
         tag = hit.group(1).lower()
@@ -346,6 +339,15 @@ def hide(text):
             open_ended.add(tag)
         else:
             cuts.append((hit.end(), end))
+    seen, pos = text, 0  # `$$` inside a comment or raw text opens no math
+    for start, end in cuts:
+        seen = seen[:start] + blank(seen[start:end]) + seen[end:]
+    while (start := seen.find("$$", pos)) >= 0 and (end := seen.find("$$", start + 2)) >= 0:  # display math
+        if not MATH_LEAD.fullmatch(seen, seen.rfind("\n", 0, start) + 1, start):  # `echo $$` in a sentence is not math
+            pos = start + 2
+            continue
+        cuts.append((start, end + 2))
+        pos = end + 2
     for start, end in cuts:
         text = text[:start] + blank(text[start:end]) + text[end:]
     return text
