@@ -2482,3 +2482,10 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 ### E-219 · 2026-12-14T15:22:40Z · LAUNCH · orchestrator
 
 - SUB-AGENT identifiers for LAUNCH E-218: F-126 to F-131, `66cf86b64ba74981b312f355814e0f4b`; F-132 to F-147, `d0f8f5ddcb354e9fb918967dda21c197`.
+
+### E-220 · 2026-12-14T15:32:53Z · TRACE · builder
+
+- Change: 7 faults that the automated review of commit `bae25f6` named, each confirmed by a failing case before the repair, each in its own commit (`37fbda5` to `b237f0c`) with a test in classes `FifthAudit` and `FifthAuditAtlas`: dict union and `zip(strict=)` fail on Python 3.8 and 3.9; a quote inside `$( )` in a shell string was cleaned; a proof command's own non-breaking space was folded; an empty comment at the end of a write was refused; an HTML id in mixed case was not found; `$$` in a sentence hid links; only the first of `poster` and `src` of a tag was checked.
+- Evidence (run by the builder): `python3 tests/test_sentinel.py` under Python 3.12.16: "Ran 230 tests ... OK"; under Python 3.9.25: "Ran 230 tests ... OK (skipped=4)". Python 3.8 is not on this machine: the 3.8 claim rests on the test that parses both files with `feature_version=(3, 8)`, and is otherwise UNVERIFIED.
+- These commits come after the commit the AUDITORS of E-218 examine (`7bf5d60`); they are not yet examined by an AUDITOR.
+- Second run of the 6 repository checks at `bae25f6` (C9): each exited 0, as the first run in E-217.
