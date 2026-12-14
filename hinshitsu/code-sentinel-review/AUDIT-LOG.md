@@ -2501,3 +2501,15 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Change: 3 faults that the automated review of commit `d10cf03` named: an HTML address wrapped over lines was read with its line end and reported broken; `$$` inside a comment or raw text opened math and hid a later broken link; the version stayed 0.6.0 though the atlas script changed (now 0.6.1). The 2 atlas tests FAIL at `d10cf03`.
 - Evidence (run by the builder): `python3 tests/test_sentinel.py`: "Ran 235 tests ... OK"; `ruff check`: "All checks passed!"; atlas check, plugin validate, `validate.sh` and `gen-catalog.py` each exit 0 with `docs/` unchanged.
 - Not yet examined by an AUDITOR.
+
+### E-223 · 2026-12-14T15:49:43Z · DISPOSITION · USER
+
+- The USER's words, in full (message of Monday, 2026-12-14 10:49 EST): "I accept all of your recommendations"
+- What the words answer: the builder's request, repeated in its 3 messages before this one, to accept 5 items as limits that the README states: disguised Bash; F-49; F-75; F-14; F-24.
+- Result: OVERRULED by the USER, each kept as a stated limit:
+  - F-49 (and F-130 and the F-49 part of F-138, which restate it): Markdown and HTML keep invisible characters.
+  - F-75 (and the F-75 part of F-138): U+200E, U+200F and U+061C inside strings and comments are not refused.
+  - F-14: trust and untrust stay in `commands/`.
+  - F-24: the `verify:` pattern stays in two files, held equal by a test.
+  - Disguised Bash: a command whose text hides what it does, or that changes the plugin's state files as the same user, is not caught. This covers only that part of F-126, F-141 and F-142; every other part of those FINDINGS stays open until an AUDITOR that did not raise it reports.
+- Reading by the builder, not the USER's words: the message does not name the items. The builder reads it as the answer to the request above because that request was the only open one and asked for the word "accept".
