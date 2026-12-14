@@ -1276,6 +1276,12 @@ class SecondAudit(Project):
     def test_a_placeholder_on_a_crlf_line_is_refused(self):
         self.assertEqual(self.decision("b.py", "x = 1\r\n# ... rest of the code here\r\ny = 2\r\n"), "deny")
 
+    def test_a_link_to_the_project_root_is_inside_the_project(self):
+        self.run_atlas("init")
+        (self.cwd / "docs" / "atlas" / "X.md").write_text("[root](../..) [docs](..)\n")
+        self.run_atlas("refresh")
+        self.assertEqual(self.run_atlas("check").returncode, 0)
+
     def run_atlas(self, cmd):
         return subprocess.run(
             [sys.executable, str(ATLAS), cmd, str(self.cwd), "--no-git"],

@@ -252,7 +252,7 @@ def scan(atlas):
                 continue
             kind = "image" if image else "link"
             file = (doc.parent / unquote(re.split(r"[#?]", target)[0])).resolve()
-            if target.startswith("/") or atlas.parent.parent.resolve() not in file.parents:
+            if target.startswith("/") or atlas.parent.parent.resolve() not in (file, *file.parents):
                 problems.append(f"{where}: {kind} leaves the project -> {target}")
             elif not file.exists() or image and not file.is_file():
                 problems.append(f"{where}: broken {kind} -> {target}")
