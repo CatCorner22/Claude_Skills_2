@@ -2889,3 +2889,26 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - F-169, F-156: `BACKGROUND`: an optional `The`, `Exit code` followed by `:` or a digit anywhere in a line, `Request interrupted`; the README says the response is judged by its fields and a fixed set of sentences.
   - F-170: `atlas.py`: index footnotes and reference definitions in 1 pass; time the 3 texts.
   - F-168, F-171: `README.md` names the kinds of file left whole and the 9 code points refused.
+
+### E-255 · 2026-12-14T16:37:20Z · TRACE · builder
+
+- Lens: structural integrity; trust and controls
+- Work unit: WU-1
+- Change: the repairs planned in E-239 and E-254, commit `5acb026`; parent `b0455a4`. Plugin version 0.6.2.
+  - F-148 (F-162): `protected()` goes to the end of the text when `/*` has no end.
+  - F-149 (F-163): `stubs()` finds each line's next non-blank line in 1 backward pass; the Markdown fence pattern no longer backtracks.
+  - F-150 (F-167): placeholder forms narrowed as planned; `README.md` lists the 4 forms and what passes.
+  - F-164: a shell line with a back quote and a quote is left whole.
+  - F-152, F-158 (F-165): a hook that is not `session-start` and finds no record of the session counts the project as not trusted and says so at `stop`. `README.md` states the 3 consequences that remain, among them that rewritten records can make the plugin run proof commands or stop with no notice.
+  - F-166: a `.sentinel` made in the session beside the first root does not govern.
+  - F-153: `atlas.py init` refuses a `docs` link that leaves the project before it writes. F-154, F-170: `hide()` builds the text once; footnote reach is a set. F-155: `link`, `script`, `iframe`, `embed`, `object data=` are read and named in the skill; indented code may follow a heading.
+  - F-159: a `GOAL.md` over 200,000 bytes is not read and is named. F-169 (F-156): `BACKGROUND` widened; the response shape in a live session stays UNVERIFIED (C10b).
+  - F-151, F-157, F-168, F-171, F-172: `README.md` lists every code point removed, the 9 refused, and the kinds of file left whole.
+  - F-160: the test now makes the old folder before the session; with `stat` in place of `lstat` it ends "FAILED (errors=1)".
+  - Not changed: F-161, F-173, F-174 (F-14, F-24), accepted by the USER in E-223.
+- Evidence, read from the commands' output:
+  - 11 new tests (`SixthAudit` 8, `SixthAuditAtlas` 3). Each was run alone against the parent's code and each failed there: 1 by `subprocess.TimeoutExpired`, 1 by `TypeError` on a `stop` that answered nothing, 9 by `AssertionError`.
+  - The 6 repository checks, run twice before the F-160 edit: "Ran 279 tests ... OK" (147.9s, 152.7s); `ruff check` "All checks passed!"; `atlas.py check` exit 0; `claude plugin validate` "Validation passed with warnings"; `validate.sh` "0 error(s), 0 warning(s), 26 note(s)"; `git diff --exit-code docs/` exit 0. After the F-160 edit only that test and `ruff` were re-run.
+  - Timed on this machine: `$$` x 440,000 in a page, `check` 2.2s; 25,000 footnotes 0.6s.
+- Slips: the 2 concurrency tests failed once after I made the test helper open each session; they now open the session themselves. The advisor sub-agent cannot run (no Claude login).
+- No FINDING is FIXED by this entry: none has been re-run by an AUDITOR that did not raise it.
