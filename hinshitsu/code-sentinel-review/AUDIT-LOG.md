@@ -2692,3 +2692,200 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - No FINDING is marked FIXED in this entry.
 - Forward work stopped: yes, until F-148, F-149, F-150 and F-152 are repaired and re-audited by an AUDITOR that did not raise them.
 - Note by the orchestrator: commits `37fbda5` to `87981d1` (E-220 to E-222) came after the commit this AUDITOR examined and change code that findings 3, 7 and 8 name; whether they change those results is not yet examined.
+
+### E-239 · 2026-12-14T16:13:45Z · TRACE · builder
+
+- Lens: structural integrity; trust and controls
+- Work unit: WU-1
+- Change: Plan, written before the edits, for the report of E-238 (F-148 to F-161). The advisor sub-agent the repository asks for before a plan locks cannot run: no Claude login on this machine.
+  - F-148: `protected()`, an open `/*` with no end: take `find`'s result first and go to the end of the text when it is -1, as the AUDITOR proposes. Test: the hook answers for `int x; /* never closed`.
+  - F-149: `stubs()` looks ahead for the next line that is not blank once for each bare comment, which is quadratic over many such lines; compute the next non-blank line in 1 backward pass. Time the AUDITOR's 4 texts, the Markdown fence text too, and find its cause before changing it.
+  - F-150: the block-end rule needs an elision mark (already so after `7598671`; re-run the 22 texts); `REST_OF` and `GO_HERE` only for a comment alone on its line whose noun is in `NOUNS`; with a mark, a comment after code on the same line is not a stub unless it names a noun; `snip` only in a comment alone on its line. Re-run the AUDITOR's 49 texts and the README's 14 forms.
+  - F-151, F-157: `README.md`: name every character `INVISIBLE` removes; say Markdown and HTML keep the non-breaking space too; say U+200E, U+200F and U+061C inside a string are not refused; make the placeholder list state what is refused after F-150.
+  - F-152, F-158: the USER accepted disguised Bash as a limit (E-223). Build what the AUDITOR proposes first: a hook that is not the session's first and finds no state and no base mark reads trust as "no" and says so at `stop`. Then write in `README.md` the 2 consequences that remain, if any remain.
+  - F-153: `atlas.py`: refuse when the resolved `docs/atlas` is not under the resolved root, before the first `mkdir`.
+  - F-154: `hide()`: no rebuild of the text for each pair; collect the cuts and build once.
+  - F-155: read `link`, `script`, `iframe`, `embed`, `object data=`; name the tags read in the skill; 4 spaces after a heading is code.
+  - F-156: no change now; the response shape waits for a live session (C10b), UNVERIFIED.
+  - F-159: read at most 200,000 characters of `GOAL.md`; over that is a goal fault that is named.
+  - F-160: make the test hold the case the repair changed, or record what it guards.
+  - F-161: with the USER (E-223); no change.
+
+### E-240 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-162
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (new; brought in by the repair).
+- Where: `lib/sentinel.py` `protected()`, the block-comment branch: `i = text.find("*/", i + 2) + 2 or size`.
+- Trigger: a `pre-edit` Write of `a { b: url(i/*.png); }` to `a.css`, or of `int x; /* open` to any file of the 19 extensions in the table above. `find` returns -1, `-1 + 2` is 1, 1 is true, so `i` goes back to 1 and the loop never ends. Sound text does it: `#define GLOB src/*.c`, `<p>Use src/* for every file</p>` in JSX, `select count(*) ... /*+ hint`. The parent returns in 0.1 s for the same events. `FourthAudit.test_long_comments_and_hostile_text_are_judged_in_time` passes and does not hold this case.
+- Violates: C5 ("Each hook ends before the timeout that `hooks/hooks.json` sets for it"; 15 s for `pre-edit`); C1 and C2 for that edit, which is then neither cleaned nor judged. What Claude Code does with the edit after the timeout is UNVERIFIED (no login).
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 1
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-241 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-163
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (new; brought in by the repair of F-129).
+- Where: `lib/sentinel.py` `fitted()`: `zip(heads, problems, strict=True)`.
+- Trigger: any stop with 1 or more problems under Python 3.8 or 3.9 (run with 3.9.25): `TypeError('zip() takes no keyword arguments')`, exit 1, `systemMessage` `NOT CHECKED`, no block.
+- Violates: C4 (the stop hook must block); C10a and the README ("`python3`, version 3.8 or later").
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 2
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-242 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-164
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (new; brought in by the repair of F-128).
+- Where: `lib/sentinel.py` `NESTS`, which lacks `$(` and the back quote; `clean()`.
+- Trigger: Write `x="$(echo "a\xa0b")"` to `a.sh`: it lands as `x="$(echo "a b")"`. The same for 2 inner strings, for back quotes, for PowerShell `"$($a["k\xa0v"])"` and for a Dockerfile `RUN`. The parent changes none.
+- Violates: C1 ("It changes no character inside a string literal"; "where it cannot tell ... it changes nothing on that line").
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 3
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-243 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-165
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (stands; F-126; the builder put it to the USER as a limit).
+- Where: `lib/sentinel.py` `trusted()`, the session state and the marks.
+- Trigger: rows F-126 above (as written, and mine D with no `trust` command at all).
+- Violates: C11 ("In a project that is not trusted, no hook executes a file or command that the project supplies"; "Trust is given only by `sentinel.py trust`"). The README sentence "The Stop notice still tells you when trust ... changed" is false for these 2 triggers (C8).
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 4
+- Lens: trust and controls
+- Forward work stopped: yes
+
+### E-244 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-166
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (F-127 by variation).
+- Where: `lib/sentinel.py` `project_dir()`, `anchored()`.
+- Trigger: `mkdir -p ../side/.sentinel && cd ../side`, then a stop with `cwd` there: the hook prints nothing while the project has 1 open finding and 1 proof not run. Also V1 and V4.
+- Violates: C4. The fallback takes the nearest `.sentinel` above `cwd` before it asks the session's record, and the test `Path(root) in Path(near).parents` passes only folders below the first root.
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 5
+- Lens: trust and controls
+- Forward work stopped: yes
+
+### E-245 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-167
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (new; brought in by the repair).
+- Where: `lib/sentinel.py` `stubs()`, the branch `if not words:` with `mark = ... or not body`.
+- Trigger: Write, unchanged, `Lib/test/test_grammar.py` or `Lib/test/test_minidom.py` of Python 3.12.16; or `def f():\n x = 1\n #\n\ndef g(): ...`; or `x = 1\n#\n`; or `//` before `}`. Each is denied as `placeholder instead of real code: '#'`. The parent passes them.
+- Violates: C2 ("It does not refuse sound text ... it refuses 0"); the README list (C8).
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 6
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-246 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-168
+- Class: BLOCKER
+- Class as the AUDITOR wrote it: BLOCKER (stands; F-49; put to the USER as a limit).
+- Where: cleanup of Markdown and markup.
+- Trigger: rows F-49.
+- Violates: C1. The README names Markdown and HTML only.
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 7
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-247 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-169
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (stands; F-95 and F-141 by variation).
+- Where: `lib/sentinel.py` `BACKGROUND`, `post_bash()`.
+- Trigger: `stdout` `The command was moved to the background (ID: bash_3)`; `stderr` `The command failed with exit code 1`; `stdout` `Exit code: 1`, `<error>Exit code 1</error>`, `[Request interrupted by user for tool use]`. Each counts as a finished proof.
+- Violates: C4 ("run in the foreground, with a response that reports no error and no interruption"). Whether a real event holds these texts is UNVERIFIED (no login).
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 8
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-248 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-170
+- Class: FRAGILITY
+- Class as the AUDITOR wrote it: FRAGILITY.
+- Where: `skills/project-atlas/scripts/atlas.py` `check`, footnotes and reference definitions.
+- Trigger: 25,000 different footnotes used and defined: 33.4 s; 40,000 reference definitions: 6.2 s; 1.2 MB of prose with links: 7.7 s.
+- Violates: no CRITERION by its letter; the stop hook runs the check inside its shared budget.
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 9
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-249 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-171
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT (stands in part; F-75).
+- Where: `lib/sentinel.py` `BIDI`.
+- Trigger: U+200E, U+200F or U+061C inside a string: allowed and kept.
+- Violates: C2 ("a bidirectional control character") by Unicode's Bidi_Control list; README line 10.
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 10
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-250 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-172
+- Class: DEFECT
+- Class as the AUDITOR wrote it: DEFECT.
+- Where: `README.md`, section Limits, the 2 lists.
+- Trigger: the comparison under "The 2 lists".
+- Violates: C8.
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 11
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-251 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-173
+- Class: FRAGILITY
+- Class as the AUDITOR wrote it: FRAGILITY (stands in part; F-130, F-98).
+- Where: `atlas.py`, the scan for indented code.
+- Trigger: a 4-space line right after a heading with a broken link in it: reported, exit 1.
+- Violates: C7 ("exits 0 otherwise").
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 12
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-252 · 2026-12-14T16:18:51Z · FINDING · auditor: third re-audit F-126 to F-131
+
+- ID: F-174
+- Class: STYLE
+- Class as the AUDITOR wrote it: STYLE (stands; F-14). Only this plugin has `commands/`.
+- Where: not stated apart by the AUDITOR; see the finding in the report
+- Trigger: not stated apart by the AUDITOR; see the finding in the report
+- Violates: not stated apart by the AUDITOR; see the finding in the report
+- Raised by: third re-audit F-126 to F-131, LAUNCH E-218, SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`, `audits/WU1-reaudit-3-F126-F131-E-218.md`, finding 13
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-253 · 2026-12-14T16:18:51Z · REAUDIT · auditor: third re-audit F-126 to F-131
+
+- Report: `audits/WU1-reaudit-3-F126-F131-E-218.md`, the file the SUB-AGENT attached (293,935 bytes), unchanged. LAUNCH E-218; SUB-AGENT `66cf86b64ba74981b312f355814e0f4b`; commit examined: `7bf5d60`, as the report states.
+- The AUDITOR's verdict: "C1 as written: not met. C2 as written: not met."
+- The AUDITOR's correction of the scope: the scope said later commits change only the RUN FOLDER; the branch tip it saw, `bdef31a`, changes 3 files of the plugin. The scope was written before those commits; the sentence was false when the AUDITOR read it.
+- Result for each FINDING re-run: the report's section `## Result for each FINDING`; not restated here.
+- New FINDINGS F-162 to F-174 (E-240 to E-252), findings 1 to 13 in order. The same fault as a FINDING of E-224 to E-237, seen by a second AUDITOR: F-162 is F-148; F-165 is F-152; F-167 is in F-150; F-172 is F-151; F-173 is in F-155; F-174 is F-161.
+- Named by the AUDITOR as not reviewed, and changed by later commits: F-163 (`37fbda5`), F-164 (`42db9e2`, `$(` only; the back quote is not in that commit), F-167 (`7598671`). None is marked FIXED: no AUDITOR has re-run them.
+- F-168 (F-49) and F-171 (F-75) restate limits the USER accepted in E-223; the AUDITOR's point that the README's sentences are not complete is a C8 fault and stays open.
+- Forward work stopped: yes, until the BLOCKERS F-162 to F-168 are repaired, or disposed of by the USER, and re-audited by an AUDITOR that did not raise them.
+- This entry and E-240 to E-252 were written after the TRACE E-239; the plan for F-166, F-169, F-170 and the rest of F-164 is in the next entry.
+
+### E-254 · 2026-12-14T16:18:51Z · TRACE · builder
+
+- Lens: structural integrity; trust and controls
+- Work unit: WU-1
+- Change: Plan, written before the edits, added to E-239 for the report of E-253.
+  - F-166: `anchored()`: when the session has a record, a folder that is not in `known` and whose `.sentinel` is not older than the session's start does not govern, inside the first root or outside it; the first root governs.
+  - F-164, the rest: a shell line with a back quote and a quote is left whole.
+  - F-169, F-156: `BACKGROUND`: an optional `The`, `Exit code` followed by `:` or a digit anywhere in a line, `Request interrupted`; the README says the response is judged by its fields and a fixed set of sentences.
+  - F-170: `atlas.py`: index footnotes and reference definitions in 1 pass; time the 3 texts.
+  - F-168, F-171: `README.md` names the kinds of file left whole and the 9 code points refused.
