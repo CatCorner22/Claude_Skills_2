@@ -3187,3 +3187,11 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
   - F-223: `README.md` says the goal is loaded in a trusted project, and otherwise Claude is pointed to the file.
   - F-225: at Stop, when a file that looks like a test (`test_*.py`, `*_test.py`, `*_test.go`, `*.test.*`, `*.spec.*`, or under `tests/`, `test/`, `__tests__/`, `spec/`) changed in the session, the stop hook's output names it in a `systemMessage` to the USER, as the proof-file notice does; it does not block (the USER asked not to wait on Claude). `README.md` states: "A passing proof does not show that the tests still test the goal."
   - F-222: no change; `# ...` is a refused form that `README.md` lists. Proposed to the USER as a KNOWN LIMIT with F-208, F-209, F-217.
+
+### E-286 · 2026-12-14T19:45:12Z · DECISION · USER
+
+- The USER's words, word for word (2026-12-14 14:45 EST): "I approve". They answer the orchestrator's request to accept 3 KNOWN LIMITS.
+- Accepted, each to be stated in `README.md`:
+  - F-208, F-209 · pattern-based placeholder detection lets some model-style stubs through (for example `# TODO: implement the rest` after partial code, and a stand-in `return None` after "other methods go here"). Status: OVERRULED by the USER as a KNOWN LIMIT.
+  - F-217 · a link inside inline `$...$` math is checked as a link; only `$$` blocks count as math. Status: OVERRULED by the USER as a KNOWN LIMIT.
+  - F-222 · a bare `# ...` comment is refused as a placeholder, even where it was meant as an ellipsis. Status: OVERRULED by the USER as a KNOWN LIMIT.
