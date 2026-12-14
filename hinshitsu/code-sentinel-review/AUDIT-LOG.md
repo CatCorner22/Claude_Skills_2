@@ -2922,3 +2922,14 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 ### E-257 · 2026-12-14T16:38:20Z · LAUNCH · orchestrator
 
 - SUB-AGENT identifiers for LAUNCH E-256: F-148 to F-161, `a31a6e24eade4a59b3194a3aa6458223`; F-162 to F-174, `739e8737fe554840ae1bf9274d3664c6`.
+
+### E-258 · 2026-12-14T16:46:45Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- Change: commit `fac9d9a`, for 3 points of the automated review of `18bfbc4`. This trace was written after the edits, not before them.
+  - `protected()`: a `/*` with no `*/` after it is not a comment, so a string after `url(i/*.png)` or JSX text `src/*.js` is still protected. The repair of F-148 in `5acb026` treated the rest of the text as comment and cleanup then changed such strings (C1).
+  - `BACKGROUND`: `Exit code N` counts only when the line holds nothing else; `Exit code: 1 (expected)` printed by a passing test is not a failure.
+  - Not changed: a `.sentinel/` in a git worktree made beside the project during the session does not govern (the repair of F-166). `README.md` now states it as a limit.
+- Evidence: the 2 new tests fail on `18bfbc4`'s `lib/sentinel.py` ("FAILED (failures=1)" each); with the change "Ran 281 tests ... OK"; `ruff check`, `atlas.py check`, `claude plugin validate`, `validate.sh`, catalog diff: clean, run once.
+- The AUDITORS of LAUNCH E-256 examine `5acb026`, not this commit.
