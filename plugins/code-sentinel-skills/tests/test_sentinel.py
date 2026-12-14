@@ -308,6 +308,12 @@ class Trust(Project):
         self.write("a.py", "x = 1\n")
         self.assertIn("proof not run", self.hook("stop")["reason"])
         self.assertFalse(seen.exists())
+        mind = self.cwd / "docs" / "atlas" / "MINDMAP.md"
+        whole = mind.read_text()
+        mind.write_text(whole.replace("<!-- atlas:begin mindmap -->", ""))  # a map with no block to fill
+        self.assertIn("missing `<!-- atlas:begin mindmap -->` block", self.hook("stop")["reason"])
+        self.assertFalse(seen.exists())
+        mind.write_text(whole)
         self.cli("trust", str(self.cwd))
         self.hook("stop")
         self.assertIn("-c core.fsmonitor=false", seen.read_text())
