@@ -3216,3 +3216,30 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Commit under review: 4ee0477fdf9da53d6b18ed37a1a0556bd75d3fdc
 - SUB-AGENT identifier: 7e983f22eb5d4a1584cc1255b34b40f3
 - Report: `audits/WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-290 · 2026-12-14T20:17:18Z · AUDIT · orchestrator
+
+- Review comments of the Cursor Security Reviewer on PR #69 (commit `1f6928c`; comment IDs 4919069325, 4919069334, 4919069350, 4919069356; the first 3 repeat comments 4918282714, 4918282727, 4918282742). Read in full on GitHub with `gh api repos/CatCorner22/Claude_Skills_2/pulls/comments/<id>`.
+- New FINDINGS (role: outside reviewer; source above):
+  - F-226 · BLOCKER · `lib/sentinel.py` `hard_violations()`, `SECRETS` loop · a key split by U+200B does not match; cleanup removes U+200B and the key lands in the file · C2. Comment 4919069356.
+  - F-227 · DEFECT · `lib/sentinel.py` `format_files()` from `stop()` · in a trusted project, a file Claude wrote at an absolute path outside the project is formatted at Stop · C11. Comment 4919069334.
+  - F-228 · DEFECT · `lib/sentinel.py` `project_dir()` · another user's `/tmp/.sentinel/` governs a checkout under `/tmp` that has none; after trust its `verify:` lines run as this user · C11, C12. Comment 4919069350.
+  - F-229 · FRAGILITY · `pre_bash()` and the trust record · a helper script that writes the trust record without naming it is not prompted; the next session runs the proofs · C11. Comment 4919069325. This is the limit the USER accepted in E-223 (Bash that hides its words or changes the plugin's own state); `README.md` section Limits states it. No change.
+- Forward work: F-226 to F-228 go to the builder now; the eighth re-audit (E-289) examines `4ee0477`, so these repairs need their own re-audit.
+
+### E-291 · 2026-12-14T20:17:18Z · TRACE · builder
+
+Plan: Fix F-226 in plugins/code-sentinel-skills/lib/sentinel.py by scanning original and GONE-stripped text, mapping squeezed offsets to original offsets, and deduplicating; add NinthAudit tests for split AWS keys in Python code and comments. Fix F-227 so format_files runs only on realpaths inside the project; fix F-228 so project_dir skips foreign-owned .sentinel ancestors where os.getuid exists; add both NinthAudit regressions and make EighthAudit inherit directly from Project if its tests still pass. Update plugins/code-sentinel-skills/README.md with the three protections and bump plugins/code-sentinel-skills/.claude-plugin/plugin.json to 0.6.9. Prove the three tests fail against 7e9f544, run the requested E-290 suite, Ruff, Atlas, and repository checks, then explicit-stage, commit, fetch, inspect the remote tip separately, and push separately.
+
+### E-292 · 2026-12-14T20:34:01Z · AUDIT · orchestrator
+
+- Report of SUB-AGENT `7e983f22eb5d4a1584cc1255b34b40f3` (LAUNCH E-289), saved as attached: `audits/WU1-reaudit-8-F210-F225-E-289.md`. Commit examined: `4ee0477`.
+- Result, from its table "Result for each FINDING": F-213 REPRODUCES in part; F-210 to F-212, F-214 to F-216, F-218 to F-221, F-223 to F-225 and the 3 faults of E-287 DO NOT REPRODUCE. Its C9 runs: suite 2 times, 380 tests OK; the other 5 commands exit 0 both times.
+- New FINDINGS (role: re-auditor; report path above; its Findings 1 to 6):
+  - F-230 · BLOCKER · `clean()`, `same_meaning()` · a Python file too large for the parser keeps its trailing spaces and tabs (F-213 in part) · C1.
+  - F-231 · BLOCKER · Hangul branch of `hard_violations()` · a JSX or TSX text child with U+3164 or U+115F is refused · C2.
+  - F-232 · BLOCKER · `protected()` final line guard, `plain()` · `guard(begin, end, 2)` overwrites string masking for the whole line; a filler in a regex, or in a real string followed by a regex on the same line, is refused · C2, C8. Brought in by `4ee0477`.
+  - F-233 · BLOCKER · `clean()` CR handling · a lone carriage return outside a string is kept · C1.
+  - F-234 · BLOCKER · `atlas.py` `scan()` · a link through a missing folder and `..` to an existing file passes `check` and `refresh` · C7.
+  - F-235 · BLOCKER (test coverage) · `tests/test_sentinel.py` · the text repairs of F-216, F-218, F-219, F-223 and E-287 fault 3 have no test that fails at the parent · C9.
+- The USER, asked whether to accept F-230 and F-233 as KNOWN LIMITS, chose, word for word: "Go, but fix both limits too". The USER also lifted the pause on pushes in the same answer. All 6 go to the builder.

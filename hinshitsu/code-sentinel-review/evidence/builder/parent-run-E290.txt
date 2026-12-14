@@ -1,0 +1,47 @@
+E-290 regression tests against parent 7e9f544
+
+=== NinthAudit.test_secret_split_by_zero_width_space_is_denied: FAIL (expected); exit=1 ===
+F
+======================================================================
+FAIL: test_secret_split_by_zero_width_space_is_denied (__main__.NinthAudit.test_secret_split_by_zero_width_space_is_denied)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E290-ts2jer0f/code-sentinel-skills/tests/test_sentinel.py", line 2639, in test_secret_split_by_zero_width_space_is_denied
+    self.assertEqual(self.decision("key.py", f'key = "{secret}"\n'), "deny")
+AssertionError: None != 'deny'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.201s
+
+FAILED (failures=1)
+
+=== NinthAudit.test_stop_does_not_format_files_outside_the_project: FAIL (expected); exit=1 ===
+F
+======================================================================
+FAIL: test_stop_does_not_format_files_outside_the_project (__main__.NinthAudit.test_stop_does_not_format_files_outside_the_project)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E290-ts2jer0f/code-sentinel-skills/tests/test_sentinel.py", line 2667, in test_stop_does_not_format_files_outside_the_project
+    self.assertEqual(outside.read_bytes(), b"outside = 1\n")
+AssertionError: b'formatted = True\n' != b'outside = 1\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.533s
+
+FAILED (failures=1)
+
+=== NinthAudit.test_foreign_owned_sentinel_folder_does_not_govern: FAIL (expected); exit=1 ===
+F
+======================================================================
+FAIL: test_foreign_owned_sentinel_folder_does_not_govern (__main__.NinthAudit.test_foreign_owned_sentinel_folder_does_not_govern)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/parent-E290-ts2jer0f/code-sentinel-skills/tests/test_sentinel.py", line 2682, in test_foreign_owned_sentinel_folder_does_not_govern
+    self.assertNotEqual(sentinel.project_dir({"cwd": str(child)}), str(parent))
+AssertionError: '/tmp/tmpqj37myqf/parent' == '/tmp/tmpqj37myqf/parent'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+
