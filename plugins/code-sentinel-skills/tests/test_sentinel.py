@@ -1266,6 +1266,13 @@ class SecondAudit(Project):
         self.write("a.py", "x = 1\n")
         self.assertIsNone(self.hook("stop"))
 
+    def test_a_here_document_that_ends_indented_ends(self):
+        for key, text in (
+            ("terraform", "x = <<-EOT\n  a  \n  EOT\ny = 1  \n"),
+            ("php", "<?php\n$x = <<<EOT\n  a  \n  EOT;\n$y = 1;  \n"),
+        ):
+            self.assertEqual(whole(text, key), text.replace("1  \n", "1\n").replace("1;  \n", "1;\n"), key)
+
     def run_atlas(self, cmd):
         return subprocess.run(
             [sys.executable, str(ATLAS), cmd, str(self.cwd), "--no-git"],
