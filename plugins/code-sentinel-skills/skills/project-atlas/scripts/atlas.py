@@ -40,6 +40,7 @@ LINK_REF = re.compile(rf"(!?)\[{LABEL}\]\[([^\]\n]{{0,200}})\]")
 SPACED = re.compile(r"\]\(([^()<>\n\"']*\S[ \t]+[^()<>\n\"' \t]+\.\w{1,8})\)")
 # Bounded, so a file of `<img ` costs no more than its length.
 ATTRS = r"""(?:[^>"']|"[^"]{0,2000}"|'[^']{0,2000}'){0,200}?"""  # a `>` inside a quoted value does not end the tag
+MATH_LEAD = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?")  # what may stand before `$$`: quote and list marks
 HTML_TAG = re.compile(rf"""<(img|a|video|audio|source|track)\b({ATTRS})/?>""", re.IGNORECASE)
 ATTR = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))""")  # each attribute in turn, with its value
 SRCSET = re.compile(rf"""<(?:img|source)\b{ATTRS}(?<![\w-])srcset\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)')""", re.IGNORECASE)
@@ -331,7 +332,7 @@ def hide(text):
         pos = end + 3
     pos = 0
     while (start := text.find("$$", pos)) >= 0 and (end := text.find("$$", start + 2)) >= 0:  # display math
-        if text[text.rfind("\n", 0, start) + 1 : start].strip(" \t>"):  # `echo $$` in a sentence is not math
+        if not MATH_LEAD.fullmatch(text, text.rfind("\n", 0, start) + 1, start):  # `echo $$` in a sentence is not math
             pos = start + 2
             continue
         cuts.append((start, end + 2))

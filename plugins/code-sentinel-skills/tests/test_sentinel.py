@@ -1990,6 +1990,10 @@ class FifthAuditAtlas(ThirdAuditAtlas):
         for alt in ("two\nlines", "w" * 400):
             self.assertIn("PAGE.md", self.page(f"# Top\n\n<img alt='{alt}' src='assets/none.png'>\n"), alt[:9])
 
+    def test_math_in_a_list_item_is_not_read_for_links(self):
+        for lead in ("- ", "1. ", "> - ", "  * "):
+            self.assertNotIn("PAGE.md", self.page(f"# Top\n\n{lead}$$ f[x](y) $$\n"), lead)
+
 
 if __name__ == "__main__":
     unittest.main()
