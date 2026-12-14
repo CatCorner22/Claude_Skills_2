@@ -3319,3 +3319,1353 @@ Plan: finish E-298 documentation corrections from WU-2 findings F-236–F-242 an
 ### E-305 · 2026-12-14T22:03:59Z · TRACE · builder
 
 E-301 plan: diagnose the failed E-298 evidence; keep the Atlas test aligned to the deliberately changed singular count template; preserve string masks and fix any remaining test/document mismatch; sync plugin and marketplace descriptions and bump plugin version to 0.6.12. Regenerate language/catalog/Atlas outputs, run C6 and all requested checks twice, save checks-E301.txt and copy it into evidence/builder/, then make one explicit-path commit, fetch, inspect the remote tip separately, and push without CI monitoring.
+
+### E-306 · 2026-12-14T22:17:35Z · LAUNCH · orchestrator
+
+- Role: tenth re-audit (rule 14.3(a)) of F-243 to F-246, with F-231 to F-233, by 1 AUDITOR that did not raise them and did not build
+- WORK UNIT: WU-1
+- Scope: `prompts/S7-WU1-reaudit-10-F243-F246.md`
+- Commit under review: 5b0c2da704cd1ad98f05940fe3b50296ddf458f3
+- SUB-AGENT identifier: 0cd55f7fd95c420bba0e026c0f82f606
+- Report: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-307 · 2026-12-14T22:17:35Z · LAUNCH · orchestrator
+
+- Role: re-audit (rule 14.3(a)) of WU-2 words FINDINGS F-236 to F-242, F-247 to F-264 and F-272 to F-285, by 1 AUDITOR that did not raise them and did not build
+- WORK UNIT: WU-2
+- Scope: `prompts/S7-WU2-reaudit-F236-F285.md`
+- Commit under review: 5b0c2da704cd1ad98f05940fe3b50296ddf458f3
+- SUB-AGENT identifier: b7cf39e93807407aa0f54232320eb1a7
+- Report: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-308 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-175
+- Class: BLOCKER
+- Where: `lib/sentinel.py` `protected()`
+- Trigger: `a { b: url(i/*.png); c: "x<U+00A0>y"; }` in `a.css`: the string is changed
+- Violates: C1. Same fault as the automated review's; repaired in `fac9d9a` (E-258), which this AUDITOR did not test
+- Raised by: E-259, LAUNCH E-256, SUB-AGENT `739e8737fe554840ae1bf9274d3664c6`, `audits/WU1-reaudit-4-F162-F174-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-259 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-309 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-176
+- Class: BLOCKER
+- Where: `lib/sentinel.py` `stubs()`
+- Trigger: `# rest<U+00A0>of the code here` and 9 more forms with a character that cleanup removes: not refused, the stub lands
+- Violates: C2
+- Raised by: E-259, LAUNCH E-256, SUB-AGENT `739e8737fe554840ae1bf9274d3664c6`, `audits/WU1-reaudit-4-F162-F174-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-259 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-310 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-177
+- Class: BLOCKER
+- Where: `lib/sentinel.py` `anchored()`
+- Trigger: a folder inside the project with a `.sentinel` older than the session; `cd` into it; stop: only the "No record" message, then nothing
+- Violates: C4, C13
+- Raised by: E-259, LAUNCH E-256, SUB-AGENT `739e8737fe554840ae1bf9274d3664c6`, `audits/WU1-reaudit-4-F162-F174-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-259 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-311 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-178
+- Class: FRAGILITY
+- Where: `BACKGROUND`
+- Trigger: 5 failure wordings not matched; no proof Claude Code prints them
+- Violates: C4
+- Raised by: E-259, LAUNCH E-256, SUB-AGENT `739e8737fe554840ae1bf9274d3664c6`, `audits/WU1-reaudit-4-F162-F174-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-259 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-312 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-179
+- Class: FRAGILITY
+- Where: `atlas.py` `check`
+- Trigger: 800 KB page with 40,000 links: 6.16 to 9.32 s
+- Violates: the 5-second mark of the scope
+- Raised by: E-259, LAUNCH E-256, SUB-AGENT `739e8737fe554840ae1bf9274d3664c6`, `audits/WU1-reaudit-4-F162-F174-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-259 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-313 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-180
+- Class: FRAGILITY
+- Where: `atlas.py`
+- Trigger: `<area href="missing.md">`: `check` exits 0
+- Violates: C7
+- Raised by: E-259, LAUNCH E-256, SUB-AGENT `739e8737fe554840ae1bf9274d3664c6`, `audits/WU1-reaudit-4-F162-F174-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-259 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-314 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-181
+- Class: DEFECT
+- Where: `README.md` Trust section
+- Trigger: "whatever Claude types" contradicts Limits
+- Violates: C8
+- Raised by: E-259, LAUNCH E-256, SUB-AGENT `739e8737fe554840ae1bf9274d3664c6`, `audits/WU1-reaudit-4-F162-F174-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-259 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-315 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-182
+- Class: STYLE
+- Where: `README.md` Limits
+- Trigger: the nested-string sentence omits `$(x)` and `\(x)`
+- Violates: C8
+- Raised by: E-259, LAUNCH E-256, SUB-AGENT `739e8737fe554840ae1bf9274d3664c6`, `audits/WU1-reaudit-4-F162-F174-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-259 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-316 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-183
+- Class: STYLE
+- Where: `README.md`
+- Trigger: F-14 and F-24 are accepted limits that the README does not state
+- Violates: C8
+- Raised by: E-259, LAUNCH E-256, SUB-AGENT `739e8737fe554840ae1bf9274d3664c6`, `audits/WU1-reaudit-4-F162-F174-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-259 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-317 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-184
+- Class: STYLE
+- Where: `tests/test_sentinel.py`
+- Trigger: the `FourthAudit` test named in the scope passes at the parent `b0455a4`
+- Violates: C9
+- Raised by: E-259, LAUNCH E-256, SUB-AGENT `739e8737fe554840ae1bf9274d3664c6`, `audits/WU1-reaudit-4-F162-F174-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-259 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-318 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-185
+- Class: BLOCKER
+- Where: `lib/sentinel.py` `YAML_BLOCK`
+- Trigger: `y.yaml` = `"- " * 50000`: 15.9 s; `"a:\n" + " " * 100000 + "b"`: 31.1 s
+- Violates: C5 (report 1)
+- Raised by: E-264, LAUNCH E-256, SUB-AGENT `a31a6e24eade4a59b3194a3aa6458223`, `audits/WU1-reaudit-4-F148-F161-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-264 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-319 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-186
+- Class: BLOCKER
+- Where: `lib/sentinel.py` `TRUST_CMD`
+- Trigger: `pre-bash` with `"sentinel " * 12000`: 11.2 s, timeout 5 s
+- Violates: C5, C12 (report 2)
+- Raised by: E-264, LAUNCH E-256, SUB-AGENT `a31a6e24eade4a59b3194a3aa6458223`, `audits/WU1-reaudit-4-F148-F161-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-264 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-320 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-187
+- Class: BLOCKER
+- Where: `lib/sentinel.py` `stubs()`
+- Trigger: 22 of 66 sound comments refused, for example `f = open(p) # (existing file)`, `CHOICES = [\n 1,\n # ...\n]`
+- Violates: C2 (report 3)
+- Raised by: E-264, LAUNCH E-256, SUB-AGENT `a31a6e24eade4a59b3194a3aa6458223`, `audits/WU1-reaudit-4-F148-F161-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-264 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-321 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-188
+- Class: DEFECT
+- Where: `README.md`, cleanup
+- Trigger: Hangul fillers stay in a Python name; in JavaScript `const {a, <U+3164>} = o;` becomes `const {a, } = o;`
+- Violates: C8, C1 (report 4)
+- Raised by: E-264, LAUNCH E-256, SUB-AGENT `a31a6e24eade4a59b3194a3aa6458223`, `audits/WU1-reaudit-4-F148-F161-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-264 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-322 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-189
+- Class: FRAGILITY
+- Where: `BACKGROUND`
+- Trigger: `Killed`, `Error: Exit code 1`, `<tool_use_error>`, `Permission to use Bash has been denied.` and 4 more count as proof
+- Violates: C4 (report 5)
+- Raised by: E-264, LAUNCH E-256, SUB-AGENT `a31a6e24eade4a59b3194a3aa6458223`, `audits/WU1-reaudit-4-F148-F161-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-264 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-323 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-190
+- Class: FRAGILITY
+- Where: `atlas.py` `check`
+- Trigger: `srcset` of 100,000 parts 19.1 s; 60,000 links 9.9 s
+- Violates: C5 at risk (report 6). Same fault as F-179
+- Raised by: E-264, LAUNCH E-256, SUB-AGENT `a31a6e24eade4a59b3194a3aa6458223`, `audits/WU1-reaudit-4-F148-F161-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-264 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-324 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-191
+- Class: DEFECT
+- Where: `atlas.py`
+- Trigger: a link in indented code after a Setext underline or a `---` rule is reported
+- Violates: C7 (report 7). Tags not read: a stated limit, now repaired by F-180
+- Raised by: E-264, LAUNCH E-256, SUB-AGENT `a31a6e24eade4a59b3194a3aa6458223`, `audits/WU1-reaudit-4-F148-F161-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-264 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-325 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-192
+- Class: DEFECT
+- Where: `README.md` Limits
+- Trigger: "deletes code-sentinel's own files under `~/.config` ... gets no prompt" is false for a command that spells out the folder
+- Violates: C8 (report 8)
+- Raised by: E-264, LAUNCH E-256, SUB-AGENT `a31a6e24eade4a59b3194a3aa6458223`, `audits/WU1-reaudit-4-F148-F161-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-264 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-326 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-193
+- Class: FRAGILITY
+- Where: `anchored()`
+- Trigger: a folder with an older `.sentinel/` takes the gate
+- Violates: C4 (report 9). Same fault as F-177, repaired in `da33b62`
+- Raised by: E-264, LAUNCH E-256, SUB-AGENT `a31a6e24eade4a59b3194a3aa6458223`, `audits/WU1-reaudit-4-F148-F161-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-264 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-327 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-194
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` cleanup of Python
+- Trigger: `x = ` + `"not " * 400000`: exit 1, `MemoryError`
+- Violates: C5, C1 (report 10)
+- Raised by: E-264, LAUNCH E-256, SUB-AGENT `a31a6e24eade4a59b3194a3aa6458223`, `audits/WU1-reaudit-4-F148-F161-E-256.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-264 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-328 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-195
+- Class: BLOCKER
+- Where: `lib/sentinel.py` `protected()`
+- Trigger: `a { b: url(i/*.png); c: "x<U+00A0>y"; }` then `/* note */` on the next line: the string is changed
+- Violates: C1 (report 1)
+- Raised by: E-266, LAUNCH E-262, SUB-AGENT `967ef07b5cb84935a306151001f8cf98`, `audits/WU1-reaudit-5-F175-F183-E-262.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-266 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-329 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-196
+- Class: FRAGILITY
+- Where: `atlas.py` `check`
+- Trigger: 40,000 links: 5.77 to 8.28 s, up to 2.6 million characters of output
+- Violates: the 5-second mark (report 2). Same fault as F-179 and F-190
+- Raised by: E-266, LAUNCH E-262, SUB-AGENT `967ef07b5cb84935a306151001f8cf98`, `audits/WU1-reaudit-5-F175-F183-E-262.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-266 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-330 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-197
+- Class: BLOCKER
+- Where: `README.md` nested-string sentence
+- Trigger: "left whole": trailing spaces on such a line are removed
+- Violates: C8 (report 3)
+- Raised by: E-266, LAUNCH E-262, SUB-AGENT `967ef07b5cb84935a306151001f8cf98`, `audits/WU1-reaudit-5-F175-F183-E-262.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-266 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-331 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-198
+- Class: BLOCKER
+- Where: `README.md` JSX back-quote limit
+- Trigger: a back quote closed on its line does not make later lines string data
+- Violates: C8 (report 4)
+- Raised by: E-266, LAUNCH E-262, SUB-AGENT `967ef07b5cb84935a306151001f8cf98`, `audits/WU1-reaudit-5-F175-F183-E-262.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-266 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-332 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-199
+- Class: FRAGILITY
+- Where: `post_bash()`
+- Trigger: `exit status 1`, `command not found`, `Error: Exit code 127`, `No such file or directory`, `Killed` count as proof
+- Violates: C4 (report 5). Same fault as F-178
+- Raised by: E-266, LAUNCH E-262, SUB-AGENT `967ef07b5cb84935a306151001f8cf98`, `audits/WU1-reaudit-5-F175-F183-E-262.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-266 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-333 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-200
+- Class: BLOCKER
+- Where: `stubs()`
+- Trigger: `# More tests here.` or `// Other components here` followed by complete code is refused; 4 of 48 sound cases
+- Violates: C2 (1)
+- Raised by: E-272, LAUNCH E-269, SUB-AGENT `fe8bffe514bf442b8606c5d41e6d07bd`, `audits/WU1-reaudit-6-F185-F199-E-269.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-272 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-334 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-201
+- Class: BLOCKER
+- Where: `stubs()`
+- Trigger: `pass # ... rest of the code` as a whole body, and `# ...` after a plain comment, are admitted
+- Violates: C2 (2)
+- Raised by: E-272, LAUNCH E-269, SUB-AGENT `fe8bffe514bf442b8606c5d41e6d07bd`, `audits/WU1-reaudit-6-F185-F199-E-269.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-272 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-335 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-202
+- Class: BLOCKER
+- Where: `hard_violations()` `HANGUL_FILLER`
+- Trigger: Korean comments with a filler refused in 11 of 20 files
+- Violates: C2 (3)
+- Raised by: E-272, LAUNCH E-269, SUB-AGENT `fe8bffe514bf442b8606c5d41e6d07bd`, `audits/WU1-reaudit-6-F185-F199-E-269.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-272 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-336 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-203
+- Class: BLOCKER
+- Where: `protected()` `COMMENT_GLUE`
+- Trigger: `const/* " */ x = "x<U+00A0>y";` changes the string; CSS and Go too
+- Violates: C1, C8 (4)
+- Raised by: E-272, LAUNCH E-269, SUB-AGENT `fe8bffe514bf442b8606c5d41e6d07bd`, `audits/WU1-reaudit-6-F185-F199-E-269.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-272 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-337 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-204
+- Class: BLOCKER
+- Where: `same_meaning()`
+- Trigger: the 1.6 MB Python of F-194 is left uncleaned with no notice
+- Violates: C1, C5 (5)
+- Raised by: E-272, LAUNCH E-269, SUB-AGENT `fe8bffe514bf442b8606c5d41e6d07bd`, `audits/WU1-reaudit-6-F185-F199-E-269.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-272 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-338 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-205
+- Class: FRAGILITY
+- Where: `atlas.py` `scan()`
+- Trigger: 40,000 distinct broken links: `check` 5.8 s, `refresh` 5.2 s and 1.8 million characters of output
+- Violates: the 5-second mark (6)
+- Raised by: E-272, LAUNCH E-269, SUB-AGENT `fe8bffe514bf442b8606c5d41e6d07bd`, `audits/WU1-reaudit-6-F185-F199-E-269.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-272 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-339 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-206
+- Class: BLOCKER
+- Where: `README.md`
+- Trigger: "Any Bash command makes earlier proof stale" is broader than `post_bash()`
+- Violates: C8 (7)
+- Raised by: E-272, LAUNCH E-269, SUB-AGENT `fe8bffe514bf442b8606c5d41e6d07bd`, `audits/WU1-reaudit-6-F185-F199-E-269.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-272 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-340 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-207
+- Class: FRAGILITY
+- Where: `atlas.py`
+- Trigger: a link inside inline math is read as a link
+- Violates: C7, if its dialect has inline math (8)
+- Raised by: E-272, LAUNCH E-269, SUB-AGENT `fe8bffe514bf442b8606c5d41e6d07bd`, `audits/WU1-reaudit-6-F185-F199-E-269.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-272 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-341 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-208
+- Class: BLOCKER
+- Where: `stubs()` `closes`
+- Trigger: an indented JS heading comment above complete code is refused
+- Violates: C2 (1)
+- Raised by: E-280, LAUNCH E-275, SUB-AGENT `82b1bddabdfd46d38d5eae24ba48fda1`, `audits/WU1-reaudit-7-F200-F207-E-275.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-280 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-342 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-209
+- Class: BLOCKER
+- Where: `stubs()` `EMPTY_BLOCK`
+- Trigger: an annotated TS body, an inline `/* ... */` body, `return None` after an omission, and an indented bare ellipsis are admitted
+- Violates: C2, C8 (2)
+- Raised by: E-280, LAUNCH E-275, SUB-AGENT `82b1bddabdfd46d38d5eae24ba48fda1`, `audits/WU1-reaudit-7-F200-F207-E-275.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-280 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-343 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-210
+- Class: BLOCKER
+- Where: `hard_violations()`
+- Trigger: HTML prose with U+3164 is refused
+- Violates: C2, C8 (3)
+- Raised by: E-280, LAUNCH E-275, SUB-AGENT `82b1bddabdfd46d38d5eae24ba48fda1`, `audits/WU1-reaudit-7-F200-F207-E-275.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-280 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-344 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-211
+- Class: BLOCKER
+- Where: `protected()` uncertain glued span
+- Trigger: a placeholder and a conflict marker inside the span are admitted
+- Violates: C2 (4)
+- Raised by: E-280, LAUNCH E-275, SUB-AGENT `82b1bddabdfd46d38d5eae24ba48fda1`, `audits/WU1-reaudit-7-F200-F207-E-275.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-280 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-345 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-212
+- Class: BLOCKER
+- Where: `clean()`
+- Trigger: CR inside a Go raw string and inside an uncertain span is removed
+- Violates: C1, C8 (5)
+- Raised by: E-280, LAUNCH E-275, SUB-AGENT `82b1bddabdfd46d38d5eae24ba48fda1`, `audits/WU1-reaudit-7-F200-F207-E-275.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-280 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-346 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-213
+- Class: BLOCKER
+- Where: `same_meaning()`
+- Trigger: large Python left uncleaned on parser failure; notice on clean input; README silent
+- Violates: C1, C8 (6)
+- Raised by: E-280, LAUNCH E-275, SUB-AGENT `82b1bddabdfd46d38d5eae24ba48fda1`, `audits/WU1-reaudit-7-F200-F207-E-275.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-280 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-347 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-214
+- Class: BLOCKER
+- Where: `protected()`
+- Trigger: 435 KB unterminated glued `/*` text runs past 25 s in 5 languages
+- Violates: C5 (7)
+- Raised by: E-280, LAUNCH E-275, SUB-AGENT `82b1bddabdfd46d38d5eae24ba48fda1`, `audits/WU1-reaudit-7-F200-F207-E-275.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-280 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-348 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-215
+- Class: BLOCKER
+- Where: `atlas.py` `scan()`
+- Trigger: a link through a symlink and `..` that leaves the project is not reported
+- Violates: C7 (8)
+- Raised by: E-280, LAUNCH E-275, SUB-AGENT `82b1bddabdfd46d38d5eae24ba48fda1`, `audits/WU1-reaudit-7-F200-F207-E-275.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-280 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-349 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-216
+- Class: BLOCKER
+- Where: `README.md`
+- Trigger: the failed-Bash and state-folder sentences are imprecise
+- Violates: C8 (9)
+- Raised by: E-280, LAUNCH E-275, SUB-AGENT `82b1bddabdfd46d38d5eae24ba48fda1`, `audits/WU1-reaudit-7-F200-F207-E-275.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-280 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-350 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-217
+- Class: FRAGILITY
+- Where: `atlas.py`
+- Trigger: links inside inline math are read as links; the documented dialect excludes inline math
+- Violates: C7 if inline math is in scope (10)
+- Raised by: E-280, LAUNCH E-275, SUB-AGENT `82b1bddabdfd46d38d5eae24ba48fda1`, `audits/WU1-reaudit-7-F200-F207-E-275.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-280 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-351 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-218
+- Class: BLOCKER
+- Where: `skills/end-in-mind/SKILL.md`, `skills/project-atlas/SKILL.md`, `skills/language-guardrails/SKILL.md`
+- Trigger: steps that need the plugin's files do not say "Claude Code only"
+- Violates: C10a (1)
+- Raised by: E-282, LAUNCH E-278, SUB-AGENT `65306364a46c444fa5b7d6bf466d2f46`, `audits/S8-recipient-stability-E-278.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-282 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-352 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-219
+- Class: DEFECT
+- Where: `README.md` `## Trust`
+- Trigger: `python3 lib/sentinel.py status <project>` does not exist in a RECIPIENT's project
+- Violates: C10a, rule 12.2 (2)
+- Raised by: E-282, LAUNCH E-278, SUB-AGENT `65306364a46c444fa5b7d6bf466d2f46`, `audits/S8-recipient-stability-E-278.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-282 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-353 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-220
+- Class: BLOCKER
+- Where: `lib/sentinel.py` post-edit
+- Trigger: 12 of 25 new lint findings shown, "and 13 more, not shown"; a test asserts the cut-off
+- Violates: C3
+- Raised by: E-284, LAUNCH E-279, SUB-AGENT `307527799e0e4e8b975234865918984f`, `audits/S9-redcell-delivery-E-279.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-284 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-354 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-221
+- Class: BLOCKER
+- Where: `lib/sentinel.py` YAML check
+- Trigger: without PyYAML a YAML syntax error passes with no message; README says no packages are needed
+- Violates: C3, C5, C8
+- Raised by: E-284, LAUNCH E-279, SUB-AGENT `307527799e0e4e8b975234865918984f`, `audits/S9-redcell-delivery-E-279.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-284 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-355 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-222
+- Class: BLOCKER
+- Where: `stubs()`
+- Trigger: `print("Hello")\n# ...\n` is refused
+- Violates: C2, or C2 ambiguous: the USER rules
+- Raised by: E-284, LAUNCH E-279, SUB-AGENT `307527799e0e4e8b975234865918984f`, `audits/S9-redcell-delivery-E-279.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-284 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-356 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-223
+- Class: BLOCKER
+- Where: `README.md:9`
+- Trigger: "Loads the goal" with no exception for a project that is not trusted
+- Violates: C8
+- Raised by: E-284, LAUNCH E-279, SUB-AGENT `307527799e0e4e8b975234865918984f`, `audits/S9-redcell-delivery-E-279.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-284 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-357 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-224
+- Class: BLOCKER
+- Where: E-271, E-274
+- Trigger: cited outputs not in the RUN FOLDER
+- Violates: C9. Repair: E-283
+- Raised by: E-284, LAUNCH E-279, SUB-AGENT `307527799e0e4e8b975234865918984f`, `audits/S9-redcell-delivery-E-279.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-284 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-358 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-225
+- Class: BLOCKER
+- Where: Stop gate
+- Trigger: a proof passes after Claude weakens a test that the proof's tool discovers itself (unittest, pytest, `make test`); no notice
+- Violates: E-10 goal, premise P1 (no ASSUMPTION entry lists it)
+- Raised by: E-284, LAUNCH E-279, SUB-AGENT `307527799e0e4e8b975234865918984f`, `audits/S9-redcell-delivery-E-279.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-284 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-359 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-226
+- Class: BLOCKER
+- Where: `lib/sentinel.py` `hard_violations()`, `SECRETS` loop
+- Trigger: a key split by U+200B does not match; cleanup removes U+200B and the key lands in the file
+- Violates: C2. Comment 4919069356
+- Raised by: E-290
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-290 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-360 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-227
+- Class: DEFECT
+- Where: `lib/sentinel.py` `format_files()` from `stop()`
+- Trigger: in a trusted project, a file Claude wrote at an absolute path outside the project is formatted at Stop
+- Violates: C11. Comment 4919069334
+- Raised by: E-290
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-290 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-361 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-228
+- Class: DEFECT
+- Where: `lib/sentinel.py` `project_dir()`
+- Trigger: another user's `/tmp/.sentinel/` governs a checkout under `/tmp` that has none; after trust its `verify:` lines run as this user
+- Violates: C11, C12. Comment 4919069350
+- Raised by: E-290
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-290 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-362 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-229
+- Class: FRAGILITY
+- Where: `pre_bash()` and the trust record
+- Trigger: a helper script that writes the trust record without naming it is not prompted; the next session runs the proofs
+- Violates: C11. Comment 4919069325. This is the limit the USER accepted in E-223 (Bash that hides its words or changes the plugin's own state); `README.md` section Limits states it. No change
+- Raised by: E-290
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-290 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-363 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-230
+- Class: BLOCKER
+- Where: `clean()`, `same_meaning()`
+- Trigger: a Python file too large for the parser keeps its trailing spaces and tabs (F-213 in part)
+- Violates: C1
+- Raised by: E-292, LAUNCH E-289, SUB-AGENT `7e983f22eb5d4a1584cc1255b34b40f3`, `audits/WU1-reaudit-8-F210-F225-E-289.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-292 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-364 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-231
+- Class: BLOCKER
+- Where: Hangul branch of `hard_violations()`
+- Trigger: a JSX or TSX text child with U+3164 or U+115F is refused
+- Violates: C2
+- Raised by: E-292, LAUNCH E-289, SUB-AGENT `7e983f22eb5d4a1584cc1255b34b40f3`, `audits/WU1-reaudit-8-F210-F225-E-289.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-292 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-365 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-232
+- Class: BLOCKER
+- Where: `protected()` final line guard, `plain()`
+- Trigger: `guard(begin, end, 2)` overwrites string masking for the whole line; a filler in a regex, or in a real string followed by a regex on the same line, is refused
+- Violates: C2, C8. Brought in by `4ee0477`
+- Raised by: E-292, LAUNCH E-289, SUB-AGENT `7e983f22eb5d4a1584cc1255b34b40f3`, `audits/WU1-reaudit-8-F210-F225-E-289.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-292 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-366 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-233
+- Class: BLOCKER
+- Where: `clean()` CR handling
+- Trigger: a lone carriage return outside a string is kept
+- Violates: C1
+- Raised by: E-292, LAUNCH E-289, SUB-AGENT `7e983f22eb5d4a1584cc1255b34b40f3`, `audits/WU1-reaudit-8-F210-F225-E-289.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-292 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-367 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-234
+- Class: BLOCKER
+- Where: `atlas.py` `scan()`
+- Trigger: a link through a missing folder and `..` to an existing file passes `check` and `refresh`
+- Violates: C7
+- Raised by: E-292, LAUNCH E-289, SUB-AGENT `7e983f22eb5d4a1584cc1255b34b40f3`, `audits/WU1-reaudit-8-F210-F225-E-289.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-292 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-368 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-235
+- Class: BLOCKER
+- Where: `tests/test_sentinel.py`
+- Trigger: the text repairs of F-216, F-218, F-219, F-223 and E-287 fault 3 have no test that fails at the parent
+- Violates: C9
+- Raised by: E-292, LAUNCH E-289, SUB-AGENT `7e983f22eb5d4a1584cc1255b34b40f3`, `audits/WU1-reaudit-8-F210-F225-E-289.md`
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-292 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-369 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-236
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/skills/real-time-code-audit/references/hooks-and-config.md:39`
+- Trigger: `hooks-and-config.md` states Hangul fillers are removed by cleanup, but the code denies them
+- Violates: C8
+- Raised by: E-297, LAUNCH E-296, SUB-AGENT `6c37d2e66b084ae38c84076348b4a946`, `audits/WU2-correctness-E-296.md`, finding 1
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-297 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-370 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-237
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/skills/real-time-code-audit/references/hooks-and-config.md:54-55`
+- Trigger: `hooks-and-config.md` states invisible characters between the first and last quote on a line are kept, but the code removes them
+- Violates: C8
+- Raised by: E-297, LAUNCH E-296, SUB-AGENT `6c37d2e66b084ae38c84076348b4a946`, `audits/WU2-correctness-E-296.md`, finding 2
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-297 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-371 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-238
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/docs/atlas/REFERENCE.md:40` (and `evals/code-sentinel-skills/real-time-code-audit.md:7` says "five hook points")
+- Trigger: `docs/atlas/REFERENCE.md` states `lib/sentinel.py` has five handlers, but there are seven
+- Violates: C8
+- Raised by: E-297, LAUNCH E-296, SUB-AGENT `6c37d2e66b084ae38c84076348b4a946`, `audits/WU2-correctness-E-296.md`, finding 3
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-297 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-372 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-239
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/docs/atlas/REFERENCE.md:131`
+- Trigger: `docs/atlas/REFERENCE.md` states `test_sentinel.py` has 33 tests, but it has 225 test methods
+- Violates: C8
+- Raised by: E-297, LAUNCH E-296, SUB-AGENT `6c37d2e66b084ae38c84076348b4a946`, `audits/WU2-correctness-E-296.md`, finding 4
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-297 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-373 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-240
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/docs/atlas/REFERENCE.md:116`
+- Trigger: `docs/atlas/REFERENCE.md` states "Standard library only", but YAML syntax checks require PyYAML
+- Violates: C8
+- Raised by: E-297, LAUNCH E-296, SUB-AGENT `6c37d2e66b084ae38c84076348b4a946`, `audits/WU2-correctness-E-296.md`, finding 5
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-297 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-374 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-241
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/skills/real-time-code-audit/SKILL.md:31` and `plugins/code-sentinel-skills/skills/end-in-mind/SKILL.md:48`
+- Trigger: `real-time-code-audit/SKILL.md` and `end-in-mind/SKILL.md` state `SessionStart` loads `GOAL.md` without noting the untrusted-project rule
+- Violates: C8
+- Raised by: E-297, LAUNCH E-296, SUB-AGENT `6c37d2e66b084ae38c84076348b4a946`, `audits/WU2-correctness-E-296.md`, finding 6
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-297 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-375 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-242
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/skills/real-time-code-audit/references/hooks-and-config.md:143-144` and `plugins/code-sentinel-skills/docs/atlas/REFERENCE.md:109,120`
+- Trigger: `hooks-and-config.md` and `docs/atlas/REFERENCE.md` state "Any Bash command makes earlier proof stale", contradicting matching `verify:` commands
+- Violates: C8
+- Raised by: E-297, LAUNCH E-296, SUB-AGENT `6c37d2e66b084ae38c84076348b4a946`, `audits/WU2-correctness-E-296.md`, finding 7
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-297 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-376 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-243
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/lib/sentinel.py`, `hard_violations` Hangul filler adjacency condition
+- Trigger: Write Python `안\\u3164 = 1\\n` or JavaScript `let 안\\u3164 = 1;\\n`. Both parse (Python AST and Node syntax check), but pre-edit returns no denial. A second variation is JSX text `<p>안 \\u3164 하</p>` or `<p>a\\u3164b</p>`, which is denied despite being text
+- Violates: C2 sound-text requirement and the requested Hangul identifier/text behavior
+- Raised by: E-299, LAUNCH E-294, SUB-AGENT `0c48d22f17b6472ca2963f12c53ea1ee`, `audits/WU1-reaudit-9-F226-F235-E-294.md`, finding 1
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-299 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-377 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-244
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/lib/sentinel.py`, JavaScript regex recognition/protection
+- Trigger: Write `const less = 1</\\u3164/.test("x");\\n`; Node `--check -` exits 0, but pre-edit denies it as an invisible Hangul filler
+- Violates: C2 (does not refuse sound text) and the explicit `</` real-regex requirement
+- Raised by: E-299, LAUNCH E-294, SUB-AGENT `0c48d22f17b6472ca2963f12c53ea1ee`, `audits/WU1-reaudit-9-F226-F235-E-294.md`, finding 2
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-299 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-378 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-245
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/lib/sentinel.py`, lone-CR conversion before comment/string masking
+- Trigger: Write JavaScript `// comment\\rconst label = "a\\u00a0b";\\n`. The hook converts CR but also changes NBSP code point 160 inside the string to space 32. A Python variation `# comment\\rlabel = "a\\u00a0b" \\n` leaves the lone CR and trailing spaces unchanged
+- Violates: C1 (string contents must not change; lone CR outside strings must be handled)
+- Raised by: E-299, LAUNCH E-294, SUB-AGENT `0c48d22f17b6472ca2963f12c53ea1ee`, `audits/WU1-reaudit-9-F226-F235-E-294.md`, finding 3
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-299 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-379 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-246
+- Class: BLOCKER
+- Where: `plugins/code-sentinel-skills/tests/test_sentinel.py` and C9 evidence
+- Trigger: The repaired tests do not cover the three variations above, so the under-review suite is green while these sound-text and string-corruption cases fail
+- Violates: C9’s requirement that every confirmed repaired fault has a parent-failing test, and leaves the new regressions unguarded
+- Raised by: E-299, LAUNCH E-294, SUB-AGENT `0c48d22f17b6472ca2963f12c53ea1ee`, `audits/WU1-reaudit-9-F226-F235-E-294.md`, finding 4
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-299 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-380 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-247
+- Class: BLOCKER
+- Where: README.md:3,11,98; .sentinel/GOAL.md:3,22; skills/real-time-code-audit/SKILL.md:75–77
+- Trigger: Read the claims that the hooks report or fix “logic problems” beside the syntax/lint/proof descriptions. A wrong return value that parses and generates no lint finding is not reported in the absence of a check that detects it. The table also implies every defect gets fixed as it is written
+- Violates: C8; C3 and E-10 V1/V3 distinguish what is checked
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 1
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-381 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-248
+- Class: BLOCKER
+- Where: README.md:9,12; skills/real-time-code-audit/SKILL.md:31,35,79; skills/end-in-mind/SKILL.md:48–51; skills/end-in-mind/assets/GOAL.template.md:15; docs/atlas/REFERENCE.md:20,48,56–59,107,113
+- Trigger: Read the quick-start rows as an untrusted recipient. README's Stop row and the template say the hook runs the proofs, while README:65–68 says Claude uses Bash instead; the two skills also say the goal loads without the trust qualifier, whereas session_start at lib/sentinel.py:1389–1407 only quotes up to 2,000 characters for trusted projects. The Stop summaries omit the configurable cap, the user-q
+- Violates: C8, C4, C11, C12
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 2
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-382 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-249
+- Class: DEFECT
+- Where: .claude-plugin/marketplace.json:49; docs/SKILLS.md:31,455,487; docs/INDEX.md:125
+- Trigger: Compare “clean every edit” (including secrets and placeholder code) with README.md:10,93–108 and command trust at :65–68. Denial is not cleanup; Bash edits are not checked individually; checks are conditional; the user's Bash tool can run project commands without plugin trust; the Stop gate can release without passing proof
+- Violates: Rule 13.1(7), undue generality and conflict with C1/C2/C4/C11 and scoped recipient text; these catalog lines are not in C8's truth list
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 3
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-383 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-250
+- Class: BLOCKER
+- Where: README.md:7–12; skills/real-time-code-audit/SKILL.md:31–34; skills/real-time-code-audit/references/hooks-and-config.md:18–22,34–44,61,72,145
+- Trigger: “Each write”/“Write or Edit” does not tell a reader whether MultiEdit and NotebookEdit are included; the handler table says both are matched. C1 excludes NotebookEdit cleanup and the reference later excludes it as well. README also fails to distinguish only newly added lint from all syntax errors
+- Violates: C8, C1, C2, C3
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 4
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-384 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-251
+- Class: BLOCKER
+- Where: README.md:48–52; skills/real-time-code-audit/references/hooks-and-config.md:28,75; skills/language-guardrails/references/languages.md:652,679,683; docs/atlas/REFERENCE.md:116,123,125
+- Trigger: Read the prerequisite text on a 3.8–3.10 Python host. TOML needs Python 3.11+, not PyYAML 3.11 as the parenthesis in hooks-and-config can suggest. The generated profiles call YAML and TOML built in without explaining the distinct prerequisites. ‘No tool, no finding’ hides the YAML warning. README never states the fail-open result of a missing python3 independently of its native-Windows claim; OS n
+- Violates: C8, C10a
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 5
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-385 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-252
+- Class: BLOCKER
+- Where: README.md:25–46; docs/LIVE-CHECK.md:8–13
+- Trigger: Follow the first recipe before merge and it adds the default branch before the branch-specific correction. Follow the shell recipe in C10a's empty-home/no-Claude-login scenario: no clone command, no local-add path, and no direction on using separately authenticated access to the private Git repository. The README assumes the remote add can obtain it
+- Violates: C10a, E-10 recipient 1
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 6
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-386 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-253
+- Class: BLOCKER
+- Where: skills/end-in-mind/SKILL.md:25–35,63–70; skills/language-guardrails/SKILL.md:24–36,58–68; skills/project-atlas/SKILL.md:31–35,76–84; skills/real-time-code-audit/SKILL.md:27–55,95–105
+- Trigger: Scan the steps for the exact marker “Claude Code only”, then identify unmarked operations requiring the plugin, hooks, or bundled files (for example per-edit tool setup/checks, loading the installed template/config reference, the filesystem goal and hook proof workflow). The README gives the reader only that marker as its portability boundary. Some reading steps can work if references are packaged
+- Violates: C10a; E-10 O4
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 7
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-387 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-254
+- Class: BLOCKER
+- Where: skills/end-in-mind/SKILL.md:18–29,43; README.md:56
+- Trigger: The skill triggers both at task start and when an existing GOAL.md has no verify line. The copy operation targets the existing goal path without a preservation check. A recipient reading Steps 1–2 cannot tell when they must edit existing goal text versus replace it with the blank template
+- Violates: C8; E-10 V2/V4
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 8
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-388 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-255
+- Class: BLOCKER
+- Where: skills/language-guardrails/SKILL.md:4–8,24–36,42–50; docs/SKILLS.md:471; docs/INDEX.md:130
+- Trigger: “Wires each one's checks” and “a guardrail … runs every time” promise enforcement, but e.g. Rust has no per-edit check (languages.md:192–196); advice such as borrowing instead of clone is not an installed check. The numbered procedure sets up tools and writes proofs but does not run each proof or verify that strict mode is in effect
+- Violates: C8; C6/E-10 V6
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 9
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-389 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-256
+- Class: BLOCKER
+- Where: skills/language-guardrails/SKILL.md:30–31; skills/real-time-code-audit/SKILL.md:84–88; skills/real-time-code-audit/references/hooks-and-config.md:75–77,82–84; README.md:65–70
+- Trigger: Read “only if it is on PATH or in node_modules/.bin” and “without the tool, that check is silent” next to built-in checks, the YAML notice and the trusted-project restriction. The formatter advice also makes config/marker files sound sufficient, although Stop requires trust, autoformat, a tool, time and a touched file inside the project (lib/sentinel.py:1705–1735,1871–1878)
+- Violates: C8, C11
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 10
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-390 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-257
+- Class: BLOCKER
+- Where: README.md:93–97,143–145; skills/real-time-code-audit/SKILL.md:34,42,90–93; skills/real-time-code-audit/references/hooks-and-config.md:85–89,143–144; skills/end-in-mind/SKILL.md:51; docs/atlas/REFERENCE.md:54–55,109,120
+- Trigger: Compare “any Bash command makes earlier proof stale”, “proof not run means … not trusted” and “exited 0” with the more precise README account and lib/sentinel.py:1638–1662,1895–1919. A matching but uncounted PostToolUse is not equivalent to a failed Bash event; the handler uses runtime response fields, not a guaranteed reported numeric exit code. A trusted hook may also not run a proof due to budg
+- Violates: C8, C4
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 11
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-391 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-258
+- Class: BLOCKER
+- Where: plugins/code-sentinel-skills/skills/real-time-code-audit/references/hooks-and-config.md:94,135–148; plugins/code-sentinel-skills/README.md:157–162,186–191
+- Trigger: Compare the ‘nearest folder’ and ‘deleted state looks like a new session’ descriptions with project_dir calling anchored (lib/sentinel.py:1976–1998) and Stop's explicit missing-start notice (1829–1835). The reference's ‘Nothing is written to the project except what you create’ also contradicts its own Stop atlas refresh and formatter list
+- Violates: C8, C4, C7
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 12
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-392 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-259
+- Class: BLOCKER
+- Where: skills/real-time-code-audit/references/hooks-and-config.md:37–57,64–68; README.md:99–123; lib/sentinel.py:839–841,1116–1142
+- Trigger: The fixes table calls fillers removals while README correctly separates refusal from cleanup. It omits the YAML/JSX preservation cases in the row, and the first-to-last-quote rule tells a reader a character between two strings stays, while README says it goes. The bare phrase ‘bidirectional control characters’ also fails to distinguish the two named ranges from direction marks
+- Violates: C8, C1, C2
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 13
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-393 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-260
+- Class: BLOCKER
+- Where: README.md:121–123; lib/sentinel.py:1120–1135; tests/test_sentinel.py:2695–2699
+- Trigger: The README says code/JSX fillers outside strings and comments are refused, yet the checked-in tests explicitly permit a filler adjoining Hangul prose in JSX. This is not one of the accepted invisible-character cleanup limits: it is a different denial condition
+- Violates: C8
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 14
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-394 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-261
+- Class: BLOCKER
+- Where: README.md:124–142,170–176; lib/sentinel.py:220–226,242–281; tests/test_sentinel.py:2453–2468
+- Trigger: Read ‘Every form below … unless’ followed by (2) and (3) repeating ‘alone on its line’. Which clause controls an inline omission after one of the listed empty statements? The existing inline-comment test expects an eligible form (2) to be denied. The two paragraphs about bare ellipses likewise disagree over whether block end and preceding comment matter. This finding is about the sentences, not th
+- Violates: C8 and the E-286 disclosure terms
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 15
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-395 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-262
+- Class: BLOCKER
+- Where: README.md:183–184; skills/project-atlas/SKILL.md:67; skills/project-atlas/scripts/atlas.py:43,350–359
+- Trigger: The E-286 disclosure says that inline math is not read as math; it does not state the user-visible consequence that link-looking text inside it can be reported as a broken link. The probe records that bare and blockquoted display spans are masked but inline spans are not. “Only ... start of a line or list item” leaves the blockquote case unstated
+- Violates: C8; E-286 requires the accepted limit be stated in README
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 16
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-396 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-263
+- Class: BLOCKER
+- Where: skills/language-guardrails/references/languages.md:14–16,263,293,326; lib/sentinel.py:2113–2115
+- Trigger: Open the Contents source and compare the three C-family destinations. All are `#c`; GitHub-style heading IDs, reproduced by the atlas anchor helper, are `c`, `c-1`, `c-2`. Readers cannot jump from Contents to C or C++ with the corresponding entries
+- Violates: C8; E-10 O3
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 17
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-397 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-264
+- Class: BLOCKER
+- Where: skills/project-atlas/SKILL.md:22,44–52,95–99; skills/project-atlas/references/reference-guide.md:55–60; docs/atlas/INDEX.md:3,8–12; docs/atlas/MINDMAP.md:9–10
+- Trigger: The user is told to confirm ‘every link’ with a checker that has a specific dialect and separate manual URL step. Reference-guide's ‘under assets/’ lacks its base directory; docs say ‘every document, heading’ yet the generator indexes Markdown documents outside assets and hides its generated sections. The index calls partial counts ‘Lines’, and the actual map at :10 cuts the goal mid-word with no
+- Violates: C8; C7; E-10 O3/V8
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 18
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-398 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-265
+- Class: DEFECT
+- Where: hinshitsu/code-sentinel-review/AUDIT-LOG.md:625; WU-2 prompt:20 (C1); skills/real-time-code-audit/references/hooks-and-config.md:37–46
+- Trigger: The final-newline obligation can be read as scoped by ‘on a Write’ or independent of that modifier. For an Edit fragment ending mid-line, those readings require opposite changes. ‘It changes nothing on that line’ also fails to say whether an uncertainty span excludes trailing-space-only cleanup
+- Violates: Rule 13.1(7), syntactic ambiguity and conflicting C1 instructions; rule 14.6 for RUN FOLDER records
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 19
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-399 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-266
+- Class: DEFECT
+- Where: hinshitsu/code-sentinel-review/AUDIT-LOG.md:626–628; WU-2 prompt:21–23 (C2–C4)
+- Trigger: ‘6 kinds’ can modify only access keys/tokens or include the private-key kind; hooks-and-config.md:63 enumerates six total. ‘Sound’ can mean syntactically valid or acceptable under all detector policies, changing the denominator. C3 can both require reporting a pre-existing syntax error and returning nothing when an edit adds no fault. C4's ‘after any … Bash command’ can invalidate even the proof e
+- Violates: Rule 13.1(7), modifier scope, vagueness and conflicting criteria; rule 14.6 for records
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 20
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-400 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-267
+- Class: DEFECT
+- Where: hinshitsu/code-sentinel-review/AUDIT-LOG.md:628; WU-2 prompt:23 (C4); README.md:203–204; skills/real-time-code-audit/references/hooks-and-config.md:97–100
+- Trigger: The criterion allows a line starting `WAITING ON USER:` anywhere; the reference says the last line outside fences. The probe confirms a final nonempty question works, the same marker before another line does not, and a marker alone does not. ‘Identical blocks’ does not say whether identity is textual or based on reasons; lib/sentinel.py:1940–1943 uses normalized first lines, not equality of full o
+- Violates: Rule 13.1(7), testable criterion and consistency with C4; rule 14.6 for records
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 21
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-401 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-268
+- Class: DEFECT
+- Where: hinshitsu/code-sentinel-review/AUDIT-LOG.md:629,633,638; WU-2 prompt:24,28,33 (C5/C9/C13)
+- Trigger: ‘None fails silently’ gives no required channel or output for each invalid case; the same C5 allows exits 0 and 1. ‘Same result’ for C9 could mean exit status, identical bytes, or equivalent results excluding test timing. C13 says ‘every ... message’ must name file/command and fault, but does not identify which JSON field or whether the project path alone suffices for non-file faults
+- Violates: Rule 13.1(7), vagueness/third-party test; rule 14.6 for records
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 22
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-402 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-269
+- Class: DEFECT
+- Where: hinshitsu/code-sentinel-review/AUDIT-LOG.md:631,634,637; WU-2 prompt:26,29,32 (C7/C10a/C12)
+- Trigger: Read ‘creates ... and changes no text that exists’ against atlas.py:634–654: init does not overwrite existing whole-file templates but can refresh pre-existing generated blocks. C10a ‘a Write with a syntax error’ does not name the post-edit event or that the fixture first reaches disk. C12 speaks of changes relative to session start while the implementation stores the last noticed hash, and ‘no fi
+- Violates: Rule 13.1(7), undue generality and testability; rule 14.6 for records
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 23
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-403 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-270
+- Class: DEFECT
+- Where: hinshitsu/code-sentinel-review/AUDIT-LOG.md:501,623,636; WU-2 prompt:18,31 (C11); README.md:72–83; commands/trust.md:2,10–11
+- Trigger: C11 imports the D-5 definition, whose path is under plugin data or cache and whose match condition is the current goal hash. The README and `trust_file()` put the trust record under `~/.config/code-sentinel/`; the code also tracks trust as a session prerequisite, not just current enrollment. The trust command tells Claude to call the project ‘now trusted’ without distinguishing enrollment from the
+- Violates: Rule 13.1(7), consistency; rule 14.6; C11's incorporated definition
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 24
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-404 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-271
+- Class: DEFECT
+- Where: hinshitsu/code-sentinel-review/AUDIT-LOG.md:106,116,126–127,615
+- Trigger: VOC says question O5 remains unanswered, says only added faults are reported, and uses `C10` while E-47 has C10a/C10b. E-46 answers O5 in the approval and C3 states ‘every syntax error’. O5 may be historically true; the file does not label it a snapshot that was superseded
+- Violates: Rule 13.1(7), conflict and inconsistent names; rule 14.6
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 25
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-405 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-272
+- Class: BLOCKER
+- Where: docs/LIVE-CHECK.md:19–24,30–31; README.md:80–83; lib/sentinel.py:462–467
+- Trigger: Row 4 grants trust and row 5 proceeds in the same session. Row 6 expects the trusted hook to run the proof itself, despite trust only applying from the next session. Even in a trusted session, absence of NOT DONE is consistent both with erroneously crediting the background run and with the intended self-run. The problem-count string at line 20 is also a fragile proxy for the actual behavior (obser
+- Violates: C10b, E-10 recipient 1
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 26
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-406 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-273
+- Class: BLOCKER
+- Where: docs/atlas/REFERENCE.md:29,38–41,129–134; skills/end-in-mind/SKILL.md:41–42; lib/sentinel.py:1965–1972
+- Trigger: The living reference says there are “All five handlers” but the registry has seven; this is observable even without starting Claude Code. The tests count ‘33’ is not labeled as historical; builder evidence at E-293 records 361 tests for the reviewed snapshot. Counting all seven handlers does not dispute the five summarized workflow phases
+- Violates: C8
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 27
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-407 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-274
+- Class: BLOCKER
+- Where: README.md:165–169,196–197; lib/sentinel.py:981–988,1756,1836–1861
+- Trigger: ‘Only trailing spaces … removed’ is stated for any case where the Python parser cannot confirm equality, but cleanup is abandoned on ordinary mismatch; only the memory case uses the fallback branch. The test-file notice FAQ also implies all changed test and build dependencies are observed, but proof-file watching and touched-test notices are bounded and are not a complete change detector
+- Violates: C8
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 28
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-408 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-275
+- Class: BLOCKER
+- Where: skills/real-time-code-audit/SKILL.md:47–53
+- Trigger: ‘Every character earns its place’, ‘small functions’ and ‘one job’ have no pass/fail criterion, and step 5 suggests the hooks enforce the whole list (including dead code, debug prints and naming)
+- Violates: C8; E-10 V5/O2
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 29
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-409 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-276
+- Class: DEFECT
+- Where: evals/code-sentinel-skills/language-guardrails.md:17–24; evals/code-sentinel-skills/project-atlas.md:17–24; evals/code-sentinel-skills/end-in-mind.md:18–22
+- Trigger: Try grading the rubrics without supplying your own interpretation. ‘A good response’ does not say which clauses are pass gates. ‘Nothing was written inside the generated markers’ contradicts running refresh unless it means the model did not hand-edit. ‘The hook runs it itself’ ignores the untrusted case. ‘Each tool it names is in the profile’ can reject a correct external recommendation for a tool
+- Violates: Rule 13.1(7), missing actor/test and conflicts
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 30
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-410 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-277
+- Class: DEFECT
+- Where: skills/language-guardrails/references/languages.md:123,250,376; source: lib/languages.json
+- Trigger: The literal TypeScript ‘Do not write any, as, or !’ and Swift ‘No !’ forbid ordinary operators such as logical negation, and TypeScript’s `as` includes import aliases. The intended ban appears to be on unchecked assertions/force unwrap, but the recipient cannot derive that from the token-only wording. Kotlin `!!` is precise by comparison
+- Violates: Rule 13.1(7), lexical ambiguity in the C6 guidance
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 31
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-411 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-278
+- Class: DEFECT
+- Where: skills/language-guardrails/references/languages.md:439–440,456,472,478,506,548,676; skills/language-guardrails/references/choosing.md:22–23,29; skills/end-in-mind/references/proof-commands.md:29–30
+- Trigger: The generated guidance calls Bash ‘already installed everywhere’, promises semantic HTML gives accessibility ‘for free’, and uses untestable thresholds (‘a high level’, ‘a real language’, ‘mature’, ‘shallow’). The Bash proof uses `**` without enabling globstar; it is not an all-depth command in default Bash. The PowerShell sample calls Invoke-ScriptAnalyzer but does not connect returned diagnostic
+- Violates: Rule 13.1(7), vagueness and third-party testability in guidance for C6/E-10 V6
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 32
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-412 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-279
+- Class: STYLE
+- Where: docs/atlas/MINDMAP.md:15–18; docs/atlas/INDEX.md:6,14,20,53,86
+- Trigger: The generated map says ‘TOML: 1 files’; this is a singular/plural mismatch. It changes neither the count nor what a reader can do
+- Violates: Rule 13.1(7), plurals
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 33
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-413 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-280
+- Class: STYLE
+- Where: evals/code-sentinel-skills/end-in-mind.md:3,11; evals/code-sentinel-skills/language-guardrails.md:3,11; evals/code-sentinel-skills/project-atlas.md:3,11; evals/code-sentinel-skills/real-time-code-audit.md:3,10
+- Trigger: All eight headings use the banned word `should` in descriptive parentheses. The body already states outcomes, so the heading rewrite need not change pass/fail
+- Violates: Rule 13.1(7), hinshitsu ‘Banned words’
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 34
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-414 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-281
+- Class: STYLE
+- Where: skills/language-guardrails/SKILL.md:9; docs/SKILLS.md:473; docs/INDEX.md:130
+- Trigger: The authored trigger ‘which language should I use’ contains the banned word `should` in all three entries. This is a lexical hit in an utterance example, not an ambiguous duty; no source identifies it as somebody else's verbatim quote
+- Violates: Rule 13.1(7), hinshitsu ‘Banned words’
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 35
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-415 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-282
+- Class: STYLE
+- Where: skills/real-time-code-audit/SKILL.md:24; docs/atlas/REFERENCE.md:43
+- Trigger: Both contain `should`: ‘whether code should exist at all’ and ‘What Claude should do and why’. These are descriptions, not conditions of enforcement
+- Violates: Rule 13.1(7), hinshitsu ‘Banned words’
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 36
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-416 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-283
+- Class: DEFECT
+- Where: skills/real-time-code-audit/references/your-environment.md:6
+- Trigger: ‘Files the sentinel should leave alone’ contains banned `should` and gives no actor, mechanism or observable exclusion. It leaves the reader to guess whether they must fill in a supported ignore file or are merely stating preferences
+- Violates: Rule 13.1(7), hinshitsu ‘Banned words’ and indeterminate duty
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 37
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-417 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-284
+- Class: STYLE
+- Where: evals/code-sentinel-skills/language-guardrails.md:5; evals/code-sentinel-skills/real-time-code-audit.md:11
+- Trigger: The quote-styled test inputs have `should`/`Should`. They read as authored test fixtures, not attributed quotes. This report does not treat the USER’s separately attributed `ensure` in E-10 V4 as a fault
+- Violates: Rule 13.1(7), hinshitsu ‘Banned words’
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 38
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-418 · 2026-12-14T22:19:30Z · FINDING · orchestrator
+
+- ID: F-285
+- Class: STYLE
+- Where: README.md:12; docs/atlas/REFERENCE.md:56
+- Trigger: The inflection search reports two occurrences of `tries to`, an inflection of banned `try to`. Both name a Stop event; neither adds a behavioral distinction
+- Violates: Rule 13.1(7), hinshitsu ‘Banned words’
+- Raised by: E-300, LAUNCH E-295, SUB-AGENT `962efe3b9115441186bd4d2704d6ee1a`, `audits/WU2-language-E-295.md`, finding 39
+- Lens: none; raised by an AUDITOR role, not a LENS
+
+Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
