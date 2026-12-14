@@ -2489,3 +2489,9 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Evidence (run by the builder): `python3 tests/test_sentinel.py` under Python 3.12.16: "Ran 230 tests ... OK"; under Python 3.9.25: "Ran 230 tests ... OK (skipped=4)". Python 3.8 is not on this machine: the 3.8 claim rests on the test that parses both files with `feature_version=(3, 8)`, and is otherwise UNVERIFIED.
 - These commits come after the commit the AUDITORS of E-218 examine (`7bf5d60`); they are not yet examined by an AUDITOR.
 - Second run of the 6 repository checks at `bae25f6` (C9): each exited 0, as the first run in E-217.
+
+### E-221 · 2026-12-14T15:39:58Z · TRACE · builder
+
+- Change: 3 atlas faults that the automated review of commit `bdef31a` named, each confirmed by a failing test at `bdef31a` (3 of 3 FAIL there), each in its own commit: an empty `href` ended the check with an error; a tag whose value was long or spanned lines was skipped; `$$` after a list mark was not read as math. A fourth commit reworks `b9ec366` of E-220: an HTML id is now matched by case, as a browser does, and a heading fragment without case.
+- Evidence (run by the builder): `python3 tests/test_sentinel.py`: "Ran 233 tests ... OK"; `ruff check`: "All checks passed!"; atlas check, plugin validate, `validate.sh` and `gen-catalog.py` each exit 0 with `docs/` unchanged.
+- Not yet examined by an AUDITOR.
