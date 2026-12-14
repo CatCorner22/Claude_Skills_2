@@ -3118,3 +3118,36 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Role: RED CELL, full attack before delivery (section 6). Scope: `prompts/S9-redcell-delivery.md`. Commit `864507c`.
 - SUB-AGENT identifier for LAUNCH E-278: `65306364a46c444fa5b7d6bf466d2f46`.
 - SUB-AGENT identifier for LAUNCH E-279: `307527799e0e4e8b975234865918984f`.
+
+### E-280 · 2026-12-14T19:22:34Z · AUDIT · orchestrator
+
+- Report of SUB-AGENT `82b1bddabdfd46d38d5eae24ba48fda1` (LAUNCH E-275), saved as received without its attachment lines: `audits/WU1-reaudit-7-F200-F207-E-275.md`. Commit audited: `864507c`. Evidence archive: attachment `reaudit7-evidence.tar.gz` of that session.
+- By its table: F-205 does not reproduce by the trigger or a variation: FIXED. F-200, F-201, F-202, F-203, F-204, F-206 do not reproduce as written and reproduce by a variation; each continues as a new FINDING below. F-207 reproduces; it continues as F-217.
+- C9: 10 of the 11 changed tests fail at the parent `ac06ad4`; `SeventhAuditAtlas.test_dotdot_and_existing_symlinks_outside_the_project_still_fail` passes there, as E-273 stated. Suite: 334 tests OK 3 times, 1 of them beside a second copy.
+- Corpus: 0 of 76 sound files refused; 16 of 47 placeholders admitted.
+- New FINDINGS (role: re-audit AUDITOR; report path above; numbers are the report's):
+  - F-208 · BLOCKER · `stubs()` `closes` · an indented JS heading comment above complete code is refused · C2 (1).
+  - F-209 · BLOCKER · `stubs()` `EMPTY_BLOCK` · an annotated TS body, an inline `/* ... */` body, `return None` after an omission, and an indented bare ellipsis are admitted · C2, C8 (2).
+  - F-210 · BLOCKER · `hard_violations()` · HTML prose with U+3164 is refused · C2, C8 (3).
+  - F-211 · BLOCKER · `protected()` uncertain glued span · a placeholder and a conflict marker inside the span are admitted · C2 (4).
+  - F-212 · BLOCKER · `clean()` · CR inside a Go raw string and inside an uncertain span is removed · C1, C8 (5).
+  - F-213 · BLOCKER · `same_meaning()` · large Python left uncleaned on parser failure; notice on clean input; README silent · C1, C8 (6).
+  - F-214 · BLOCKER · `protected()` · 435 KB unterminated glued `/*` text runs past 25 s in 5 languages · C5 (7).
+  - F-215 · BLOCKER · `atlas.py` `scan()` · a link through a symlink and `..` that leaves the project is not reported · C7 (8).
+  - F-216 · BLOCKER · `README.md` · the failed-Bash and state-folder sentences are imprecise · C8 (9).
+  - F-217 · FRAGILITY · `atlas.py` · links inside inline math are read as links; the documented dialect excludes inline math · C7 if inline math is in scope (10).
+
+### E-281 · 2026-12-14T19:23:06Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- Plan, written before the edits (code parent `864507c`):
+  - F-214: the glued `/*` branch of `protected()` remembers where the next `*/` is, or that there is none, and does not search the rest of the text again at each opener.
+  - F-215: `atlas.py` resolves each relative target with `os.path.realpath` (cached per target) before the containment and existence checks, so a symlink followed by `..` is judged where the file system puts it.
+  - F-212: `clean()` removes a carriage return only where the protection mask allows it; a CR inside a string or an uncertain span stays.
+  - F-211: the mask marks an uncertain glued span apart from a string; the conflict-marker and placeholder checks read such a span as text, and only cleanup leaves it as written.
+  - F-210: a Hangul filler is not refused in a file whose profile keeps invisible characters (Markdown, HTML, YAML).
+  - F-213: when cleanup changes nothing, Python is not parsed again and no notice is given. `README.md` states that a Python file the parser cannot confirm is left uncleaned, with a notice.
+  - F-216: `README.md` names `PostToolUseFailure` (`bash-failed`), says that a matching `post-bash` that reports a failure is not counted and leaves earlier proofs as they were, and names the `CLAUDE_PLUGIN_DATA` case for the folder prompt.
+  - F-208, F-209, F-217: no code change; proposed as KNOWN LIMITS for the USER (message of 2026-12-14T19:23:06Z). `README.md` states the placeholder forms that pass and the ones that may be refused, and that inline `$...$` is not math. If the USER does not accept, they are reopened.
+  - Each code repair gets a test that fails at `864507c`. Version 0.6.7.
