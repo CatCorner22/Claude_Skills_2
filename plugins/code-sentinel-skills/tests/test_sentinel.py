@@ -1944,6 +1944,10 @@ class FifthAudit(ThirdAudit):
                 if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
                     self.assertFalse(isinstance(node.left, ast.Dict) or isinstance(node.right, ast.Dict), file)
 
+    def test_a_quote_inside_a_shell_substitution_is_not_cleaned(self):
+        text = 'x="$(printf "%s" "a\u00a0b")"\n'
+        self.assertEqual(whole(text, "shell"), text)
+
 
 if __name__ == "__main__":
     unittest.main()

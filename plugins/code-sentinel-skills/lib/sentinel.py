@@ -88,7 +88,9 @@ NO_BREAK = "\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000"  # spaces that look lik
 ODD = re.compile(f"[{INVISIBLE}{NO_BREAK}]")
 GONE, SPACE = re.compile(f"[{INVISIBLE}]"), re.compile(f"[{NO_BREAK}]")
 JOINER = "\u200c\u200d"  # between 2 letters these join them: part of a name, an emoji or a word
-NESTS = re.compile(r"[$#]\{|\\\(|\{[^{}]*\}")  # where a string may hold code: `${x}`, `#{x}`, `\\(x)`, `{x}`
+NESTS = re.compile(
+    r"[$#]\{|\$\(|\\\(|\{[^{}]*\}"
+)  # where a string may hold code: `${x}`, `$(x)`, `#{x}`, `\\(x)`, `{x}`
 TICKED = frozenset(("javascript", "typescript", "go", "shell", "kotlin", "scala", "sql", "markdown"))
 MAX_CLEAN = 2_000_000  # characters; longer text is checked for secrets and left as written
 MAX_BUILTIN = {"yaml": 500_000}  # bytes; PyYAML takes about 10 s for each million
