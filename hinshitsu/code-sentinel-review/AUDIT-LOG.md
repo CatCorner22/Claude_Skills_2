@@ -4669,3 +4669,83 @@ Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the l
 - Lens: none; raised by an AUDITOR role, not a LENS
 
 Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the logger refuses the type `AUDIT` (rule 9.4); logged here with the same class, place and trigger.
+
+### E-419 · 2026-12-14T22:28:11Z · FINDING · orchestrator
+
+- Class: BLOCKER
+- Where: lib/sentinel.py, `jsx_text_spans()` and `JSX_TEXT_END`
+- Trigger: pre-edit Write of `const x = <p>{name}a\u3164b</p>;` to `a.jsx` or `a.tsx` is denied as an invisible name; `{/* clause */}` and `<> {1}… </>` forms too. Variation of F-231 and F-243
+- Violates: C2
+- Raised by: LAUNCH E-306, SUB-AGENT `0cd55f7fd95c420bba0e026c0f82f606`, `audits/WU1-reaudit-10-F243-F246-E-306.md`, finding 1
+- Lens: none; raised by an AUDITOR role, not a LENS
+- ID: F-286
+
+### E-420 · 2026-12-14T22:28:11Z · FINDING · orchestrator
+
+- Class: BLOCKER
+- Where: lib/sentinel.py, `protected()`, the less-than/slash branch
+- Trigger: pre-edit Write of `const less = 1</a\u3164/.test("x");` to `.js`, or `const less: boolean = 1</a\u3164/.source.length;` to `.ts`, is denied; with a space after `<` it passes. Variation of F-232 and F-244
+- Violates: C2
+- Raised by: LAUNCH E-306, SUB-AGENT `0cd55f7fd95c420bba0e026c0f82f606`, `audits/WU1-reaudit-10-F243-F246-E-306.md`, finding 2
+- Lens: none; raised by an AUDITOR role, not a LENS
+- ID: F-287
+
+### E-421 · 2026-12-14T22:28:11Z · FINDING · orchestrator
+
+- Class: BLOCKER
+- Where: README.md:147,152-155,160-163 against `stubs()` in lib/sentinel.py
+- Trigger: the README puts the 2-space condition on the preceding comment line, not on the ellipsis line itself; it lists an indented ellipsis as a false negative without the preceding-comment condition (`def f():\n    #   ...\n` is denied); and it says `snip` must be alone on its line, while `pass  # snip` is denied. Continues F-261
+- Violates: C8
+- Raised by: LAUNCH E-306, SUB-AGENT `0cd55f7fd95c420bba0e026c0f82f606`, `audits/WU1-reaudit-10-F243-F246-E-306.md`, finding 3; LAUNCH E-307, SUB-AGENT `b7cf39e93807407aa0f54232320eb1a7`, `audits/WU2-reaudit-F236-F285-E-307.md`, finding 3
+- Lens: none; raised by an AUDITOR role, not a LENS
+- ID: F-288
+
+### E-422 · 2026-12-14T22:28:11Z · FINDING · orchestrator
+
+- Class: BLOCKER
+- Where: lib/sentinel.py, `fitted()` in both Stop return paths
+- Trigger: 8 trusted proofs identical through a long argument and different only in a final `proof-1` to `proof-8`, all exiting 3: the block and the give-up show 8 identical clipped command texts, so no failing proof can be told apart. Variation of F-28
+- Violates: C13
+- Raised by: LAUNCH E-306, SUB-AGENT `0cd55f7fd95c420bba0e026c0f82f606`, `audits/WU1-reaudit-10-F243-F246-E-306.md`, finding 4
+- Lens: none; raised by an AUDITOR role, not a LENS
+- ID: F-289
+
+### E-423 · 2026-12-14T22:28:11Z · FINDING · orchestrator
+
+- Class: FRAGILITY
+- Where: lib/sentinel.py, `waiting()` and its use in `stop()`
+- Trigger: a last message `Example, not a question:\n<pre>\nWAITING ON USER: which port?` releases Stop with `NOT DONE` while a proof fails; the marker is inside an unclosed HTML preformatted block. Variation of F-101
+- Violates: C4
+- Raised by: LAUNCH E-306, SUB-AGENT `0cd55f7fd95c420bba0e026c0f82f606`, `audits/WU1-reaudit-10-F243-F246-E-306.md`, finding 5
+- Lens: none; raised by an AUDITOR role, not a LENS
+- ID: F-290
+
+### E-424 · 2026-12-14T22:28:11Z · FINDING · orchestrator
+
+- Class: BLOCKER
+- Where: skills/project-atlas/scripts/atlas.py, `FOOT_REF` and footnote label normalization
+- Trigger: `a [^a]:b\n\n[^a]: x` reports the note defined but never used; `a[^ß]\n\n[^SS]: x` and `See also[^Σ].\n\n[^ς]: x` report both errors. A `[^label]:` mid-line is taken as a definition, and labels are lowercased, not case-folded. F-155 reproduces
+- Violates: C7
+- Raised by: LAUNCH E-306, SUB-AGENT `0cd55f7fd95c420bba0e026c0f82f606`, `audits/WU1-reaudit-10-F243-F246-E-306.md`, finding 6
+- Lens: none; raised by an AUDITOR role, not a LENS
+- ID: F-291
+
+### E-425 · 2026-12-14T22:28:11Z · FINDING · orchestrator
+
+- Class: BLOCKER
+- Where: docs/atlas/REFERENCE.md:145
+- Trigger: the page names `evidence/builder/checks-E298.txt` as the results for this revision; that file records `FAILED (failures=6)` and `atlas refresh exit=1`; the green run of 5b0c2da is `checks-E301.txt`. Variation of F-239 and F-273
+- Violates: C8
+- Raised by: LAUNCH E-307, SUB-AGENT `b7cf39e93807407aa0f54232320eb1a7`, `audits/WU2-reaudit-F236-F285-E-307.md`, finding 1
+- Lens: none; raised by an AUDITOR role, not a LENS
+- ID: F-292
+
+### E-426 · 2026-12-14T22:28:11Z · FINDING · orchestrator
+
+- Class: BLOCKER
+- Where: skills/real-time-code-audit/references/hooks-and-config.md:168
+- Trigger: the page says notebook edits are checked for secrets and bidirectional controls only; pre-edit on a non-markdown NotebookEdit cell also denies conflict markers, placeholders and Hangul fillers. Variation of F-250
+- Violates: C8
+- Raised by: LAUNCH E-307, SUB-AGENT `b7cf39e93807407aa0f54232320eb1a7`, `audits/WU2-reaudit-F236-F285-E-307.md`, finding 2
+- Lens: none; raised by an AUDITOR role, not a LENS
+- ID: F-293
