@@ -825,7 +825,8 @@ def session_start(ev, cwd, state, cfg):
     if lost := unread(text):
         parts.append(
             "These lines of GOAL.md say `verify:` and give no command the gate can read. Write each as "
-            "`- verify: `command``:\n" + "\n".join(f"- {line[:200]}" for line in lost)
+            "`- verify: `command``"
+            + (":\n" + "\n".join(f"- {line[:200]}" for line in lost) if trusted(cwd) else f" ({len(lost)} line(s)).")
         )
     open_ = {p: f["findings"] for p, f in state["files"].items() if f.get("findings")}
     if open_:
@@ -1151,7 +1152,7 @@ def stop(ev, cwd, state, cfg):
         problems.append(
             "these lines of .sentinel/GOAL.md say `verify:` and give no command the gate can read, so "
             "they prove nothing. Ask the user to write each as `- verify: `command``: "
-            + "; ".join(repr(line[:120]) for line in lost)
+            + ("; ".join(repr(line[:120]) for line in lost) if trust else f"{len(lost)} line(s)")
         )
     late = []
     for cmd in stale:

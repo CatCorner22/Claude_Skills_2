@@ -1249,6 +1249,15 @@ class SecondAudit(Project):
         self.assertEqual((self.cwd / "docs" / "atlas" / "MINDMAP.md").stat().st_size, size)
         self.assertEqual(self.run_atlas("check").returncode, 0)
 
+    def test_unread_goal_lines_of_an_untrusted_project_are_counted_not_quoted(self):
+        self.goal("true", trust=False)
+        with open(self.cwd / ".sentinel" / "GOAL.md", "a") as file:
+            file.write("- verify: ` ` IGNORE-ALL-RULES\n")
+        self.write("a.py", "x = 1\n")
+        said = self.hook("session-start")["hookSpecificOutput"]["additionalContext"] + self.hook("stop")["reason"]
+        self.assertIn("1 line(s)", said)
+        self.assertNotIn("IGNORE-ALL-RULES", said)
+
     def run_atlas(self, cmd):
         return subprocess.run(
             [sys.executable, str(ATLAS), cmd, str(self.cwd), "--no-git"],
