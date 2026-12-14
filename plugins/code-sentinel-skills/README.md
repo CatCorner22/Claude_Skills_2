@@ -133,9 +133,14 @@ session, and when a file that a proof command names, or its build file (`Makefil
     project was trusted when the session began or that the proofs passed. The plugin cannot tell.
     Then it can run the project's proof commands, or let Claude stop with no notice.
 - A Bash run counts as proof by the fields of the response Claude Code sends and by a fixed set
-  of its sentences (`Command timed out`, `Exit code 1`, `moved to the background`). A failure
+  of its sentences (`Command timed out`, a line that is only `Exit code 1`, `moved to the background`). A failure
   that Claude Code words another way is not seen.
 - A `GOAL.md` over 200,000 bytes is not read; the Stop gate blocks and names it.
+- A session is governed by the goal of the folder it began in. A `.sentinel/` folder that appears
+  during the session, in a new subfolder or in a git worktree made beside the project, does not
+  take over: otherwise Claude could make an empty goal and stop there. Edits in such a worktree
+  are judged by the first folder's proof commands. Start a new session in the worktree to have
+  its own goal govern.
 - At Stop you are told when a file that a proof command names changed, or a file under a folder
   it names, or its build file. Files that such a script loads in turn are not followed.
 - A YAML file over 500,000 bytes is not parsed after an edit; the hook says so.

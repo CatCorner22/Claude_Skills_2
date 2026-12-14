@@ -2033,6 +2033,24 @@ class SixthAudit(ThirdAudit):
             )
             self.assertEqual(done.returncode, 0, done.stderr)
 
+    def test_a_string_after_a_glob_that_is_no_comment_is_not_cleaned(self):
+        for name, text in (
+            ("css", 'a { b: url(i/*.png); c: "x\u00a0y"; }\n'),
+            ("javascript", 'const a = <p>src/*.js</p>;\nconst b = "x\u00a0y";\n'),
+        ):
+            self.assertEqual(whole(text, name), text)
+        text = "/*/*" * 100000 + ' "a"\n'
+        began = time.monotonic()
+        sentinel.protected(text, "javascript")
+        self.assertLess(time.monotonic() - began, 5)
+
+    def test_an_exit_code_a_passing_test_prints_is_not_a_failure(self):
+        self.goal("test -f ok.txt", trust=False)
+        self.write("a.py", "x = 1\n")
+        (self.cwd / "ok.txt").write_text("")
+        self.bash("test -f ok.txt", stdout="case 1\nExit code: 1 (expected)\nExit code 2 as wanted\nok\n")
+        self.assertIsNone((self.hook("stop") or {}).get("decision"))
+
     def test_many_comment_lines_and_one_long_fence_are_judged_in_time(self):
         for name, text in (("t.py", "# ...\n" * 100000), ("t.py", "# ... \n" * 100000), ("t.md", "~~~" * 150000)):
             began = time.monotonic()

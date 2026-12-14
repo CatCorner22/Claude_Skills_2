@@ -56,7 +56,7 @@ TRUST_CMD = re.compile(
 BACKGROUND = re.compile(
     r"^(?:The )?Command\b[^\n]{0,200}\b(?:moved to|running in)(?: the)? background"
     r"|^(?:The )?Command (?:timed out|failed with exit code [1-9]|was (?:interrupted|cancelled|canceled|killed))"
-    r"|^[ \t]*(?:<error>)?Exit code:? [1-9]|^\[Request interrupted",
+    r"|^[ \t]*(?:<error>)?Exit code:? [1-9]\d*[ \t]*(?:</error>[ \t]*)?$|^\[Request interrupted",
     re.IGNORECASE | re.MULTILINE,
 )
 # In a Bash response these fields say nothing of failure. Any other field that is set means: not a proof.
@@ -653,6 +653,7 @@ def protected(text, key):
         n = bisect.bisect_left(breaks, at)
         return (breaks[n - 1] + 1 if n else 0), (breaks[n] if n < len(breaks) else size)
 
+    endless = False
     while i < size:
         if mask[i]:
             i += 1
@@ -718,8 +719,9 @@ def protected(text, key):
         ):
             i = text.find("\n", i) % (size + 1)
         elif key in SLASH | {"sql"} and text.startswith("/*", i):
-            end = text.find("*/", i + 2)
-            i = size if end < 0 else end + 2  # no end: the comment runs to the end of the text
+            end = -1 if endless else text.find("*/", i + 2)
+            endless = end < 0  # no `*/` from here on: this is no comment (`src/*.js` in JSX text), nor is a later one
+            i = i + 2 if endless else end + 2
         elif key in HEREDOCS and text.startswith("<<", i) and (hit := HEREDOCS[key].match(text, i)):
             body = text.find("\n", i) % (size + 1)
             upto = body  # a line may open several here-documents: their bodies follow in that order
