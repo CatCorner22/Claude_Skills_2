@@ -8,6 +8,7 @@ Stdlib only. A hook that crashes exits 1 (non-blocking), so a bug here never sto
 """
 
 import ast
+import bisect
 import contextlib
 import copy
 import hashlib
@@ -19,6 +20,7 @@ import signal
 import subprocess
 import sys
 import time
+import zlib
 from collections import Counter
 from pathlib import Path
 
@@ -44,10 +46,14 @@ BUDGET = {
 }
 START = time.monotonic()
 deadline = START + 20
-WAITING = re.compile(r"^\s*WAITING ON USER:")
+WAITING = re.compile(r"WAITING ON USER:[ \t]*\S")  # at the line's first column, with the question after it
 # Matched after quotes and backslashes are removed, so `"trust"` and `tr\ust` do not slip past.
 TRUST_CMD = re.compile(
     r"\.config/code-sentinel|code-sentinel\S*trust|sentinel\S*\s+(?:\S+\s+)*?(?:un)?trust\b|trust\.json"
+)
+# Claude Code's own words for a command it did not wait for; a test's output that mentions a background is not this.
+BACKGROUND = re.compile(
+    r"^Command (?:was |has been |is )?(?:moved to|running in) the background", re.IGNORECASE | re.MULTILINE
 )
 FAILED = (
     "error",
@@ -61,18 +67,27 @@ FAILED = (
     "exit_code",
     "returncode",
     "returnCode",
+    "code",
+    "killed",
+    "signal",
 )  # in a Bash response, each means: not a proof
 
 # Characters that are invisible in a diff and never belong in source.
-INVISIBLE = dict.fromkeys(
-    map(ord, "\u200b\u200c\u200d\u2060\ufeff\u00ad\u180e\u200e\u200f\u061c\u2061\u2062\u2063\u2064")
+# Format controls, tag characters and fillers: not all of Unicode's `Cf`, which also holds visible Arabic signs.
+INVISIBLE = (
+    "\u00ad\u061c\u180e\u200b-\u200f\u2060-\u2064\u206a-\u206f\ufeff\ufff9-\ufffb"
+    "\U0001d173-\U0001d17a\U000e0001\U000e0020-\U000e007f\u115f\u1160\u3164\uffa0"
 )
-NO_BREAK = "\u00a0\u2007\u202f"  # spaces that look like a space and are not one
-ODD = re.compile(f"[{''.join(map(chr, INVISIBLE))}{NO_BREAK}]")
+NO_BREAK = "\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000"  # spaces that look like a space and are not one
+ODD = re.compile(f"[{INVISIBLE}{NO_BREAK}]")
+GONE, SPACE = re.compile(f"[{INVISIBLE}]"), re.compile(f"[{NO_BREAK}]")
+JOINER = "\u200c\u200d"  # between 2 letters these join them: part of a name, an emoji or a word
 MAX_CLEAN = 2_000_000  # characters; longer text is checked for secrets and left as written
+MAX_BUILTIN = {"yaml": 500_000}  # bytes; PyYAML takes about 10 s for each million
 MAX_FINDINGS = 12
 BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
-CONFLICT = re.compile(r"^(?:<{7}|>{7}|\|{7})(?:[ \r]|$)", re.MULTILINE)  # `=======` alone is a heading underline
+# `=======` alone is a heading underline. A mark after a bare carriage return or an invisible character is one too.
+CONFLICT = re.compile(rf"(?:^|(?<=\r))[{INVISIBLE}]*(?:<{{7}}|>{{7}}|\|{{7}})(?:[ \r]|$)", re.MULTILINE)
 SECRETS = [
     ("private key", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY")),
     ("AWS access key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
@@ -82,17 +97,27 @@ SECRETS = [
     ("Google API key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
 ]
 DOTS = r"(?:\.\.\.|…)"
-# A stub needs an elision mark, or is the plain "rest of the code here"; a comment that only talks
-# about existing code is sound.
+OPEN = r"^[ \t]*(?:\{?/\*+|#|//|--|<!--)[ \t]*"
+SHUT = r"[ \t]*(?:\*/\}?|-->)?[ \t]*\r?$"
+NOUN = r"(?:code|implementation|logic|methods?|functions?|imports?|file|class(?:es)?|component|quer(?:y|ies)|tests?)"
+STUB = r"(?:rest|remainder|remaining|existing|previous|unchanged|omitted|as before|same as (?:before|above))"
+# A stub is: a comment with an elision mark at either end that names what was left out; a comment that
+# is only an elision mark; "rest of the code" with a pointer after it; or any "... code here". A comment
+# that only talks about existing code ("the existing implementation remains unchanged") is sound.
 PLACEHOLDER = re.compile(
-    rf"^[ \t]*(?:#|//|/\*|--|<!--)[ \t]*(?P<lead>{DOTS})?[ \t]*(?:the[ \t]+)?"
-    r"(?P<head>rest|remainder|remaining|existing|previous|other)\b(?:[ \t]+of)?(?:[ \t]+(?:the|your|this|that))?"
-    r"(?:[ \t]+\w+){0,2}?[ \t]+(?:code|implementation|logic|methods?|functions?|imports?|file|class)\b"
-    r"(?P<tail>[ \t]+(?:goes[ \t]+)?(?:here|unchanged|omitted|as before|as above|remains?(?: the same| unchanged)?"
-    rf"|stays the same))?[ \t]*(?P<trail>{DOTS})?[ \t]*(?:\*/|-->)?[ \t]*\r?$",
+    rf"{OPEN}(?:\(?{DOTS}[^\n]*?\b{STUB}\b[^\n]*|[^\n]*?\b{STUB}\b[^\n]*?{DOTS}[ \t)]*{SHUT}|{DOTS}{SHUT}"
+    r"|(?:the[ \t]+)?(?:(?:rest|remainder|remaining)\b(?:[ \t]+of)?(?:[ \t]+(?:the|your|this|that))?"
+    rf"(?:[ \t]+\w+){{0,2}}?[ \t]+{NOUN}\b[ \t]+(?:goes[ \t]+here|here|unchanged|omitted|as before|as above"
+    r"|remains?(?: the same| unchanged)?|stays? the same)"
+    r"|(?:existing|previous|other)\b(?:[ \t]+\w+){0,2}?[ \t]+"
+    rf"{NOUN}\b[ \t]+(?:goes[ \t]+)?here)[ \t]*\.?{SHUT})",
     re.IGNORECASE | re.MULTILINE,
 )
-VERIFY_LINE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?[*_]{0,2}verify:", re.IGNORECASE)
+# A line that names `verify` as its label, in a form the reader below does not take: `verify :`, `Proof (verify):`.
+VERIFY_NEAR = re.compile(
+    r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?[*_]{0,2}(?:\w+[ \t]*\([ \t]*)?verify[ \t]*\)?[ \t]*[*_]{0,2}:",
+    re.IGNORECASE,
+)
 VERIFY = re.compile(  # the same pattern as in atlas.py; a test compares the 2 readers
     r"^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?[*_]{0,2}verify:[*_]{0,2}[ \t]*"
     r"(?:`([^`\n]*)`[^\n]*|([^`\n]*?))[ \t]*$",
@@ -113,7 +138,8 @@ def language(path):
 
 def config(cwd):
     try:
-        user = json.loads((Path(cwd) / ".sentinel" / "config.json").read_text(encoding="utf-8"))
+        file = Path(cwd) / ".sentinel" / "config.json"
+        user = json.loads(file.read_text(encoding="utf-8")) if is_file(file) else {}  # never a pipe: it would hang
     except (OSError, ValueError, RecursionError):
         user = {}
     cfg = dict(DEFAULTS)
@@ -150,22 +176,30 @@ def load_state(cwd, session):
         "skipped": [],
         "config": None,
         "trust": None,
-        "told": [],
+        "scripts": None,
+        "base": None,
     }
     try:
         saved = json.loads(state_path(cwd, session).read_text(encoding="utf-8"))
     except (OSError, ValueError, RecursionError):
+        # The state is gone and the mark outside the cache says this session changed something: not proven.
+        blank["edits"] = int(edited_mark(cwd, session).exists())
         return blank
     if not isinstance(saved, dict):
         return blank
     for key, value in blank.items():  # a value of the wrong type is dropped, so no hook trips on it
-        if key in saved and (type(saved[key]) is type(value) or value is None and isinstance(saved[key], str)):
+        if key in saved and (
+            type(saved[key]) is type(value)
+            or value is None
+            and isinstance(saved[key], dict if key == "scripts" else str)
+        ):
             blank[key] = saved[key]
     blank["files"] = {
         path: {
             "baseline": entry.get("baseline") or [],
             "findings": entry.get("findings") or [],
             "broken": bool(entry.get("broken")),
+            "lines": entry.get("lines") if isinstance(entry.get("lines"), list) else None,
         }
         for path, entry in blank["files"].items()
         if isinstance(entry, dict) and all(isinstance(entry.get(part) or [], list) for part in ("baseline", "findings"))
@@ -179,6 +213,14 @@ def save_state(cwd, session, state):
     tmp = path.with_suffix(f".{os.getpid()}.tmp")
     tmp.write_text(json.dumps(state), encoding="utf-8")
     tmp.replace(path)
+    if state["edits"] and not edited_mark(cwd, session).exists():
+        edited_mark(cwd, session).parent.mkdir(parents=True, exist_ok=True)
+        edited_mark(cwd, session).touch()
+
+
+def edited_mark(cwd, session):
+    """An empty file, beside the trust record, that says a session changed something: it outlives a deleted cache."""
+    return trust_file().parent / "sessions" / f"{state_path(cwd, session).parent.name}-{state_path(cwd, session).stem}"
 
 
 @contextlib.contextmanager
@@ -207,7 +249,7 @@ def merge(saved, before, state):
                 saved[part].pop(key, None)
                 if key in state[part]:
                     saved[part][key] = state[part][key]
-    for key in ("blocks", "goal", "skipped", "config", "trust", "told"):
+    for key in ("blocks", "goal", "skipped", "config", "trust", "scripts", "base"):
         if state[key] != before[key]:
             saved[key] = state[key]
     return saved
@@ -230,9 +272,20 @@ def trust_record():
     return record if isinstance(record, dict) else {}
 
 
-def trusted(cwd):
+BASE = None  # in a hook: the proof commands that were trusted at the session's first hook, as a hash
+
+
+def on_record(cwd):
     """True when the user trusted this project and its proof commands have not changed since."""
     return trust_record().get(str(Path(cwd).resolve())) == goal_hash(cwd)
+
+
+def trusted(cwd):
+    """In a hook, trust counts only as the session found it: trust gained in a session waits for the next one.
+
+    So nothing Claude does in a session, by any spelling of any command, makes the plugin run a command.
+    """
+    return on_record(cwd) and BASE in (None, goal_hash(cwd))
 
 
 def set_trust(cwd, on):
@@ -248,8 +301,9 @@ def set_trust(cwd, on):
 
 def goal(cwd):
     """Return (text, verify_commands) from .sentinel/GOAL.md; ('', []) when absent."""
+    file = Path(cwd) / ".sentinel" / "GOAL.md"
     try:
-        text = (Path(cwd) / ".sentinel" / "GOAL.md").read_text(encoding="utf-8", errors="replace")
+        text = file.read_text(encoding="utf-8", errors="replace") if is_file(file) else ""
     except OSError:
         return "", []
     cmds = [(hit.group(1) or hit.group(2) or "").strip() for hit in VERIFY.finditer(text)]
@@ -259,13 +313,30 @@ def goal(cwd):
 def unread(text):
     """Lines of the goal that say `verify:` and give no command the gate can run."""
     kept = {hit.group(0) for hit in VERIFY.finditer(text) if (hit.group(1) or hit.group(2) or "").strip()}
-    return [line.strip() for line in text.splitlines() if VERIFY_LINE.match(line) and line not in kept]
+    return [line.strip() for line in text.splitlines() if VERIFY_NEAR.match(line) and line not in kept]
+
+
+def goal_fault(cwd):
+    """What is wrong with a goal file that is there and cannot be read as text; '' when nothing is."""
+    file = Path(cwd) / ".sentinel" / "GOAL.md"
+    try:
+        if not os.path.lexists(file):
+            return ""
+        if is_file(file):
+            file.read_bytes().decode("utf-8")
+            return ""
+        why = "is not a regular file"
+    except OSError as err:
+        why = f"cannot be opened ({err.strerror or err})"
+    except ValueError:
+        why = "is not UTF-8 text"
+    return f".sentinel/GOAL.md {why}, so its proof commands cannot be read and nothing is proven. Ask the user to restore it"
 
 
 def digest(path):
     """A short mark of a file's content; '' when it cannot be read."""
     try:
-        return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16] if is_file(path) else ""
     except OSError:
         return ""
 
@@ -327,8 +398,9 @@ REGIONS = {
     "markdown": re.compile(r"^[ \t]*(```+|~~~+)[^\n]*\n.*?(?:^[ \t]*\1[ \t]*$|\Z)", re.DOTALL | re.MULTILINE),
     "sql": re.compile(r"\$(\w*)\$.*?(?:\$\1\$|\Z)", re.DOTALL),
     "cpp": re.compile(r"R\"([^(\s]*)\(.*?(?:\)\1\"|\Z)", re.DOTALL),
-    "rust": re.compile(r"r(#+)\".*?(?:\"\1|\Z)", re.DOTALL),
     "lua": re.compile(r"\[(=*)\[.*?(?:\]\1\]|\Z)", re.DOTALL),
+    "rust": re.compile(r"(?<![\w\"'])b?r(#*)\".*?(?:\"\1|\Z)", re.DOTALL),  # raw: `\` is a plain character
+    "swift": re.compile(r"(#+)\"(?:\"\".*?(?:\"\"\"\1|\Z)|[^\n]*?(?:\"\1|$))", re.DOTALL | re.MULTILINE),
     "powershell": re.compile(r"@([\"']).*?(?:^\1@|\Z)", re.DOTALL | re.MULTILINE),
 }
 # String forms the scanner does not follow. A file that has one is left as it is.
@@ -385,6 +457,14 @@ def protected(text, key):
                 depth = len(hit.group(1)) if hit else None
             pos += len(line) + 1
     i, lines = 0, []
+    breaks = [hit.start() for hit in re.finditer("\n", text)] if key in ("javascript", "typescript") else []
+    ticks = {}  # line start -> whether the line holds a backtick
+
+    def bounds(at):
+        """Start and end of the line that holds text[at], without a search over the whole text."""
+        n = bisect.bisect_left(breaks, at)
+        return (breaks[n - 1] + 1 if n else 0), (breaks[n] if n < len(breaks) else size)
+
     while i < size:
         if mask[i]:
             i += 1
@@ -405,16 +485,18 @@ def protected(text, key):
             char == "/"
             and key in ("javascript", "typescript")
             and text[i + 1 : i + 2] not in ("/", "*")
-            and REGEX_AHEAD.search(text, max(text.rfind("\n", 0, i) + 1, i - 40), i)
+            and REGEX_AHEAD.search(text, max(bounds(i)[0], i - 40), i)
         ):
-            begin, end = text.rfind("\n", 0, i) + 1, text.find("\n", i) % (size + 1)
+            begin, end = bounds(i)
+            if begin not in ticks:
+                ticks[begin] = "`" in text[begin:end]
             j, group = i + 1, False  # the literal ends at the next `/` outside a `[...]` class
             while j < end and (text[j] != "/" or group):
                 group = text[j] == "[" or group and text[j] != "]"
                 j += 2 if text[j] == "\\" else 1
             # Whether this is a regex or a division is a guess, so the whole line is kept (below, once
             # the scan has passed it). No closing `/`: a backtick on the line may open anything.
-            lines.append((begin, size if j >= end and "`" in text[begin:end] else end))
+            lines.append((begin, size if j >= end and ticks[begin] else end))
             i = j + 1 if j < end else lines[-1][1]
         elif (
             char == '"'
@@ -449,14 +531,17 @@ def protected(text, key):
             i = (text.find("*/", i + 2) + 2 or size + 1) if "*/" in text[i + 2 :] else size
         elif key in HEREDOCS and text.startswith("<<", i) and (hit := HEREDOCS[key].match(text, i)):
             body = text.find("\n", i) % (size + 1)
-            tag = re.escape(hit.group(2) or hit.group(4))  # the end: a line that is the tag and nothing else
-            end = {
-                "ruby": rf"^[ \t]*{tag}[ \t]*$",
-                "terraform": rf"^[ \t]*{tag}[ \t]*$",
-                "php": rf"^[ \t]*{tag}(?![\w\x80-\U0010ffff])",
-            }
-            close = re.compile(end.get(key, rf"^\t*{tag}$"), re.MULTILINE).search(text, body)
-            i = guard(min(body, size), close.end() if close else size)
+            upto = body  # a line may open several here-documents: their bodies follow in that order
+            for more in HEREDOCS[key].finditer(text, i, body):
+                tag = re.escape(more.group(2) or more.group(4))  # the end: a line that is the tag and nothing else
+                end = {
+                    "ruby": rf"^[ \t]*{tag}[ \t]*$",
+                    "terraform": rf"^[ \t]*{tag}[ \t]*$",
+                    "php": rf"^[ \t]*{tag}(?![\w\x80-\U0010ffff])",
+                }
+                close = re.compile(end.get(key, rf"^\t*{tag}$"), re.MULTILINE).search(text, upto)
+                upto = close.end() if close else size
+            i = guard(min(body, size), upto)
         else:
             i += 1
     for begin, end in lines:
@@ -503,20 +588,24 @@ def clean(full, start, end, key, whole, crlf):
             stop = tail
             notes.append("stripped trailing whitespace")
         out = [full[pos:stop]]
-        # A line that holds a quote may hold a string form the scanner misreads: its characters stay.
-        if not prose and ODD.search(full, pos, stop) and not any(q in line for q in "\"'`"):
+        if not prose and ODD.search(full, pos, stop):  # inside a string (the mask) every character stays
+            # Between a line's first and last quote the scanner may misread a nested form: all of it stays.
+            marks = [pos + at for at, char in enumerate(line) if char in "\"'`"]
+            first, last = (marks[0], marks[-1]) if marks else (stop, stop)
             out = []
             for index in range(pos, stop):
                 char = full[index]
-                if mask[index]:
+                joins = char in JOINER and all(
+                    near.isalnum() or near == "_" or near > "\x7f"
+                    for near in (full[index - 1 : index], full[index + 1 : index + 2])
+                )
+                if mask[index] or first <= index <= last or joins or not ODD.match(char):
                     out.append(char)
-                elif ord(char) in INVISIBLE:
-                    notes.append("removed invisible characters")
-                elif char in NO_BREAK:
+                elif SPACE.match(char):
                     out.append(" ")
                     notes.append("replaced non-breaking spaces")
                 else:
-                    out.append(char)
+                    notes.append("removed invisible characters")
         # A blank line is free to drop only when its newline is outside every string.
         free = not line.strip() and not (pos + len(line) < len(full) and mask[pos + len(line)])
         done = "".join(out)
@@ -548,7 +637,7 @@ def clean(full, start, end, key, whole, crlf):
 def clean_input(tool, ti, path, key):
     """Clean the new text of a Write, Edit or MultiEdit in place. Return the notes."""
     try:
-        disk = Path(path).read_bytes().decode("utf-8") if Path(path).is_file() else None
+        disk = Path(path).read_bytes().decode("utf-8") if is_file(path) else None
     except (OSError, ValueError):
         return []
     crlf = disk is not None and "\r\n" in disk[:65536]
@@ -583,33 +672,83 @@ NEXT = {  # what to do about each kind of refused text
 }
 
 
-def hard_violations(text, code, key=None):
+def harmless(name, found):
+    """The key Amazon publishes as an example, and a `sk-` name made of hyphenated words, are not secrets."""
+    return found == "AKIAIOSFODNN7EXAMPLE" or (
+        name == "API secret key" and len(re.findall(r"(?<=-)[A-Za-z]+(?=-)", found)) >= 2
+    )
+
+
+def landings(tool, ti, path):
+    """Each new text as (text, file as it will be, where the text starts in it); the file is None when unknown."""
+    if tool == "Write" and isinstance(ti.get("content"), str):
+        return [(ti["content"], ti["content"], 0)]
+    edits = [ti] if tool == "Edit" else ti.get("edits") if tool == "MultiEdit" else None
+    if not isinstance(edits, list):
+        return [(text, None, 0) for text in new_texts(ti)]
+    try:
+        disk = Path(path).read_bytes().decode("utf-8") if is_file(path) else None
+    except (OSError, ValueError):
+        disk = None
+    found = []
+    for edit in edits:
+        old, new = (edit.get("old_string"), edit.get("new_string")) if isinstance(edit, dict) else (None, None)
+        if not isinstance(new, str):
+            continue
+        if disk is None or not isinstance(old, str) or not old or edit.get("replace_all") or disk.count(old) != 1:
+            found.append((new, None, 0))  # no single place it lands in: judged alone
+            disk = None if disk is None or not isinstance(old, str) or not old else disk.replace(old, new)
+            continue
+        at = disk.index(old)
+        disk = disk[:at] + new + disk[at + len(old) :]
+        found.append((new, disk, at))
+    return found
+
+
+def hard_violations(text, code, key=None, full=None, start=0):
     """Return [(kind, what and on which line of the new text)] for text that must not land.
 
-    `key`: the language of a whole file, so that a conflict mark or a stub quoted in a string is let through.
+    `full`, `start`: the file as it will be and where `text` sits in it. With them and `key`, the file's
+    language, a conflict mark or a stub quoted in a string (a test fixture) is let through.
     """
 
-    def at(hit):
-        return f"line {text.count(chr(10), 0, hit.start()) + 1} of the new text"
+    def at(hit, base=0):
+        return f"line {text.count(chr(10), 0, hit.start() - base) + 1} of the new text"
 
-    def plain(rx, wanted=bool):
-        return next((h for h in rx.finditer(text) if not mask[h.start()] and wanted(h)), None)
+    def plain(rx):
+        for hit in rx.finditer(whole):
+            if start <= hit.start() < max(start + len(text), start + 1):
+                if "mask" not in seen:  # scanned only when a mark is there to judge
+                    known = key and full is not None and len(whole) <= 4 * MAX_CLEAN
+                    seen["mask"] = protected(whole, key) if known else bytearray(len(whole) + 1)
+                if not seen["mask"][hit.start()]:
+                    return hit
+        return None
 
-    found = []
+    found, seen, whole = [], {}, text if full is None else full
+    start = 0 if full is None else start
     for name, rx in SECRETS:
-        hit = next((h for h in rx.finditer(text) if h.group(0) != "AKIAIOSFODNN7EXAMPLE"), None)
+        hit = next((h for h in rx.finditer(text) if not harmless(name, h.group(0))), None)
         if hit:
             found.append(("secret", f"possible {name} ({at(hit)})"))
     if hit := BIDI.search(text):
         found.append(("bidi", f"bidirectional control character, a Trojan Source risk ({at(hit)})"))
     if not code:
         return found
-    mask = protected(text, key) if key and len(text) <= MAX_CLEAN else bytearray(len(text) + 1)
     if hit := plain(CONFLICT):
-        found.append(("conflict", f"merge conflict marker ({at(hit)})"))
-    if hit := plain(PLACEHOLDER, lambda h: h["lead"] or h["trail"] or h["tail"]):
-        found.append(("placeholder", f"placeholder instead of real code ({at(hit)}): {hit.group(0).strip()[:80]!r}"))
+        found.append(("conflict", f"merge conflict marker ({at(hit, start)})"))
+    if hit := plain(PLACEHOLDER):
+        what = hit.group(0).strip()[:80]
+        found.append(("placeholder", f"placeholder instead of real code ({at(hit, start)}): {what!r}"))
     return found
+
+
+def is_file(path):
+    """True for a regular file; False for a pipe, a folder, a link to nothing, and a path the system refuses."""
+    try:
+        return Path(path).is_file()
+    except (OSError, ValueError):
+        return False
 
 
 CHILDREN = []  # every process this hook started
@@ -710,7 +849,7 @@ def check_file(path, cwd, kinds=("syntax", "lint")):
     """Run the language's per-file checks. Return {'syntax': [...], 'lint': [...], 'skipped': [...]}."""
     _, lang = language(path)
     out = {"syntax": [], "lint": [], "skipped": []}
-    if not lang or not Path(path).is_file():
+    if not lang or not is_file(path):
         return out
     for check in lang["checks"]:
         if (
@@ -724,7 +863,9 @@ def check_file(path, cwd, kinds=("syntax", "lint")):
         ):
             continue  # `trust`: the tool loads code from the project's own configuration
         if "builtin" in check:
-            if check["builtin"] != "python" and Path(path).stat().st_size > MAX_CLEAN:
+            if check["builtin"] != "python" and Path(path).stat().st_size > MAX_BUILTIN.get(
+                check["builtin"], MAX_CLEAN
+            ):
                 out["skipped"].append(
                     f"{path} is too long for the built-in {check['builtin']} check; check it with the Bash tool"
                 )
@@ -755,6 +896,15 @@ def check_file(path, cwd, kinds=("syntax", "lint")):
     return out
 
 
+def old_lines(path):
+    """A mark for each line of a file that does not parse, to tell its old lint findings from new ones later."""
+    try:
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    return sorted({zlib.crc32(line.strip().encode()) for line in lines}) if len(lines) <= 20000 else None
+
+
 def normal(line):
     """Drop line/column numbers so a finding survives the code moving."""
     return LINE_COL.sub("", line).strip()
@@ -766,8 +916,22 @@ def new_findings(path, cwd, entry, skipped):
     skipped += found["skipped"]
     if found["syntax"]:
         return found["syntax"]
-    if entry.get("broken"):  # no baseline could be taken before: this first run that parses is the baseline
-        entry.update(broken=False, baseline=[normal(line) for line in found["lint"]])
+    if entry.get("broken"):  # no baseline could be taken before: take it from this first run that parses
+        old = found["lint"]
+        if entry.get("lines") is not None:  # a finding on a line the file did not have before is the edit's own
+            try:
+                now = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+            except OSError:
+                now = []
+            had = set(entry["lines"])
+            old = [
+                line
+                for line in found["lint"]
+                if not (at := LINE_COL.search(line))
+                or not 0 < int(at.group(0)[1:].split(":")[0]) <= len(now)
+                or zlib.crc32(now[int(at.group(0)[1:].split(":")[0]) - 1].strip().encode()) in had
+            ]
+        entry.update(broken=False, lines=None, baseline=[normal(line) for line in old])
     old, fresh = Counter(entry["baseline"]), []
     for line in found["lint"]:
         if old[normal(line)] > 0:
@@ -824,6 +988,8 @@ def session_start(ev, cwd, state, cfg):
             "[code-sentinel] No .sentinel/GOAL.md. Before the first code edit, run the "
             "end-in-mind skill to write the goal, deliverable, and proof commands."
         )
+    if fault := goal_fault(cwd):
+        parts.append(f"{fault}.")
     if text and not cmds:
         parts.append("GOAL.md has no `verify:` line, so nothing proves done. Add one.")
     if lost := unread(text):
@@ -862,6 +1028,8 @@ def gate_file(path, cwd):
     """True for the 2 files that set the gate: the goal and the configuration."""
     try:
         real, folder = Path(path).resolve(), (Path(cwd) / ".sentinel").resolve()
+        if real.parent.name.casefold() == ".sentinel" and real.name.casefold() in ("goal.md", "config.json"):
+            return True  # of any folder: a new goal below the project would take the gate over
         for gate in (folder / "GOAL.md", folder / "config.json"):
             # Resolved, so a link to one is one; without case, as some file systems read names; and a hard link.
             if (
@@ -895,7 +1063,7 @@ def pre_edit(ev, cwd, state, cfg):
     key, lang = language(path)
     out = {"hookEventName": "PreToolUse"}
     code = is_code(path) or tool == "NotebookEdit" and ti.get("cell_type") != "markdown"
-    bad = [b for text in new_texts(ti) for b in hard_violations(text, code, key if tool == "Write" else None)]
+    bad = [b for text, full, at in landings(tool, ti, path) for b in hard_violations(text, code, key, full, at)]
     if not bad and not named:
         return None
     if bad:
@@ -947,13 +1115,14 @@ def pre_edit(ev, cwd, state, cfg):
             "baseline": [normal(ln) for ln in was["lint"]],
             "findings": [],
             "broken": bool(was["syntax"]),
+            "lines": old_lines(path) if was["syntax"] else None,
         }
     if context:
         out["additionalContext"] = "\n".join(context)
     return {"hookSpecificOutput": out} if len(out) > 1 else None
 
 
-READ_ONLY = re.compile(r"\s*(?:cat|head|tail|less|more|grep|rg|ls|wc|stat|file|diff|sha256sum)\b[^;&|<>`$]*")
+READ_ONLY = re.compile(r"\s*(?:cat|head|tail|less|more|grep|rg|ls|wc|stat|file|sha256sum)\b[^;&|<>`$\n\r]*")
 
 
 def pre_bash(ev, cwd, state, cfg):
@@ -966,7 +1135,7 @@ def pre_bash(ev, cwd, state, cfg):
             "This command names the trust command, or the folder where code-sentinel keeps which projects it "
             "trusts to run their own commands and what this session has proven. Approve only if you want that."
         )
-    elif ".sentinel" in cmd and not READ_ONLY.fullmatch(cmd):
+    elif ".sentinel" in cmd.casefold() and not READ_ONLY.fullmatch(cmd):
         why = (
             "This command names .sentinel/, which holds the goal and the settings that say what counts as "
             "done for this project. Approve only if you want the goal or the gate to change."
@@ -989,7 +1158,7 @@ def post_edit(ev, cwd, state, cfg):
     if not isinstance(path, str) or not path or not language(path)[0]:
         return None
     path = str(Path(ev.get("cwd") if isinstance(ev.get("cwd"), str) else cwd, path))
-    entry = state["files"].setdefault(path, {"baseline": [], "findings": [], "broken": False})
+    entry = state["files"].setdefault(path, {"baseline": [], "findings": [], "broken": False, "lines": None})
     skipped = []
     entry["findings"] = new_findings(path, cwd, entry, skipped)
     note = {"systemMessage": "[code-sentinel] " + "; ".join(skipped)} if skipped else {}
@@ -1018,9 +1187,12 @@ def post_bash(ev, cwd, state, cfg):
     finished = (
         not ti.get("run_in_background")
         and isinstance(response, dict)
-        and "stdout" in response
+        and isinstance(response.get("stdout"), str)
         and not any(response.get(key) for key in FAILED)
-        and not re.match(r"\s*Exit code [1-9]", str(response.get("stderr", "")))
+        and response.get("success") is not False
+        and response.get("status") in (None, 0, "", "success", "completed", "ok")
+        and not re.search(r"^\s*Exit code [1-9]", str(response.get("stderr", "")), re.MULTILINE)
+        and not BACKGROUND.search(f"{response.get('stdout')}\n{response.get('stderr')}")
         and Path(ev.get("cwd") if isinstance(ev.get("cwd"), str) else cwd).resolve() == Path(cwd).resolve()
     )
     proved = [verify for verify in goal(cwd)[1] if verify.strip() == cmd]
@@ -1033,6 +1205,18 @@ def post_bash(ev, cwd, state, cfg):
 def rust_edition(path, cwd):
     """The edition of the package a file is in, as Cargo reads it; 2021 when no Cargo.toml says."""
     inherits = False
+    for folder in Path(path).resolve().parents:  # rustfmt's own file comes first, as rustfmt reads it
+        for name in ("rustfmt.toml", ".rustfmt.toml"):
+            try:
+                own = re.search(
+                    r"""^\s*edition\s*=\s*["'](\d{4})["']""", (folder / name).read_text("utf-8"), re.MULTILINE
+                )
+            except (OSError, ValueError):
+                continue
+            if own:
+                return own.group(1)
+        if folder == Path(cwd).resolve():
+            break
     for folder in Path(path).resolve().parents:
         try:
             lines = (folder / "Cargo.toml").read_text(encoding="utf-8").splitlines()
@@ -1063,7 +1247,7 @@ def format_files(paths, cwd):
     changed = []
     for path in paths:
         _, lang = language(path)
-        if not lang or not Path(path).is_file() or left() < 30:
+        if not lang or not is_file(path) or left() < 30:
             continue
         before = Path(path).read_bytes()
         for fmt in lang["format"]:
@@ -1090,6 +1274,49 @@ def ending(text, size):
     return text if len(text) <= size else "[... earlier output cut]\n" + text[-size:]
 
 
+def fitted(problems, room):
+    """Every problem keeps its first line (the file or the command, and the fault); only the output below is cut."""
+    share = max(room // max(len(problems), 1) - 200, 120)
+    items, size = [], 0
+    for problem in problems:
+        head, _, tail = problem.partition("\n")
+        item = f"- {head[:300]}" + (f"\n{ending(tail, share)}" if tail else "")
+        if size + len(item) > room:
+            break
+        items.append(item)
+        size += len(item) + 1
+    more = len(problems) - len(items)
+    return "\n".join(items) + (f"\n- and {more} more problem(s), not shown" if more else "")
+
+
+BUILD_FILES = {  # the files that say what a build tool's command runs
+    "make": ("Makefile", "makefile", "GNUmakefile"),
+    "npm": ("package.json",),
+    "npx": ("package.json",),
+    "yarn": ("package.json",),
+    "pnpm": ("package.json",),
+    "pytest": ("conftest.py", "pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg"),
+    "cargo": ("Cargo.toml",),
+    "go": ("go.mod",),
+}
+
+
+def proof_files(cwd, cmds):
+    """{name: content mark} of each file in the project that a proof command names, or that its build tool reads."""
+    found = {}
+    for cmd in cmds:
+        words = [word for word in re.split(r"[\s'\"=;|&()<>]+", cmd) if word]
+        for word in [*words, *[name for tool in words for name in BUILD_FILES.get(tool, ())]]:
+            try:
+                file = (Path(cwd) / word).resolve()
+                inside = Path(cwd).resolve() in file.parents
+            except (OSError, ValueError):
+                continue
+            if inside and is_file(file) and len(found) < 50:
+                found[word] = digest(file)
+    return found
+
+
 def waiting(message):
     """True when the last line of Claude's message, outside any code fence, asks the user."""
     lines = [line for line in str(message or "").splitlines() if line.strip()]
@@ -1114,22 +1341,23 @@ def stop(ev, cwd, state, cfg):
             "[code-sentinel] The gate settings in .sentinel/config.json changed during this session. "
             f"They are now: {json.dumps(cfg)}."
         )
-    if state["trust"] != str(trust):
-        state["trust"] = str(trust)
+    if state["trust"] != str(on_record(cwd)):
+        state["trust"] = str(on_record(cwd))
         notice.append(
-            f"[code-sentinel] During this session this project became {'trusted' if trust else 'untrusted'}: "
-            f"code-sentinel {'now runs' if trust else 'no longer runs'} its proof commands itself. "
+            "[code-sentinel] During this session this project became trusted. code-sentinel runs its proof "
+            "commands itself from your next session on; in this one Claude still runs them with the Bash tool. "
             "If you did not do that, run /code-sentinel-skills:untrust."
+            if on_record(cwd)
+            else "[code-sentinel] During this session this project stopped being trusted: code-sentinel no longer "
+            "runs its proof commands itself. To trust it again, run /code-sentinel-skills:trust."
         )
-    runs = sorted(
-        {Path(p).name for p in state["files"] for cmd in cmds if Path(p).name in re.split(r"[\s/'\"=]+", cmd)}
-    )
-    if runs and runs != state["told"]:
-        state["told"] = runs
+    scripts = proof_files(cwd, cmds)
+    if runs := sorted(name for name, mark in scripts.items() if (state["scripts"] or {}).get(name) != mark):
         notice.append(
-            f"[code-sentinel] Edited in this session, and run by a proof command: {', '.join(runs)}. "
+            f"[code-sentinel] Changed in this session, and run by a proof command: {', '.join(runs)}. "
             "A proof that passes now may pass because its own script changed."
         )
+    state["scripts"] = {**(state["scripts"] or {}), **scripts}
     if not state["edits"]:
         return {"systemMessage": "\n".join(notice)} if notice else None
     stale = [cmd for cmd in cmds if state["verified"].get(cmd) != state["edits"]]
@@ -1139,7 +1367,7 @@ def stop(ev, cwd, state, cfg):
             + (f"Not proven yet: {'; '.join(f'`{c}`' for c in stale)}." if stale else "The proof commands passed.")
         )
         return {"systemMessage": "\n".join(notice)}
-    files = [p for p in state["files"] if Path(p).is_file()]
+    files = [p for p in state["files"] if is_file(p)]
     problems, skipped = [], []
     if cfg["autoformat"] and trust and format_files(files, cwd):
         state["verified"] = {}
@@ -1152,6 +1380,8 @@ def stop(ev, cwd, state, cfg):
             problems.append(f"{path}: and {len(entry['findings']) - MAX_FINDINGS} more, not shown")
     if skipped:
         notice.append("[code-sentinel] " + "; ".join(dict.fromkeys(skipped)))
+    if fault := goal_fault(cwd):
+        problems.append(fault)
     if lost := unread(text):
         problems.append(
             "these lines of .sentinel/GOAL.md say `verify:` and give no command the gate can read, so "
@@ -1186,13 +1416,13 @@ def stop(ev, cwd, state, cfg):
     if stale and not trust:
         problems.append(TRUST_HINT)
     atlas = Path(cwd) / "docs" / "atlas"
-    if all((atlas / name).is_file() for name in ("MINDMAP.md", "INDEX.md")):  # one that `atlas.py init` made
+    if all(is_file(atlas / name) for name in ("MINDMAP.md", "INDEX.md")):  # one that `atlas.py init` made
         code, text = (
             run([sys.executable, str(ATLAS), "refresh", cwd, *([] if trust else ["--no-git"])], cwd, 60)
             if left() > 5
             else (None, "ran out of time")
         )
-        faults = "\n".join(line for line in text.splitlines() if not line.startswith("atlas: "))
+        faults = "\n".join(ln for ln in text.splitlines() if not re.match(r"atlas: \d+ file\(s\) updated", ln))
         if code is None:
             problems.append(
                 f"project atlas (docs/atlas) was not checked: its refresh {text}. Run "
@@ -1210,7 +1440,7 @@ def stop(ev, cwd, state, cfg):
         notice.append(
             f"[code-sentinel] NOT DONE. Claude was sent back {cfg['max_blocks']} times and "
             "the same problems remain, so the gate let it stop. Still failing:\n"
-            + "\n".join(f"- {ending(p, 400)}" for p in problems)[:3000]
+            + fitted(problems, 3000)
             + "\nNext: the work is not proven. Tell Claude what to fix, or run the failing "
             "command yourself; it is proven only when every proof command exits 0."
         )
@@ -1220,7 +1450,7 @@ def stop(ev, cwd, state, cfg):
         "reason": (
             "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. "
             "If you need the user's answer first, end your message with a line that starts "
-            "`WAITING ON USER:`.\n" + "\n".join(f"- {p}" for p in problems)[:6000]
+            "`WAITING ON USER:`.\n" + fitted(problems, 6000)
         ),
     }
     if notice:
@@ -1246,14 +1476,57 @@ def project_dir(ev):
     """
     start = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
     here = ev.get("cwd") if isinstance(ev.get("cwd"), str) and ev.get("cwd") else start
+    near = start if os.environ.get("CLAUDE_PROJECT_DIR") else here
     for folder in (Path(here), *Path(here).parents):
         if (folder / ".sentinel").is_dir():
-            return str(folder)
-    return start if os.environ.get("CLAUDE_PROJECT_DIR") else here
+            near = str(folder)
+            break
+    return anchored(near, ev.get("session_id"))
+
+
+def anchored(near, session):
+    """The governing folder, kept from a `.sentinel/` made during the session below the folder that governed first.
+
+    Without this, Claude could make `sub/.sentinel/`, step into `sub`, and stop with nothing to prove.
+    """
+    if not isinstance(session, str) or not session:
+        return near
+    note = data_dir() / "sessions" / (re.sub(r"[^A-Za-z0-9_-]", "_", session)[:80] + ".json")
+    try:
+        seen = json.loads(note.read_text(encoding="utf-8"))
+        root, began, known = seen["root"], float(seen["began"]), list(seen["known"])
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        root, began, known = near, time.time(), []
+    try:
+        if near not in known:
+            if Path(root) in Path(near).parents and (Path(near) / ".sentinel").stat().st_ctime >= began:
+                return root
+            note.parent.mkdir(parents=True, exist_ok=True)
+            tmp = note.with_suffix(f".{os.getpid()}.tmp")
+            tmp.write_text(json.dumps({"root": root, "began": began, "known": [*known, near]}), encoding="utf-8")
+            tmp.replace(note)
+    except OSError:
+        pass
+    return near
+
+
+def first_base(cwd, session):
+    """The proof commands trusted when the session began, as a hash. Kept beside the trust record too, so
+    that a deleted cache does not turn trust gained in the session into trust the session began with."""
+    mark = edited_mark(cwd, session).with_name(edited_mark(cwd, session).name + ".base")
+    try:
+        if os.path.lexists(mark):
+            return mark.read_text(encoding="utf-8")[:64] if is_file(mark) else ""
+        base = goal_hash(cwd) if on_record(cwd) else ""
+        mark.parent.mkdir(parents=True, exist_ok=True)
+        mark.write_text(base, encoding="utf-8")
+    except (OSError, ValueError):
+        return ""
+    return base
 
 
 def hook(name):
-    global deadline
+    global deadline, BASE
     if os.environ.get("SENTINEL_OFF") == "1":
         return
     deadline = START + BUDGET[name]
@@ -1269,13 +1542,17 @@ def hook(name):
     start = {
         "goal": goal_hash,
         "config": lambda cwd: digest(Path(cwd) / ".sentinel" / "config.json"),
-        "trust": lambda cwd: str(trusted(cwd)),
+        "trust": lambda cwd: str(on_record(cwd)),
+        "base": lambda cwd: first_base(cwd, session),
+        "scripts": lambda cwd: proof_files(cwd, goal(cwd)[1]),
     }
     for key, read in start.items():  # the first hook of a session records what the session started from
         if state[key] is None:
             state[key] = read(cwd)
-    for sig in (signal.SIGTERM, signal.SIGINT):
-        signal.signal(sig, end_children)
+    BASE = state["base"]
+    for sig in ("SIGTERM", "SIGINT", "SIGHUP", "SIGQUIT"):
+        if hasattr(signal, sig):
+            signal.signal(getattr(signal, sig), end_children)
     try:
         out = HOOKS[name](ev, cwd, state, config(cwd))
     finally:  # an edit that was counted stays counted; the lock is never held while a tool runs

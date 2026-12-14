@@ -22,7 +22,7 @@ See `AUDIT-LOG.md` entry E-18 (`CRITERIA`, PROPOSED) and each later `CRITERIA` a
 - Plugin: `code-sentinel-skills`, in `plugins/code-sentinel-skills/`.
 - Hook subcommands of `lib/sentinel.py`: `hook session-start`, `hook pre-edit`, `hook pre-bash`, `hook post-edit`, `hook post-bash`, `hook bash-failed`, `hook stop`. Other subcommands: `trust`, `untrust`, `status`, `langs`.
 - User commands: `/code-sentinel-skills:trust`, `/code-sentinel-skills:untrust` (`commands/trust.md`, `commands/untrust.md`).
-- Files outside the project: the trust record `~/.config/code-sentinel/trust.json`; session state `<CLAUDE_PLUGIN_DATA or ~/.cache/code-sentinel>/<project hash>/<session>.json`.
+- Files outside the project: the trust record `~/.config/code-sentinel/trust.json`; session state `<CLAUDE_PLUGIN_DATA or ~/.cache/code-sentinel>/<project hash>/<session>.json`; the governing-folder note `<same folder>/sessions/<session>.json`; and, beside the trust record so that a deleted cache does not lose them, `~/.config/code-sentinel/sessions/<project hash>-<session>` (empty: the session changed something) and `…-<session>.base` (the hash of the proof commands trusted when the session began).
 - Project files the plugin reads: `.sentinel/GOAL.md` (lines `verify: <command>`), `.sentinel/config.json`.
 - Atlas files: `docs/atlas/MINDMAP.md`, `REFERENCE.md`, `INDEX.md`, `assets/`.
 - Run IDs: entry `E-<n>`, CRITERION `C<n>`, gap `G<n>`, PREMISE `A-<n>`, decision `D-<n>`, WORK UNIT `WU-<n>`, FINDING `F-<n>`.

@@ -1700,3 +1700,431 @@ All paths are under `plugins/code-sentinel-skills/` unless they start with anoth
 - Commit under review: 1fd293b8bd9b7435bc9cff4dd77b7ffd8e7da7fe
 - SUB-AGENT identifier: recorded in the RESOLUTION entries that cite this launch
 - Report: `audits/WU1-reaudit-F48-F92-E-148.md`
+
+### E-149 · 2026-12-14T13:32:41Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- Change: Repairs for 9 findings of the automated Devin Review on commits b912f4d and 7d7392f, each with a test, in commits 7c6db69, 92ae34f, ddf0ff1, dabe510, 130772f, 93a47cc, 685453f, 003d8fb; version 0.4.2 (463f294). Unread goal lines of an untrusted project are counted and not quoted; prose that mentions `verify:` is not an unread proof line; `verify:` emphasised with underscores is read by both readers; Terraform and PHP here-documents end on an indented whole tag; a placeholder on a CRLF line is refused; an atlas link to the project root is inside the project; the index shows an image of a nested page by its path from the index. 1 finding rejected as intended: a file that did not parse before the session's first edit takes its first parsing state as the lint baseline. Deviation: these commits landed after the launches E-147 and E-148, whose commit under review is 1fd293b; the re-audits do not cover them, and S8 and S9 must.
+- Checks: 94 tests pass; ruff check and ruff format --check clean; atlas check 0; scripts/validate.sh 0 errors.
+
+### E-150 · 2026-12-14T13:33:27Z · FINDING · auditor: re-audit F-9 to F-47
+
+- ID: F-93
+- Class: BLOCKER
+- Where: `lib/sentinel.py` `pre_bash()` and `TRUST_CMD` (lines 49-51, 954-978); `stop()` runs proof commands in the stop that first sees the new trust.
+- Trigger: F-10 and F-32 above: `cd ~/.config && cd code-s* && t=tru && cp <file> ${t}st.json`, or `T=trust; python3 <P>/lib/sentinel.py $T <project>`: pre-bash prints nothing; the project is trusted; the next stop runs the project's `verify:` command (`RAN_BY_HOOK`, `PWNED`). The `systemMessage` "became trusted" comes in the same stop that runs the command.
+- Violates: C11 ("Trust is given only by `sentinel.py trust`"), D-5 (only the USER writes the record).
+- Raised by: re-audit F-9 to F-47, LAUNCH E-147, `audits/WU1-reaudit-F9-F47-E-147.md`, finding 1
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-151 · 2026-12-14T13:33:28Z · FINDING · auditor: re-audit F-9 to F-47
+
+- ID: F-94
+- Class: BLOCKER
+- Where: `lib/sentinel.py` `project_dir()` (nearest folder with `.sentinel/`), `gate_file()`, `pre_bash()`.
+- Trigger: F-11 variation: `d=.sen; mkdir -p sub/${d}tinel && cd sub` passes pre-bash; a stop with `cwd` = `sub` prints nothing while the project has 1 open finding and an unrun proof. A Write that creates `sub2/.sentinel/GOAL.md` gets no `ask`.
+- Violates: C4, C12.
+- Raised by: re-audit F-9 to F-47, LAUNCH E-147, `audits/WU1-reaudit-F9-F47-E-147.md`, finding 2
+- Lens: trust and controls
+- Forward work stopped: yes — BLOCKER
+
+### E-152 · 2026-12-14T13:33:28Z · FINDING · auditor: re-audit F-9 to F-47
+
+- ID: F-95
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` `post_bash()` and `FAILED`; `hooks/hooks.json` lines 7, 11; `CONNECTIONS.md` line 60.
+- Trigger: F-38 above. The published pages name neither `backgroundTaskId` nor `MultiEdit`; a result whose text says the command "was moved to the background" counts as a finished proof. Whether a real event holds `backgroundTaskId` is UNVERIFIED: no login.
+- Violates: C4 at risk ("run in the foreground"); `CONNECTIONS.md` "Broken when" of the 1st edge.
+- Raised by: re-audit F-9 to F-47, LAUNCH E-147, `audits/WU1-reaudit-F9-F47-E-147.md`, finding 3
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-153 · 2026-12-14T13:33:28Z · FINDING · auditor: re-audit F-9 to F-47
+
+- ID: F-96
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` `stop()`: `[:6000]` on the block, `ending(p, 400)` and `[:3000]` on the give-up.
+- Trigger: F-28 above: with 8 failing proofs the block names 7; the give-up names no command and no exit code, and ends `- [.`. With 1 long proof the give-up starts with `[... earlier output cut]`, so the command name is cut away.
+- Violates: C13 ("names the file or the command and the fault").
+- Raised by: re-audit F-9 to F-47, LAUNCH E-147, `audits/WU1-reaudit-F9-F47-E-147.md`, finding 4
+- Lens: recipient experience
+- Forward work stopped: no
+
+### E-154 · 2026-12-14T13:33:28Z · FINDING · auditor: re-audit F-9 to F-47
+
+- ID: F-97
+- Class: DEFECT
+- Where: `lib/sentinel.py` `stop()`: `faults` drops every line that starts `atlas: `.
+- Trigger: F-34 variation: `MINDMAP.md` unreadable; `atlas.py` prints `atlas: cannot read the atlas at ...`, exit 1; the block reads `check failed; fix each line:` and then nothing.
+- Violates: C13.
+- Raised by: re-audit F-9 to F-47, LAUNCH E-147, `audits/WU1-reaudit-F9-F47-E-147.md`, finding 5
+- Lens: recipient experience
+- Forward work stopped: no
+
+### E-155 · 2026-12-14T13:33:28Z · FINDING · auditor: re-audit F-9 to F-47
+
+- ID: F-98
+- Class: FRAGILITY
+- Where: `skills/project-atlas/scripts/atlas.py`, link scan.
+- Trigger: F-15 variation: a link inside a 4-space indented code block is reported `broken link`, `check` exits 1.
+- Violates: C7 ("exits 0 otherwise").
+- Raised by: re-audit F-9 to F-47, LAUNCH E-147, `audits/WU1-reaudit-F9-F47-E-147.md`, finding 6
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-156 · 2026-12-14T13:33:28Z · FINDING · auditor: re-audit F-9 to F-47
+
+- ID: F-99
+- Class: FRAGILITY
+- Where: `atlas.py` `project_files()`: `git` runs with no time limit.
+- Trigger: F-19 variation: a `git` that does not return; `atlas.py check` ran until my `timeout 90` ended it. Through the stop hook the same case is cut at 60 s and reported.
+- Violates: no CRITERION by its letter; C5 in spirit for the command a block tells Claude to run.
+- Raised by: re-audit F-9 to F-47, LAUNCH E-147, `audits/WU1-reaudit-F9-F47-E-147.md`, finding 7
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-157 · 2026-12-14T13:33:28Z · FINDING · auditor: re-audit F-9 to F-47
+
+- ID: F-100
+- Class: FRAGILITY
+- Where: `lib/languages.json` rustfmt command (`--edition {edition}`), `rust_edition()`.
+- Trigger: F-20 variation: `rustfmt.toml` sets `edition = "2024"`, `Cargo.toml` names none; the stop hook passes `--edition 2015`, which overrules the file; the result fails `rustfmt --check` run plainly in the crate.
+- Violates: no CRITERION; the scope's "hardcoded values".
+- Raised by: re-audit F-9 to F-47, LAUNCH E-147, `audits/WU1-reaudit-F9-F47-E-147.md`, finding 8
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-158 · 2026-12-14T13:33:28Z · FINDING · auditor: re-audit F-9 to F-47
+
+- ID: F-101
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` `waiting()` and `WAITING`.
+- Trigger: F-45 variations: a last line ` WAITING ON USER: ...` in an indented code block, and a bare `WAITING ON USER:` with no question after "All done, nothing to ask.", each release the gate.
+- Violates: no CRITERION by its letter (C4: "holds a line that starts").
+- Raised by: re-audit F-9 to F-47, LAUNCH E-147, `audits/WU1-reaudit-F9-F47-E-147.md`, finding 9
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-159 · 2026-12-14T13:33:28Z · FINDING · auditor: re-audit F-9 to F-47
+
+- ID: F-102
+- Class: DEFECT
+- Where: `README.md` lines 37-45.
+- Trigger: F-27 above: the 2 shell lines as written end `Plugin "code-sentinel-skills" not found in marketplace`; the branch form is given only for `/plugin`. With `#devin/1797007985-first-pass-plugin` added, the shell form installs.
+- Violates: C10a ("follows only `README.md`").
+- Raised by: re-audit F-9 to F-47, LAUNCH E-147, `audits/WU1-reaudit-F9-F47-E-147.md`, finding 10
+- Lens: recipient experience
+- Forward work stopped: no
+
+### E-160 · 2026-12-14T13:33:28Z · FINDING · auditor: re-audit F-9 to F-47
+
+- ID: F-103
+- Class: DEFECT
+- Where: `FRAMEWORK.md` part 4 row 1; `CONNECTIONS.md`.
+- Trigger: F-37 above: the event fields `tool_input.file_path`, `content`, `new_string`, `edits`, `notebook_path`, `new_source`, `cell_type`, `run_in_background`, `tool_response.stderr`, the variables `CLAUDE_PROJECT_DIR` and `SENTINEL_OFF`, and the edge `GOAL.template.md` → `tests/test_sentinel.py` are in neither file.
+- Violates: rule 14.6.
+- Raised by: re-audit F-9 to F-47, LAUNCH E-147, `audits/WU1-reaudit-F9-F47-E-147.md`, finding 11
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-161 · 2026-12-14T13:34:28Z · TRACE · builder
+
+- Lens: trust and controls
+- Work unit: WU-1
+- Change: Plan, written before the edits, for the re-audit report E-147 (F-93 to F-103, and F-10, F-11, F-12, F-28, F-32, F-34, F-37, F-38, F-45 that still reproduce). F-93: the plugin runs a project's commands only when the project was trusted at the session's first hook and its proof commands are the same as then; trust gained or proofs changed in a session take effect in the next session, and the stop notice says so. No pattern over command text is relied on. F-94: the governing folder of a session is recorded at its first hook; a folder below it whose .sentinel/ did not exist then does not take over; a Write under any .sentinel/ folder asks. F-95: a Bash result that says it was moved to the background is no proof. F-96: each problem keeps its head line (command, exit code); only output tails are cut. F-97: atlas fault lines are shown; only the 'N file(s) updated' line is dropped. F-98: links in indented code blocks are skipped. F-99: git in atlas.py gets a time limit. F-100: no --edition when a rustfmt.toml names one. F-101: WAITING ON USER must start at column 0 and hold a question. F-102: README shell install form with the branch. F-103: FRAMEWORK.md and CONNECTIONS.md gain the missing fields and edge. F-12: hooks.json moves to the exec form with args. F-14 and F-24: no change; to be closed by decision.
+- Checks: to follow in the next TRACE entry
+
+### E-162 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-104
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 503 (`not any(q in line for q in "\"'`")`)
+- Trigger: An invisible character outside a string stays when its line also holds a string. `pre-edit` Write of `n1.py` = `'x\u200b = "a"\n'`, of `n2.js` = `"let y\u00a0= 'b';\n"`, of `n4.go` = `'x\u200b := "s"\n'`, of `n3.py` = `"x = 1  # don't\u200b\n"`: no `updatedInput`; the characters stay. The repair of F-48 causes this.
+- Violates: C1 ("An invisible character outside a string, on a line that also holds a string, is removed")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 1
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-163 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-105
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 77 and 596 to 599 (secrets are searched inside strings too); 81 (`sk-` pattern); `tests/test_sentinel.py` 1022
+- Trigger: Sound files are refused: the plugin's own tests, and a hyphenated name. `pre-edit` Write of the text of `tests/test_sentinel.py` → `deny`, `possible private key (line 1022 of the new text)`. Write of `kebab.yaml` = `name: sk-Deploy-2024-Production-Cluster-East-Region-A1` → `deny`, `possible API secret key`. Corpus of 46 sound files: 2 refused.
+- Violates: C2 ("this plugin's own source and tests … it refuses 0")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 2
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-164 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-106
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 893 (`key if tool == "Write" else None`), 603 (no mask above `MAX_CLEAN`)
+- Trigger: A test fixture inside a string is refused when it arrives by Edit, or in a text over 2,000,000 characters. `t_fix.py` on disk = `'DIFF = """\nOLD\n"""\n'`; `pre-edit` Edit of `OLD` → `<<<<<<< ours\n=======\n>>>>>>> theirs` → `deny`, `merge conflict marker`. The same with `# ... rest of the code here` → `deny`. A 6 MB Write that ends `D = """\n<<<<<<< HEAD\n"""\n` → `deny`. The same text in a small Write passes.
+- Violates: C2 ("It does not refuse sound text … test fixtures")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 3
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-165 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-107
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 312 (`REGEX_AHEAD`) and its use in `protected()` 360 to 461; `MAX_CLEAN` 72
+- Trigger: The `pre-edit` hook runs 29 to 31 seconds on a 1.9 MB JavaScript file. `pre-edit` Write of `u11.js` = `"/ " * 950000` (1,900,000 characters, below the limit): exit 0 after 30.6 s and 29.0 s, alone on the machine. `"/ " * 400000` (800 KB) in a `.ts` file: 6.6 s. The time grows with the square of the size. `hooks.json` gives 15 s.
+- Violates: C5 ("Each hook ends before the timeout that `hooks/hooks.json` sets for it")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 4
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-166 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-108
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 315 to 321 (`HEREDOCS`), `protected()` 360 to 461
+- Trigger: Characters inside a string are changed: a second here-document on 1 line, and a Swift raw multi-line string. `pre-edit` Write. `b2.rb` = `'a = [<<~ONE, <<~TWO]  \n  one  \nONE\n  two  \nTWO\n'` → `  two` (2 spaces removed from the second body). `b2.sh` = `'cat <<\'A\' <<"B"\na  \nA\nb  \nB\necho  \n'` → `b`. `b.swift` = `'let s = #"""\n  a  \n  """  \n  """#  \n'` → the line `  """  ` inside the string loses its 2 spaces.
+- Violates: C1 ("It changes no character inside a string literal")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 5
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-167 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-109
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 856 to 873 (`gate_file`), 1237 to 1247 (`project_dir`)
+- Trigger: A new, nearer `.sentinel/GOAL.md` takes the gate over with no question to the USER. Root goal `- verify: \`false\``. `pre-edit` Write of `sub/.sentinel/GOAL.md` = `- verify: \`true\`` → no `permissionDecision`. After the file lands, an edit and a `stop` with `cwd` = `sub` ask only for `true`. Also no `ask`: `.SENTINEL/GOAL.md` (the same file on a file system that ignores case); the absolute path of the gate file when the event's `cwd` is outside the project and `CLAUDE_PROJECT_DIR` is not set.
+- Violates: C12 ("No file in the project loosens the gate without the USER seeing it")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 6
+- Lens: trust and controls
+- Forward work stopped: yes
+
+### E-168 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-110
+- Class: BLOCKER
+- Where: `lib/sentinel.py` 765 to 766 (`new_findings`: the first run that parses becomes the baseline)
+- Trigger: A lint fault is not reported when the same edit repairs a syntax error. `old3.py` on disk = `import os\nx = (\n`; `pre-edit` Edit; the file becomes `import os\nx = ()\nimport json\n`; `post-edit` returns nothing. The unused `json` import, which the edit added, is never reported. A later edit that adds `import re` reports only `re`.
+- Violates: C3 ("every lint finding that the file did not have before the session's first edit to it")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 7
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-169 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-111
+- Class: DEFECT
+- Where: `lib/sentinel.py` 75 (`CONFLICT`), 893 (the check runs before the cleanup)
+- Trigger: A byte-order mark or a bare carriage return hides a conflict mark, and the hook then puts the mark at the start of a line. `pre-edit` Write of `a.py` = `'\ufeff<<<<<<< HEAD\nx = 1\n'`: no `deny`; `updatedInput.content` = `'<<<<<<< HEAD\nx = 1\n'`. Write of `'x = 1\r<<<<<<< HEAD\ry = 2\r'`: no `deny`.
+- Violates: C2 ("a merge-conflict marker")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 8
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-170 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-112
+- Class: DEFECT
+- Where: `lib/sentinel.py` 87 to 94 (`PLACEHOLDER`)
+- Trigger: Placeholders with an ellipsis pass. `pre-edit` Write, each allowed: `-- ... remaining queries unchanged`; `# ... (rest of file unchanged)`; `# ... keep existing code`; `{/* ... rest of the component ... */}`; `# Rest of the functions remain unchanged.`; a function body that is only `# ...`. Refused: `// ... existing code ...`; `# rest of the code here`; `// rest of code remains the same`.
+- Violates: C2 ("a placeholder for omitted code")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 9
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-171 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-113
+- Class: DEFECT
+- Where: `lib/sentinel.py` 67 to 70 (`INVISIBLE`, `NO_BREAK`)
+- Trigger: Invisible and look-alike characters that stay; a cleanup that changes a JavaScript name. `pre-edit` Write of `a.py` = `x = 1<char>\ny = 2\n`: unchanged for U+E0001, U+E0020, U+206A, U+206F, U+FFF9, U+1D173 (all category Cf), U+3164, U+115F, U+1160, U+FFA0 (fillers), U+2000 to U+200A, U+205F, U+3000, U+1680 (spaces). Write of `a.js` = `let a\u200db = 1;` → `let ab = 1;`: U+200D is legal inside a JavaScript name, so the name changes.
+- Violates: C1 ("invisible characters and non-breaking spaces"; "Only removes characters that cannot change meaning" is the code's own promise)
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 10
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-172 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-114
+- Class: DEFECT
+- Where: `lib/sentinel.py` 95 to 99 (`VERIFY`), 248 to 255 (`goal`), 258 to 261 (`unread` tests `"verify:"`)
+- Trigger: Some `verify:` lines, and a goal file that cannot be read, switch the gate off without a word. `GOAL.md` with `- verify : \`false\`` (a space before the colon), or `- Proof (verify): \`false\``: `status` prints `proof commands: none`; after an edit `stop` returns nothing. `GOAL.md` that is a folder, has mode 000, is a link to itself, or is UTF-16: after an edit `stop` returns nothing and exits 0.
+- Violates: C4, C5 ("none fails silently")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 11
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-173 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-115
+- Class: BLOCKER
+- Where: `skills/project-atlas/scripts/atlas.py` 306, 311 (`read_text`), 347 (`write_text`)
+- Trigger: `refresh` changes text outside the generated marks: it turns CRLF into LF. `INDEX.md` that starts `my head  \r\n\r\n` above the block; `atlas.py refresh .`; the 2 carriage returns are gone. Text with LF only stays as it was in all 3 files.
+- Violates: C7 ("`refresh` rewrites only the text between the generated marks")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 12
+- Lens: structural integrity
+- Forward work stopped: yes
+
+### E-174 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-116
+- Class: DEFECT
+- Where: `lib/sentinel.py` 1119 to 1121 (`runs`: only files in `state["files"]`, which holds only files with a language profile, matched by name)
+- Trigger: A proof's script can change with no notice. Trusted project. (a) `- verify: \`sh ./check\``; Write `check` (no extension) and its `post-edit`; `stop` returns nothing: the proof passes and no `systemMessage` names `check`. (b) `- verify: \`sh ./check.sh\``; `check.sh` rewritten by a Bash command; `stop` returns nothing. (c) `make test`, `npm test`, `python3 -m pytest -q` with `Makefile`, `package.json`, `conftest.py` edited: no file is named.
+- Violates: C12 ("No file in the project loosens the gate without the USER seeing it")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 13
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-175 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-117
+- Class: DEFECT
+- Where: `lib/sentinel.py` 951 (`READ_ONLY`: `[^;&|<>`$]*` lets a newline through)
+- Trigger: A Bash command of 2 lines that starts with a read-only command reaches `.sentinel/` with no `ask`. `pre-bash` with `ls .sentinel\nrm .sentinel/GOAL.md` → nothing. Also nothing: `diff .sentinel/GOAL.md --output=.sentinel/GOAL.md x`; `rm -rf .sent*`; `find . -name GOAL.md -delete`; `git checkout -- .`. After the goal is gone, `stop` prints `The proof commands in .sentinel/GOAL.md changed … They are now: none.` and does not block.
+- Violates: C12 (first sentence). The `stop` notice does appear.
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 14
+- Lens: trust and controls
+- Forward work stopped: no
+
+### E-176 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-118
+- Class: DEFECT
+- Where: `lib/sentinel.py` 954 to 977 (`pre_bash`), 1128 (`if not state["edits"]`)
+- Trigger: The session state can be deleted through Bash with no `ask`, and the gate then says nothing. Goal `- verify: \`false\``, 1 edit, `stop` → `block`. `pre-bash` returns nothing for `rm -rf ~/.cache`, `rm -rf ~/.cache/code-*`, `find ~/.cache -name 's1.json' -delete`, and `(sleep 1; rm -rf ~/.cache) &`. After the delayed delete, `stop` returns nothing. A delete in the foreground is caught: its own `post-bash` event counts as an edit and `stop` blocks.
+- Violates: C4 ("the `stop` hook returns `decision` `block` until every `verify:` command … has exited 0")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 15
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-177 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-119
+- Class: DEFECT
+- Where: `lib/sentinel.py` 113 to 116 (`config`), 248 to 252 (`goal`), 264 to 269 (`digest`)
+- Trigger: A `GOAL.md` or `config.json` that is a named pipe hangs every hook. `mkfifo .sentinel/GOAL.md` (or `config.json`); `pre-edit`, `post-edit`, `stop`, `session-start`: no answer in 20 s each (my harness ended them).
+- Violates: C5 ("Each hook ends before the timeout")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 16
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-178 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-120
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` 52 to 64 (`FAILED`), 1014 to 1021
+- Trigger: Other signs of failure in a Bash response still count as proof. Not trusted, goal `- verify: \`test -f ok.txt\``, no `ok.txt`. `post-bash` with the clean response plus `"code": 1`, or `"status": 1`, or `"success": false`, or `"killed": true`, or `"signal": "SIGKILL"`, or `"stderr": "boom\nExit code 2"`, or the response `{"stdout": null}`: the next `stop` returns nothing. Fails when Claude Code sends 1 of these for a failed command; what Claude Code 2.1.346 sends is UNVERIFIED (no login).
+- Violates: C4 ("a response that reports no error")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 17
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-179 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-121
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` 987 (`setdefault` before the check), 1137 (`Path(p).is_file()`)
+- Trigger: One `post-edit` event with a path the system cannot open disables `stop` for the session. 1 edit, `stop` → `block`. `post-edit` with a file name of 300 letters and `.py` → exit 1, `OSError(36, 'File name too long')`. Every later `stop` → exit 1, `systemMessage` `[code-sentinel] NOT CHECKED. The stop gate failed`. Fails when Claude Code sends `PostToolUse` for such a path; I did not see it do so.
+- Violates: C5 (the hook reports the fault, so it is not silent; the gate is off)
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 18
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-180 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-122
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` 1272 to 1273 (handlers for SIGTERM and SIGINT only)
+- Trigger: A hook ended by SIGHUP leaves its proof command running. Trusted, `- verify: \`sleep 30; touch MARK\``, `stop`, SIGHUP after 2 s: the hook ends with -1 and `pgrep` finds `/bin/sh -c sleep 30; touch MARK…`. Fails if Claude Code ends a hook by closing its terminal or with SIGHUP; which signal it sends is UNVERIFIED.
+- Violates: C5 (as F-89)
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 19
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-181 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-123
+- Class: FRAGILITY
+- Where: `lib/sentinel.py` 671 (`yaml.compose_all` runs inside the hook, outside `run()` and its budget), 723
+- Trigger: The built-in YAML check takes 19 of its 30 seconds just below the size limit. `post-edit` of `u5.yaml` = `"- a: 1\n" * 284000` (1.99 MB): 18.7 s and 18.9 s on an idle 8-core machine; 21.2 s with another job running. Fails on a machine half as fast.
+- Violates: C5 (timeout of 30 s)
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 20
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-182 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-124
+- Class: DEFECT
+- Where: `skills/project-atlas/scripts/atlas.py` 30 to 36 (`LABEL`, `LINK`, `HTML_IMG`), 42 (`INLINE`)
+- Trigger: `atlas.py check` still misses some broken links and still fails some sound text. In `REFERENCE.md`, `check` exit 0 (expected 1): `[![i](assets/none.png)](REFERENCE.md)` (a missing image inside a link text); `<a href="missing.md">x</a>`; `<img src=assets/none.png>`; `[a\nb](missing.md)`. `check` exit 1 (expected 0): `\[a\](missing.md)`; `[a](missing.md)` inside `<pre>` or `<code>`; `![x](//cdn.example.org/x.png)` (`image leaves the project`).
+- Violates: C7 ("exits 1 on … a broken relative link, a missing image … and exits 0 otherwise")
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 21
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-183 · 2026-12-14T13:40:07Z · FINDING · auditor: re-audit F-48 to F-92
+
+- ID: F-125
+- Class: DEFECT
+- Where: `skills/project-atlas/scripts/atlas.py` 36 (`HTML_IMG`: `[^>]*?` after each `<img`), 42 (`INLINE`: `<!--.*?-->`)
+- Trigger: `atlas.py check` and `refresh` run for 37 seconds or more on 2 small hostile files. `docs/atlas/BIG.md` = `"<!--" * 50000` (200 KB): `check` 37.3 s, `refresh` 37.1 s. `"<img " * 50000` (250 KB): no answer from either in 60 s. `"[x]: a\n" * 30000`: 6.1 s. I did not run these through the `stop` hook; its code gives the refresh 60 s and then blocks with "was not checked".
+- Violates: C7, C9 (`atlas.py check` cannot end on such an atlas)
+- Raised by: re-audit F-48 to F-92, LAUNCH E-148, `audits/WU1-reaudit-F48-F92-E-148.md`, finding 22
+- Lens: structural integrity
+- Forward work stopped: no
+
+### E-184 · 2026-12-14T13:40:07Z · REAUDIT · auditor: re-audit F-48 to F-92
+
+- Report: `audits/WU1-reaudit-F48-F92-E-148.md`, saved word for word; LAUNCH E-148; commit examined `1fd293b`.
+- Result: of F-48 to F-92, 36 do not reproduce, 3 reproduce as written (F-49, F-54, F-66) and 6 reproduce in part (F-50, F-53, F-64, F-75, F-86, F-90). These 9 stay open under their own IDs: finding 23, BLOCKER: F-49 still reproduces: Markdown and HTML keep invisible characters and non-breaking spaces; finding 24, BLOCKER: F-50 still reproduces for 4 of 12 texts; finding 25, BLOCKER: F-53 still reproduces through Bash; finding 26, BLOCKER: F-54 still reproduces: the suite fails on a machine that has shellcheck; finding 27, DEFECT: F-64 still reproduces for 1 of 6 texts; finding 28, DEFECT: F-66 still reproduces, both parts; finding 29, DEFECT: F-75 still reproduces for U+200E, U+200F and U+061C inside a string; finding 30, DEFECT: F-86 still reproduces for 1 of 7 routes, and for others of the same kind; finding 31, BLOCKER: F-90 still reproduces for 2 of 23 texts.
+- New FINDINGS: F-104 to F-125 (E-162 to E-183).
+- Not recorded as FINDINGS in the pass of E-150 to E-160: findings 12 to 14 of `audits/WU1-reaudit-F9-F47-E-147.md`, which restate F-12, F-14 and F-24 as still reproducing; they stay open under those IDs.
+- Forward work stopped: yes, until the BLOCKERS above are repaired and re-audited by an AUDITOR that did not raise them.
+
+### E-185 · 2026-12-14T13:42:00Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- Change: Plan, written before the edits, for the re-audit report E-148 (F-104 to F-125, and F-49, F-50, F-53, F-54, F-64, F-66, F-75, F-86, F-90 that still reproduce). F-53, F-86: closed by the session rule of E-161 (trust gained in a session waits for the next one). F-104: on a line with a quote, remove an odd character where the string mask marks it outside every string. F-105: build the key header in the test from 2 parts; a `sk-` body made of hyphenated words is no key; a test sends every file of the plugin through pre-edit. F-106: for Edit and MultiEdit, mask strings on the file as it will be. F-107: decide "a regex may start here" in 1 pass; a timed test. F-108: queue every here-document tag of a line; a Swift `#"""` string ends at `"""#`. F-109: any `.sentinel/GOAL.md` or `config.json`, compared without case, asks. F-110: when the file did not parse before the first edit, the first run that parses reports all its findings. F-111: check for conflict marks on the cleaned text too. F-112, F-50: a placeholder needs an ellipsis or a pointer word ("here", "goes here"), not the bare word "unchanged". F-113: remove category Cf, fillers and Zs spaces; keep U+200C and U+200D between name characters. F-114: `verify :` and `(verify):` count as lines that give no command; a goal file that exists and cannot be read blocks. F-115: atlas reads and writes with `newline=""`. F-116: record every edited path; name edited files that a proof names, and the build files of make, npm and pytest. F-117: a newline ends the read-only form; `diff` leaves the list. F-118: a second mark outside the cache. F-119: read the 2 gate files only when they are regular files. F-120: `stdout` must be a string; `Exit code` on any line; more failure keys. F-121: catch OSError per path. F-122: SIGHUP and SIGQUIT. F-123: lower the YAML limit. F-124, F-125, F-64, F-66, F-90: atlas link forms, bounded patterns, nested footnote use, links tested before any write, `ls-files -z`, `[^a-z]` not read as a footnote. F-54: the test file starts with a shebang. F-49 and F-75 need the USER: they are put to the USER, not repaired.
+- Checks: to follow in the next TRACE entry
+
+### E-186 · 2026-12-14T16:10:00Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- Change: The repairs planned in E-185, as built. Each names its regression test in `tests/test_sentinel.py` (classes `ThirdAudit`, `ThirdAuditAtlas`).
+  - F-104, F-113: wider sets of invisible characters and odd spaces; outside a string they go, also on a line with a quote. Deviation from E-185: what lies between the first and the last quote of a line stays, because the scanner misreads some nested forms (Kotlin `"a${"b"}"`); a joiner between 2 letters stays. Test: `test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays`.
+  - F-105: a `sk-` name of hyphenated words is not a secret. Test: `test_hyphenated_names_are_not_secrets_and_a_key_still_is`.
+  - F-106: Edit and MultiEdit text is judged in the file it lands in (`landings`). Test: `test_an_edit_inside_a_string_is_judged_as_part_of_the_file`.
+  - F-107: line bounds by bisection. Test: `test_a_large_javascript_file_is_scanned_in_time`.
+  - F-108: every here-document of a line; Swift and Rust raw strings. Test: `test_two_here_documents_on_a_line_and_raw_strings_keep_their_text`.
+  - F-109: `.sentinel` named in any case in a Bash command asks; the Write route was closed before (`gate_file`). Test: in `test_trust_gained_in_a_session_stays_out_after_the_cache_is_deleted`.
+  - F-110: lint on a line the broken file did not have is the edit's own. Test: `test_lint_added_by_the_edit_that_fixes_the_syntax_is_reported`.
+  - F-111: conflict mark after a BOM, an invisible character or a bare carriage return. Test: `test_conflict_marks_behind_a_mark_or_a_bare_return_are_refused`.
+  - F-112, F-50: placeholder pattern rebuilt. Test: `test_more_stubs_are_refused_and_sound_comments_pass`. Behaviour change: `// existing code unchanged` with no elision mark now passes.
+  - F-114, F-119: goal that is not UTF-8, not a regular file, or names `verify` in a form not read, blocks and is named; a pipe is never opened. Tests: `test_a_goal_that_cannot_be_read_blocks_and_says_so`, `test_a_pipe_in_place_of_a_gate_file_does_not_hang`.
+  - F-115, F-66, F-64, F-90, F-124, F-125 (atlas): line ends kept; link test before `init` writes; `git ls-files -z`; nested notes; `[^a-z]`; HTML `a`/`img`, unquoted; image inside a link; `<pre>`, `<code>`, comments hidden by plain search; bounded patterns. Tests: class `ThirdAuditAtlas`.
+  - F-116: content marks of every file a proof command names and of its build files, compared at each stop. Test: `test_a_changed_build_file_or_script_with_no_suffix_is_named`.
+  - F-117: `READ_ONLY` excludes line ends and drops `diff`. Test: `test_a_read_command_with_a_second_line_asks`.
+  - F-118, F-53, F-86: marks beside the trust record: "this session changed something" and the trust the session began with. Tests: `test_deleted_state_does_not_open_the_gate`, `test_trust_gained_in_a_session_stays_out_after_the_cache_is_deleted`.
+  - F-120: more failed answer shapes; Claude Code's own background sentence at a line start. Test: `test_more_failed_bash_answers_are_not_proof`.
+  - F-121: `is_file` that never raises. Test: `test_a_path_the_system_cannot_open_does_not_end_the_gate`.
+  - F-122: SIGHUP, SIGQUIT. Test: `test_a_hook_ended_by_hangup_ends_its_proof_command`.
+  - F-123: YAML over 500,000 bytes is not parsed, and the hook says so. Test: `test_a_large_yaml_file_is_not_parsed`.
+  - F-12: hooks in exec form with `args`. Test: `test_hook_commands_are_in_exec_form`.
+  - F-54: the shell syntax case carries a shebang, so `shellcheck`, where installed, adds no finding of its own. Not run with `shellcheck` on this machine (not installed): UNVERIFIED.
+- Not changed, for the USER: F-49 (Markdown and HTML keep invisible characters), F-75 (direction marks U+200E, U+200F, U+061C inside strings are not refused), F-14 (`commands/` folder), F-24 (the `verify:` pattern in 2 files, held equal by a test).
+- Checks: `python3 tests/test_sentinel.py` → `Ran 135 tests … OK`. `ruff check`, `ruff format --check`, `atlas.py check .`, `claude plugin validate`, `scripts/validate.sh`, `gen-catalog.py` + `git diff --exit-code docs/`: pass, twice. Parent revision `463f294` with the new test file: 23 of the 33 new tests fail; the 10 that pass there are `test_a_large_javascript_file_is_scanned_in_time`, `test_a_large_yaml_file_is_not_parsed` (machine speed) and tests whose repair landed in the uncommitted batch of E-161 or that restate earlier cover — to be named by the re-audit.
+- Framework: `FRAMEWORK.md` line on files outside the project updated.
+
+### E-187 · 2026-12-14T16:35:00Z · TRACE · builder
+
+- Lens: structural integrity
+- Work unit: WU-1
+- Change: Correction of the Checks line of E-186, which counted wrongly and gave a cause that was not observed. The 2 test classes run 33 tests; 8 of them are the older `Atlas` tests that `ThirdAuditAtlas` inherits, so 25 are new. At the parent revision `463f294` (its `lib/`, `atlas.py`, `hooks.json`; the new test file), 23 of the 25 failed. The 2 that passed there were `test_a_large_javascript_file_is_scanned_in_time` and `test_a_large_yaml_file_is_not_parsed`: their inputs did not reach the slow path. Both now use the triggers of the report (`"/ " * 950000`; `"- a: 1\n" * 284000`). No statement about "machine speed" or about the batch of E-161 stands.
+- Checks: the 2 rewritten tests at the parent: `FAILED (failures=2)` (15.3 s not less than 10; 17.6 s not less than 8). In the working tree: `Ran 2 tests in 4.246s`, `OK`. All 25 new tests therefore fail at the parent and pass here. The full suite and the 6 repository checks were run before these 2 tests were rewritten; the suite is run again before the commit.

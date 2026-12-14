@@ -35,8 +35,8 @@ clean text as `updatedInput` and tells Claude what it changed.
 
 | Fix | Write | Edit | Notes |
 |---|---|---|---|
-| Remove zero-width space, joiners, word joiner, BOM, soft hyphen | yes | yes | Not in Markdown or HTML, where they can be real text |
-| Non-breaking space to space | yes | yes | Same rule |
+| Remove zero-width space, word joiner, BOM, soft hyphen, direction marks, tag characters, fillers | yes | yes | Not in Markdown or HTML, where they can be real text. A joiner between 2 letters stays |
+| Non-breaking and other odd-width spaces to space | yes | yes | Same rule |
 | CRLF to LF | unless the file on disk uses CRLF | same | |
 | Strip trailing spaces and tabs | yes | all lines but the last | Markdown exempt |
 | Collapse 3 or more blank lines to 2 | yes | no | |
@@ -50,7 +50,8 @@ in Markdown, and `<pre>`, `<script>`, `<style>`, `<textarea>` in HTML. Marked ch
 they are. An Edit is scanned in the file it lands in, so new text inside an open multi-line
 string is left alone. Text with no quotes is data too, so YAML and any JavaScript or TypeScript
 file with JSX tags get the prose rule: only trailing spaces and line ends are cleaned. A line with a
-JavaScript regex literal is left whole. Where the scanner cannot follow a string form (Ruby `%q`, Elixir sigils,
+JavaScript regex literal is left whole. On any line, what lies between the first and the last quote
+keeps its invisible characters, because it may be a nested string. Where the scanner cannot follow a string form (Ruby `%q`, Elixir sigils,
 PHP mixed with HTML, an Edit whose old text is not found exactly once), it changes nothing. For
 Python, the hook also compares the syntax tree before and after, and drops the cleanup if they differ.
 
@@ -60,8 +61,10 @@ The write is denied and never reaches disk.
 
 - Secrets: private key header, AWS access key, GitHub token, Slack token, `sk-` API key, Google API key.
 - Bidirectional control characters (the Trojan Source attack).
-- Merge conflict markers (`<<<<<<< ` and `>>>>>>> ` at the start of a line), in code files.
-- Placeholder comments such as `// ... existing code ...` or `# rest of the implementation here`, in code files.
+- Merge conflict markers (`<<<<<<< `, `>>>>>>> ` and `||||||| ` at the start of a line), in code files.
+- Placeholder comments such as `// ... existing code ...`, `// ...` or `# rest of the implementation here`, in code files.
+  A comment that only speaks of existing code (`# The existing code stays unchanged.`) passes.
+- A marker or placeholder inside a string of the file it lands in (a test fixture) passes, for Write, Edit and MultiEdit.
 
 ## Per-file checks
 
@@ -104,6 +107,8 @@ blocks and names the commands it had no time to run.
 commands in `~/.config/code-sentinel/trust.json`. `untrust` removes it. `status` shows it. The
 slash commands `/code-sentinel-skills:trust` and `/code-sentinel-skills:untrust` run these for
 the user; Claude cannot start them. Trust ends when a `verify:` line is added, removed, or changed.
+Trust given while a session is open counts from the next session. What each session began with is
+kept in `~/.config/code-sentinel/sessions/`, so deleting the plugin's cache does not change it.
 
 Claude Code asks the user before Claude may write anything in `~/.config/code-sentinel/`,
 `.sentinel/GOAL.md` or `.sentinel/config.json` (also through a link to one),

@@ -37,9 +37,11 @@ Those lines are typed inside Claude Code. From a shell, with no Claude session o
 install is:
 
 ```
-claude plugin marketplace add CatCorner22/Claude_Skills_2
+claude plugin marketplace add CatCorner22/Claude_Skills_2#devin/1797007985-first-pass-plugin
 claude plugin install code-sentinel-skills@treasury-analyst-skills
 ```
+
+After the merge into `main`, leave out `#devin/1797007985-first-pass-plugin`.
 
 Check it: `claude plugin list` must show `code-sentinel-skills` as enabled.
 
@@ -69,20 +71,27 @@ A project's files can name commands to run. So the plugin runs none of them unti
 - See the state: `python3 lib/sentinel.py status <project>`
 
 Trust ends by itself when a `verify:` line in `.sentinel/GOAL.md` is added, removed, or changed.
+Trust you give while a Claude Code session is open counts from the next session: in the open
+session the plugin still runs none of the project's commands, whatever Claude types.
 The record is `~/.config/code-sentinel/trust.json`, outside every project. Claude Code asks you
 before Claude may edit `.sentinel/GOAL.md` or `.sentinel/config.json`, or touch the trust record
 or the plugin's own state, and before a Bash command that names `.sentinel/` and is not a plain
 read. A Bash command can still reach those files in ways no pattern sees. So at Stop the plugin
 tells you when the proof commands, the gate settings, or the trust state changed during the
-session, and when Claude edited a file that a proof command runs.
+session, and when a file that a proof command names, or its build file (`Makefile`,
+`package.json`, `Cargo.toml` and the like), changed since the last stop.
 
 ## Limits
 
 - Edits made through the Bash tool (`sed -i`, redirects) are not checked one by one. Any Bash
   command makes earlier proof stale, so the Stop gate still judges the result.
 - The hooks fix characters only. They report logic problems; Claude fixes them.
-- On a line that holds a quote, invisible characters stay as written: they may be string data.
-  Markdown and HTML keep them everywhere. Spaces at the end of a line outside a string still go.
+- Invisible characters inside a string stay as written, and so do those between the first and
+  the last quote of a line: they may be string data. Those before or after go. A joiner between 2
+  letters stays, because it can be part of a name. Markdown and HTML keep them everywhere.
+  Spaces at the end of a line outside a string still go.
+- A YAML file over 500,000 bytes is not parsed after an edit; the hook says so.
+- A goal file that is there and cannot be read as UTF-8 text blocks the Stop gate and is named.
 - Text over 2 million characters is checked for secrets and not cleaned; the hook says so.
 - A `verify:` line may be a list item, a numbered item, a checkbox, bold, or italic. A line that says
   `verify:` and gives no command blocks the Stop gate and is named.

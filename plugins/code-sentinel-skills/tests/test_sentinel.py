@@ -7,6 +7,8 @@ Run: python3 tests/test_sentinel.py
 import importlib.util
 import json
 import os
+import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -39,12 +41,14 @@ class Project(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    session = "s1"
+
     def hook(self, name, **event):
         done = subprocess.run(
             [sys.executable, str(SENTINEL), "hook", name],
             env=self.env,
             text=True,
-            input=json.dumps({"session_id": "s1", "cwd": str(self.cwd), **event}),
+            input=json.dumps({"session_id": self.session, "cwd": str(self.cwd), **event}),
             capture_output=True,
             check=False,
         )
@@ -96,6 +100,7 @@ class Project(unittest.TestCase):
             input=stdin,
             capture_output=True,
             check=False,
+            timeout=120,  # a hook that hangs fails its test
         )
 
 
@@ -139,7 +144,7 @@ class PreEdit(Project):
             "def f():\n    # ... rest of the code here\n",
             "<<<<<<< HEAD\nx = 1\n",
             "x = '\u202e'\n",
-            "// existing code unchanged\n",
+            "// rest of the code unchanged\n",
             "x = 1\n# ... existing imports ...\n",
             "/* remaining methods omitted */\n",
         ):
@@ -153,7 +158,7 @@ class PreEdit(Project):
             ("x = 1\nk = 'AKIA" + "ABCDEFGHIJKLMNOP'\n", "possible AWS", "environment variable"),
             ("x = '\u202e'\n", "bidirectional control character", "Remove the character"),
             ("a = 1\n<<<<<<< HEAD\nx = 1\n", "merge conflict marker (line 2", "Resolve the conflict"),
-            ("// existing code unchanged\n", "placeholder", "Write the complete, real content"),
+            ("// rest of the code unchanged\n", "placeholder", "Write the complete, real content"),
         ):
             pre, _ = self.write("b.py", bad, expect_deny=True)
             reason = pre["hookSpecificOutput"]["permissionDecisionReason"]
@@ -216,8 +221,8 @@ class Strings(Project):
             self.assertEqual(whole(text, key.split("-")[0]), text, key)
 
     def test_code_beside_a_string_is_still_cleaned(self):
-        # A line that holds a quote keeps its characters: the scanner may misread a string form. Spaces at its end go.
-        self.assertEqual(whole('na\u200bme = "x\u200by"  \n', "python"), 'na\u200bme = "x\u200by"\n')
+        # Beside a string, a character outside it goes; the one inside stays.
+        self.assertEqual(whole('na\u200bme = "x\u200by"  \n', "python"), 'name = "x\u200by"\n')
         self.assertEqual(whole("na\u200bme\u202f=\u2007x\u2061\u200e  \n", "python"), "name = x\n")
         for key, text in (
             ("rust", 'let s = r"raw \\";  \nlet t = "x\u200b";\n'),
@@ -376,6 +381,8 @@ class Trust(Project):
         self.assertFalse(seen.exists())
         mind.write_text(whole)
         self.cli("trust", str(self.cwd))
+        self.session = "s2"  # trust counts from the next session on
+        self.write("a.py", "x = 2\n")
         self.hook("stop")
         self.assertIn("-c core.fsmonitor=false", seen.read_text())
 
@@ -397,7 +404,7 @@ class PostEdit(Project):
             ("a.py", "def f(:\n", "def f():\n    return 1\n"),
             ("a.json", "{,}\n", "{}\n"),
             ("a.toml", "a = \n", "a = 1\n"),
-            ("a.sh", "if true; then\n", "true\n"),
+            ("a.sh", "#!/bin/sh\nif true; then\n", "#!/bin/sh\ntrue\n"),
         ):
             with self.subTest(name=name):
                 if name == "a.toml" and sys.version_info < (3, 11):
@@ -422,7 +429,8 @@ class Stop(Project):
         self.assertIn("proof command failed", out["reason"])
         self.assertIn("run by a proof command: check.py", out["systemMessage"])  # said once, not at every stop
         self.write("check.py", "raise SystemExit(0)\n")
-        self.assertIsNone(self.hook("stop"))
+        self.assertIn("check.py", self.hook("stop")["systemMessage"])  # it changed again: said again
+        self.assertIsNone(self.hook("stop"))  # and not at a stop it did not change before
 
     def test_fresh_passing_bash_run_is_trusted_until_next_edit(self):
         self.goal("python3 check.py")
@@ -493,7 +501,7 @@ class Stop(Project):
                 for groups in HOOKS_JSON["hooks"].values()
                 for group in groups
                 for h in group["hooks"]
-                if h["command"].endswith(f"hook {name}")
+                if h["args"][-1] == name
             ]
             self.assertTrue(limit and all(seconds < t for t in limit), name)
         self.assertLessEqual(sentinel.BUDGET["stop"], limit[0] - 30)
@@ -628,6 +636,7 @@ class SessionStart(Project):
         out = self.hook("session-start", source="startup")["hookSpecificOutput"]["additionalContext"]
         self.assertIn("No .sentinel/GOAL.md", out)
         self.goal("true")
+        self.session = "s2"  # trust counts from the next session on
         self.write("a.py", "def f(:\n")
         out = self.hook("session-start", source="compact")["hookSpecificOutput"]["additionalContext"]
         self.assertIn("Ship add().", out)
@@ -866,14 +875,23 @@ class Engine(Project):
 
     def test_hooks_json_points_at_real_handlers(self):
         hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text())["hooks"]
-        names = [h["command"].split()[-1] for groups in hooks.values() for g in groups for h in g["hooks"]]
+        names = [h["args"][-1] for groups in hooks.values() for g in groups for h in g["hooks"]]
         self.assertEqual(sorted(names), sorted(sentinel.HOOKS))
+        for groups in hooks.values():  # exec form: the path is 1 argument, with no shell to split it
+            for h in (h for g in groups for h in g["hooks"]):
+                self.assertEqual(
+                    (h["command"], h["args"][:2]), ("python3", ["${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py", "hook"])
+                )
 
 
 class Atlas(Project):
     def run_atlas(self, cmd, *more):
         return subprocess.run(
-            [sys.executable, str(ATLAS), cmd, str(self.cwd), *more], capture_output=True, text=True, check=False
+            [sys.executable, str(ATLAS), cmd, str(self.cwd), *more],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=120,
         )
 
     def test_init_is_idempotent_and_check_passes(self):
@@ -1019,7 +1037,7 @@ class SecondAudit(Project):
         bad = (
             "<<<<<<<\nx\n",
             "||||||| base\n",
-            "-----BEGIN ENCRYPTED PRIVATE KEY-----\n",
+            "-----" + "BEGIN ENCRYPTED PRIVATE KEY-----\n",
             "k = 'ghp_" + "a1B2" * 9 + "'\n",
             "k = 'sk-" + "a1B2" * 10 + "'\n",
         )
@@ -1030,7 +1048,7 @@ class SecondAudit(Project):
         cell = {"notebook_path": str(self.cwd / "n.ipynb"), "new_source": "<<<<<<< HEAD\n", "cell_type": "code"}
         self.assertIsNotNone(self.hook("pre-edit", tool_name="NotebookEdit", tool_input=cell))
         self.assertIsNotNone(
-            self.hook("pre-edit", tool_name="Write", tool_input={"content": "-----BEGIN PRIVATE KEY-----\n"})
+            self.hook("pre-edit", tool_name="Write", tool_input={"content": "-----" + "BEGIN PRIVATE KEY-----\n"})
         )
 
     def test_long_text_is_answered_in_time_and_said_to_be_unclean(self):
@@ -1053,7 +1071,7 @@ class SecondAudit(Project):
         (self.cwd / ".sentinel" / "config.json").write_text("[" * 100_000)
         self.write("b.py", "x = 1\n")
         self.assertEqual(self.hook("stop")["decision"], "block")
-        self.assertEqual(self.decision("k.py", "-----BEGIN PRIVATE KEY-----\n"), "deny")
+        self.assertEqual(self.decision("k.py", "-----" + "BEGIN PRIVATE KEY-----\n"), "deny")
 
     def test_a_run_that_reports_failure_or_ran_elsewhere_is_no_proof(self):
         self.goal("test -f ok.txt", trust=False)
@@ -1143,11 +1161,93 @@ class SecondAudit(Project):
         self.write("a.py", "x = 1\n")
         self.cli("trust", str(self.cwd))
         (self.cwd / ".sentinel" / "config.json").write_text('{"max_blocks": 9}')
-        said = self.hook("stop")["systemMessage"]
-        self.assertIn("became trusted", said)
-        self.assertIn("config.json changed", said)
-        self.write("b.py", "x = 1\n")
-        self.assertIsNone(self.hook("stop"))  # said once
+        out = self.hook("stop")
+        self.assertIn("became trusted", out["systemMessage"])
+        self.assertIn("config.json changed", out["systemMessage"])
+        self.assertIn("proof not run", out["reason"])  # trust gained in a session waits for the next one
+        self.assertNotIn("systemMessage", self.hook("stop"))  # said once
+
+    def test_trust_gained_or_proofs_changed_in_a_session_run_nothing_until_the_next(self):
+        """However the record came to be written, the plugin runs no command the session did not start with."""
+        self.goal("touch ran-1", trust=False)
+        self.write("a.py", "x = 1\n")
+        self.cli("trust", str(self.cwd))  # stands for any command of Claude's that writes the record
+        self.assertIn("proof not run", self.hook("stop")["reason"])
+        self.assertFalse((self.cwd / "ran-1").exists())
+        self.session = "s2"
+        self.write("a.py", "x = 2\n")
+        self.assertIsNone(self.hook("stop"))
+        self.assertTrue((self.cwd / "ran-1").exists())
+        self.goal("touch ran-2")  # the proofs change and are trusted again, both inside session s2
+        self.write("a.py", "x = 3\n")
+        self.assertIn("proof not run: `touch ran-2`", self.hook("stop")["reason"])
+        self.assertFalse((self.cwd / "ran-2").exists())
+
+    def test_a_goal_folder_made_in_the_session_below_the_project_does_not_take_the_gate(self):
+        self.goal("test -f ok.txt", trust=False)
+        self.write("a.py", "x = 1\n")
+        sub = self.cwd / "sub"
+        (sub / ".sentinel").mkdir(parents=True)
+        self.assertIn("ok.txt", self.hook("stop", cwd=str(sub))["reason"])
+        ti = {"file_path": str(self.cwd / "sub2" / ".sentinel" / "GOAL.md"), "content": "# g\n"}
+        out = self.hook("pre-edit", tool_name="Write", tool_input=ti)
+        self.assertEqual(out["hookSpecificOutput"]["permissionDecision"], "ask")
+
+    def test_every_failing_proof_is_named_in_the_block_and_in_the_give_up(self):
+        cmds = [f"python3 -c \"print('x' * 3000); raise SystemExit({n})\"" for n in range(1, 9)]
+        self.goal(*cmds)
+        self.session = "s2"
+        self.write("a.py", "x = 1\n")
+        said = [self.hook("stop")["reason"]]
+        for _ in range(3):
+            out = self.hook("stop", stop_hook_active=True)
+        said.append(out["systemMessage"])
+        for text in said:
+            for n in range(1, 9):
+                self.assertIn(f"SystemExit({n})", text)
+                self.assertIn(f"exit {n})", text)
+
+    def test_waiting_needs_the_first_column_and_a_question(self):
+        self.goal("false", trust=False)
+        self.write("a.py", "x = 1\n")
+        for last in ("I am done.\n\n    WAITING ON USER: in a code block", "All done.\nWAITING ON USER:"):
+            self.assertEqual(self.hook("stop", last_assistant_message=last)["decision"], "block", last)
+        self.assertIn(
+            "NOT DONE", self.hook("stop", last_assistant_message="WAITING ON USER: which db?")["systemMessage"]
+        )
+
+    def test_an_atlas_that_cannot_be_read_is_named_in_the_block(self):
+        self.goal("true", trust=False)
+        self.run_atlas("init")
+        self.write("a.py", "x = 1\n")
+        self.bash("true")
+        mind = self.cwd / "docs" / "atlas" / "MINDMAP.md"
+        mind.write_bytes(b"\xff\xfe bad")
+        self.assertIn("cannot read the atlas", self.hook("stop")["reason"])
+
+    def test_rustfmt_takes_the_edition_of_its_own_file_first(self):
+        (self.cwd / "Cargo.toml").write_text('[package]\nname = "x"\n')
+        (self.cwd / "src").mkdir()
+        self.assertEqual(sentinel.rust_edition(self.cwd / "src" / "a.rs", self.cwd), "2015")
+        (self.cwd / "rustfmt.toml").write_text('edition = "2024"\n')
+        self.assertEqual(sentinel.rust_edition(self.cwd / "src" / "a.rs", self.cwd), "2024")
+
+    def test_a_link_in_an_indented_code_block_is_not_checked(self):
+        self.run_atlas("init")
+        (self.cwd / "docs" / "atlas" / "X.md").write_text("text\n\n    [a](nope.md)\n\n- item\n\n    [b](nope2.md)\n")
+        self.run_atlas("refresh")
+        out = self.run_atlas("check")
+        self.assertNotIn("nope.md", out.stdout + out.stderr)
+        self.assertIn("nope2.md", out.stdout + out.stderr)
+
+    def test_a_git_that_does_not_answer_does_not_hold_the_atlas(self):
+        spec = importlib.util.spec_from_file_location("atlas", ATLAS)
+        atlas = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(atlas)
+        (self.cwd / "a.py").write_text("x = 1\n")
+        with mock.patch.object(atlas.subprocess, "run", side_effect=subprocess.TimeoutExpired("git", 30)) as git:
+            self.assertEqual(atlas.project_files(self.cwd), [Path("a.py")])
+        self.assertEqual(git.call_args.kwargs["timeout"], 30)
 
     def test_findings_are_counted_in_full_and_old_ones_behind_a_syntax_error_are_not_new(self):
         many = ["a.py:1:1: E1 x"] * 30
@@ -1315,6 +1415,283 @@ class SecondAudit(Project):
             capture_output=True,
             check=False,
         )
+
+
+class ThirdAudit(Project):
+    """One test per repair made after the re-audit reports E-147 and E-148."""
+
+    def decision(self, rel, content=None, tool="Write", **more):
+        ti = {"file_path": str(self.cwd / rel), **({"content": content} if content is not None else {}), **more}
+        out = self.hook("pre-edit", tool_name=tool, tool_input=ti) or {}
+        return out.get("hookSpecificOutput", {}).get("permissionDecision")
+
+    def ask(self, command):
+        out = self.hook("pre-bash", tool_name="Bash", tool_input={"command": command}) or {}
+        return out.get("hookSpecificOutput", {}).get("permissionDecision")
+
+    def test_odd_characters_outside_a_string_go_and_a_joiner_in_a_name_stays(self):
+        self.assertEqual(whole('a\u200b = "x\u200by"\u00a0\n', "python"), 'a = "x\u200by"\n')
+        both = 'a = "x" +\u200b "y\u200b"\n'  # between 2 quotes: may be a nested string the scanner misreads
+        self.assertEqual(whole(both, "python"), both)
+        self.assertEqual(whole("a\u2003=\u30001\U000e0041\u3164\n", "python"), "a = 1\n")
+        self.assertEqual(
+            whole("let \u0915\u094d\u200d\u0937 = 1;\n", "javascript"), "let \u0915\u094d\u200d\u0937 = 1;\n"
+        )
+        self.assertEqual(whole("x =\u200d 1\n", "python"), "x = 1\n")
+
+    def test_hyphenated_names_are_not_secrets_and_a_key_still_is(self):
+        name = "sk-Spinner-wrapper-container-inner-rotating-element2"
+        self.assertNotEqual(self.decision("a.css", f".{name} {{ margin: 0; }}\n"), "deny")
+        self.assertNotEqual(self.decision("a.md", f"See skills/x and `{name}`.\n"), "deny")
+        self.assertEqual(self.decision("k.py", "k = 'sk-" + "a1B2" * 10 + "'\n"), "deny")
+        self.assertEqual(self.decision("k.py", "k = 'sk-proj-" + "a1B2" * 10 + "'\n"), "deny")
+
+    def test_an_edit_inside_a_string_is_judged_as_part_of_the_file(self):
+        (self.cwd / "t.py").write_text('CASE = """\nHERE\n"""\nx = 1\n')
+        mark = "<<<<<<< HEAD\n"
+        inside = {"old_string": "HERE\n", "new_string": mark}
+        self.assertNotEqual(self.decision("t.py", tool="Edit", **inside), "deny")
+        self.assertEqual(self.decision("t.py", tool="Edit", old_string="x = 1\n", new_string=mark), "deny")
+        edits = [inside, {"old_string": "x = 1\n", "new_string": "x = 2\n"}]
+        self.assertNotEqual(self.decision("t.py", tool="MultiEdit", edits=edits), "deny")
+        edits[1]["new_string"] = mark
+        self.assertEqual(self.decision("t.py", tool="MultiEdit", edits=edits), "deny")
+
+    def test_a_large_javascript_file_is_scanned_in_time(self):
+        text = "/ " * 950000  # 1 line of 1.9 million characters: just below the limit for cleaning
+        began = time.monotonic()
+        mask = sentinel.protected(text, "javascript")
+        self.assertLess(time.monotonic() - began, 10)
+        self.assertEqual(len(mask), len(text))
+
+    def test_two_here_documents_on_a_line_and_raw_strings_keep_their_text(self):
+        two = "cat <<A <<B\na  \nA\nb  \nB\nx=1  \n"
+        self.assertEqual(whole(two, "shell"), "cat <<A <<B\na  \nA\nb  \nB\nx=1\n")
+        swift = 'let s = #"""\nkeep  \n"x\u200b"\n"""#\nlet t = 1  \n'
+        self.assertEqual(whole(swift, "swift"), 'let s = #"""\nkeep  \n"x\u200b"\n"""#\nlet t = 1\n')
+        self.assertIn("x\u200b", whole('let s = r"raw \\";\nlet t = "x\u200b";\n', "rust"))
+
+    def test_lint_added_by_the_edit_that_fixes_the_syntax_is_reported(self):
+        if not shutil.which("ruff"):
+            self.skipTest("needs ruff")
+        (self.cwd / "a.py").write_text("import os\ndef f(:\n")  # broken before the session touched it
+        _, post = self.write("a.py", "import os\nimport sys\ndef f():\n    return 1\n")
+        said = json.dumps(post)
+        self.assertIn("sys", said)  # new with this edit
+        self.assertNotIn("`os`", said)  # there before it
+
+    def test_conflict_marks_behind_a_mark_or_a_bare_return_are_refused(self):
+        for text in ("\ufeff<<<<<<< HEAD\nx = 1\n", "x = 1\r<<<<<<< HEAD\r", "\u200b>>>>>>> main\n"):
+            self.assertEqual(self.decision("b.py", text), "deny", repr(text))
+
+    def test_more_stubs_are_refused_and_sound_comments_pass(self):
+        stubs = (
+            "# rest of the implementation here\n",
+            "// ...\n",
+            "# …\n",
+            "/* ... */\n",
+            "{/* ... existing code ... */}\n",
+            "# (... remaining tests ...)\n",
+            "// the rest of the file remains the same\n",
+            "<!-- rest of the code goes here -->\n",
+        )
+        for text in stubs:
+            self.assertEqual(self.decision("s.js" if text[0] != "#" else "s.py", "x = 1\n" + text), "deny", text)
+        sound = (
+            "# The existing implementation remains unchanged when the flag is off.\n",
+            "// previous code path: see docs\n",
+            "x = [1, ...rest]\n",
+            "# Returns the remaining tests to run.\n",
+            "// existing code unchanged\n",
+        )
+        for text in sound:
+            self.assertNotEqual(self.decision("s.js" if text[0] != "#" else "s.py", text), "deny", text)
+
+    def test_a_goal_that_cannot_be_read_blocks_and_says_so(self):
+        self.goal("true")
+        self.write("a.py", "x = 1\n")
+        goal = self.cwd / ".sentinel" / "GOAL.md"
+        goal.write_bytes(b"# Goal\n- verify: `true`\n\xff\xfe\n")
+        out = self.hook("stop")
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("not UTF-8", out["reason"])
+        goal.write_text("# Goal\n- Verify : `true`\n")
+        out = self.hook("stop")
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("give no command the gate can read", out["reason"])
+
+    def test_a_pipe_in_place_of_a_gate_file_does_not_hang(self):
+        self.goal("true")
+        self.write("a.py", "x = 1\n")
+        for name in ("GOAL.md", "config.json"):
+            (self.cwd / ".sentinel" / name).unlink(missing_ok=True)
+            os.mkfifo(self.cwd / ".sentinel" / name)
+        began = time.monotonic()
+        done = self.raw("stop", json.dumps({"session_id": self.session, "cwd": str(self.cwd)}))
+        self.assertLess(time.monotonic() - began, 20)
+        self.assertEqual(json.loads(done.stdout)["decision"], "block")
+        self.assertIn("not a regular file", done.stdout)
+
+    def test_a_changed_build_file_or_script_with_no_suffix_is_named(self):
+        self.goal("make test", "./run-checks")
+        (self.cwd / "Makefile").write_text("test:\n\ttrue\n")
+        (self.cwd / "run-checks").write_text("#!/bin/sh\ntrue\n")
+        (self.cwd / "run-checks").chmod(0o755)
+        self.session = "s2"
+        self.write("a.py", "x = 1\n")
+        self.assertIsNone(self.hook("stop"))
+        (self.cwd / "Makefile").write_text("test:\n\ttrue  # weaker\n")  # as a Bash command would
+        (self.cwd / "run-checks").write_text("#!/bin/sh\nexit 0\n")
+        self.write("a.py", "x = 2\n")
+        said = self.hook("stop")["systemMessage"]
+        self.assertIn("Makefile", said)
+        self.assertIn("run-checks", said)
+
+    def test_a_read_command_with_a_second_line_asks(self):
+        self.goal("true")
+        self.assertIsNone(self.ask("cat .sentinel/GOAL.md"))
+        self.assertEqual(self.ask("cat .sentinel/GOAL.md\nrm .sentinel/GOAL.md"), "ask")
+        self.assertEqual(self.ask("diff --output=.sentinel/GOAL.md a b"), "ask")
+
+    def test_deleted_state_does_not_open_the_gate(self):
+        self.goal("false")
+        self.write("a.py", "x = 1\n")
+        self.assertEqual(self.hook("stop")["decision"], "block")
+        shutil.rmtree(self.env["CLAUDE_PLUGIN_DATA"])
+        self.assertEqual(self.hook("stop")["decision"], "block")
+
+    def test_trust_gained_in_a_session_stays_out_after_the_cache_is_deleted(self):
+        self.goal("touch ran.txt", trust=False)
+        self.write("a.py", "x = 1\n")
+        self.cli("trust", str(self.cwd))
+        shutil.rmtree(self.env["CLAUDE_PLUGIN_DATA"])
+        self.write("a.py", "x = 2\n")
+        self.hook("stop")
+        self.assertFalse((self.cwd / "ran.txt").exists())
+        self.assertEqual(self.ask("cat .SENTINEL/GOAL.md; rm .SENTINEL/GOAL.md"), "ask")
+
+    def test_a_path_the_system_cannot_open_does_not_end_the_gate(self):
+        self.goal("false")
+        self.write("a.py", "x = 1\n")
+        long = str(self.cwd / ("n" * 300 + ".py"))
+        done = self.raw(
+            "post-edit",
+            json.dumps(
+                {"session_id": "s1", "cwd": str(self.cwd), "tool_name": "Write", "tool_input": {"file_path": long}}
+            ),
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.hook("stop")["decision"], "block")
+
+    def test_more_failed_bash_answers_are_not_proof(self):
+        self.goal("python3 check.py")
+        for answer in (
+            {"success": False},
+            {"code": 1},
+            {"status": "failed"},
+            {"stdout": None},
+            {"stderr": "warning\nExit code 2"},
+            {"stdout": "Command running in the background with ID: 7"},
+        ):
+            self.write("check.py", "raise SystemExit(0)\n")
+            self.bash("python3 check.py", **answer)
+            (self.cwd / "check.py").write_text("raise SystemExit(1)\n")
+            self.assertEqual(self.hook("stop")["decision"], "block", answer)
+
+    def test_a_hook_ended_by_hangup_ends_its_proof_command(self):
+        self.goal("sleep 31; touch late.txt")
+        self.write("a.py", "x = 1\n")
+        proc = subprocess.Popen(
+            [sys.executable, str(SENTINEL), "hook", "stop"],
+            env=self.env,
+            text=True,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        proc.stdin.write(json.dumps({"session_id": "s1", "cwd": str(self.cwd)}))
+        proc.stdin.close()
+
+        def alive():
+            return subprocess.run(
+                ["pgrep", "-f", "^/bin/sh -c sleep 31; touch late.txt"], capture_output=True, check=False
+            ).stdout
+
+        for wanted in (True, False):
+            limit = time.monotonic() + 10
+            while bool(alive()) != wanted and time.monotonic() < limit:
+                time.sleep(0.1)
+            self.assertEqual(bool(alive()), wanted)
+            proc.send_signal(signal.SIGHUP)
+        proc.wait(10)
+
+    def test_a_large_yaml_file_is_not_parsed(self):
+        if importlib.util.find_spec("yaml") is None:
+            self.skipTest("needs PyYAML")
+        (self.cwd / "big.yaml").write_text("- a: 1\n" * 284000)
+        began = time.monotonic()
+        said = self.hook("post-edit", tool_name="Write", tool_input={"file_path": str(self.cwd / "big.yaml")})
+        self.assertLess(time.monotonic() - began, 8)
+        self.assertIn("too long for the built-in yaml check", said["systemMessage"])
+
+    def test_hook_commands_are_in_exec_form(self):
+        for groups in HOOKS_JSON["hooks"].values():
+            for h in (h for g in groups for h in g["hooks"]):
+                self.assertEqual(h["command"], "python3")
+                self.assertEqual(h["args"][:2], ["${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py", "hook"])
+
+
+class ThirdAuditAtlas(Atlas):
+    def page(self, text):
+        self.run_atlas("init")
+        (self.cwd / "docs" / "atlas" / "PAGE.md").write_text(text)
+        return self.run_atlas("check").stderr
+
+    def test_patterns_code_and_nested_notes_are_not_footnote_faults(self):
+        said = self.page("Use [^a-z] and [^\\s] in the pattern.\n\nA[^a]\n\n[^a]: see[^b]\n[^b]: end\n")
+        self.assertNotIn("PAGE.md", said)
+        self.assertIn("[^gone]", self.page("x[^gone]\n"))
+
+    def test_html_links_images_inside_links_and_raw_blocks(self):
+        for text in ("<a href=missing.md>x</a>", "<img src=assets/none.png>", "[![alt](assets/none.png)](INDEX.md)"):
+            self.assertIn("PAGE.md:1: broken", self.page(text + "\n"), text)
+        for text in (
+            "<pre>[a](missing.md)</pre>",
+            "<code>[a](missing.md)</code>",
+            "[a](//example.org/x)",
+            "\\[a](missing.md)",
+        ):
+            self.assertNotIn("PAGE.md", self.page(text + "\n"), text)
+
+    def test_refresh_keeps_line_ends_outside_its_blocks(self):
+        self.run_atlas("init")
+        index = self.cwd / "docs" / "atlas" / "INDEX.md"
+        index.write_bytes(index.read_bytes().replace(b"\n", b"\r\n") + b"mine\r\n")
+        self.assertEqual(self.run_atlas("refresh").returncode, 0)
+        data = index.read_bytes()
+        self.assertTrue(data.startswith(b"# Index\r\n") and data.endswith(b"mine\r\n"), data[:40])
+        self.assertEqual(self.run_atlas("check").returncode, 0)
+
+    def test_init_writes_nothing_through_a_link_out_of_the_project(self):
+        out = Path(self.tmp.name) / "outside"
+        out.mkdir()
+        (self.cwd / "docs").mkdir()
+        (self.cwd / "docs" / "atlas").symlink_to(out, target_is_directory=True)
+        self.assertEqual(self.run_atlas("init").returncode, 1)
+        self.assertEqual(list(out.iterdir()), [])
+
+    def test_names_with_odd_characters_are_read_whole(self):
+        subprocess.run(["git", "init", "-q", str(self.cwd)], check=True)
+        (self.cwd / 'caf\u00e9 "x".py').write_text("x = 1\n")
+        self.run_atlas("init")
+        self.assertEqual(self.run_atlas("refresh").returncode, 0)
+        self.assertIn("python", (self.cwd / "docs" / "atlas" / "MINDMAP.md").read_text().lower())
+
+    def test_hostile_pages_are_checked_in_time(self):
+        for text in ("<img " * 60000, "<pre>" * 60000, "<!--" * 80000, "[" * 100000, "`" * 100000 + "x"):
+            began = time.monotonic()
+            self.page(text + "\n")
+            self.assertLess(time.monotonic() - began, 10, text[:8])
 
 
 if __name__ == "__main__":
