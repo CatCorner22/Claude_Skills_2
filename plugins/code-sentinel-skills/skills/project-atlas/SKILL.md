@@ -63,6 +63,8 @@ refresh never touches your words.
 An index you must update by hand goes stale on the second edit. One that a script rebuilds, and a
 hook checks, stays true.
 
+Inline `$...$` is not read as math; only a `$$` block at the start of a line or list item is.
+
 ## Common mistakes
 - Editing inside the `atlas:begin` / `atlas:end` markers → the next refresh overwrites it. Write outside them.
 - A screenshot with no alt text → the index cannot say what it shows. Add alt text.

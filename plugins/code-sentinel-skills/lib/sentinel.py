@@ -190,6 +190,7 @@ REST_OF = re.compile(
 GO_HERE = re.compile(
     r"(?:other|existing|previous|remaining|more|your) \w+ (?:go |goes )?here|(?:remaining|other) \w+ omitted"
 )
+EMPTY_BLOCK = re.compile(r"\)\s*\{$")
 WRAPS = {"(": ")", "[": "]", "<": ">"}
 
 
@@ -200,7 +201,7 @@ def stubs(text, ends=True, key=None):
     ("... rest of the code", "[existing imports]"), "rest of the code here" and "other methods go here"
     with no mark, a `snip` line, and a comment that is only an ellipsis at the end of its block.
     A comment with any other word in it is a sentence about the code and is sound. So is one that names no
-    code ("# the rest is unchanged"), and every comment after code on its line.
+    code ("# the rest is unchanged"), and a comment after ordinary code on its line.
     `ends`: the text is a whole file, so its last line ends a block.
     """
     lines = text.split("\n")
@@ -214,6 +215,15 @@ def stubs(text, ends=True, key=None):
         before[number] = earlier
         if line.strip():
             earlier = line
+
+    def closes(number, line):
+        below = after[number]
+        depth = len(line) - len(line.lstrip(" \t"))
+        return (
+            below is not None
+            and (len(below) - len(below.lstrip(" \t")) < depth or below.lstrip()[:1] in ("}", ")", "]"))
+        ) or (below is None and ends)
+
     pos = -1
     for number, line in enumerate(lines):
         pos += 1
@@ -228,10 +238,16 @@ def stubs(text, ends=True, key=None):
             continue
         if hit.group(0) == "--" and key in HASH | SLASH:
             continue  # `--` opens no comment there: `echo --- snip ---`
-        alone = not line[: hit.start()].strip()
+        code_before = line[: hit.start()].strip()
+        alone = (
+            not code_before
+            or code_before in {"pass", "...", "{}", "{ }", "{", "return", "return;", ";"}
+            or EMPTY_BLOCK.search(code_before)
+        )
         if not alone:
             continue
-        body = line[hit.end() :].strip()
+        comment_body = line[hit.end() :]
+        body = comment_body.strip()
         body = re.sub(r"[ \t]*(?:\*+/\}?|-->)$", "", body).lstrip("*").strip()
         body = body[:-1].strip() if body.endswith(".") and not body.endswith("..") else body
         wrapped = len(body) > 1 and WRAPS.get(body[0]) == body[-1]
@@ -247,14 +263,12 @@ def stubs(text, ends=True, key=None):
             if not dots:
                 continue
             previous = before[number].strip() if before[number] else ""
-            if previous.startswith(("#", "//", "--", "/*", "*", "<!--", "- ")) or previous.endswith(","):
+            indentation = len(comment_body) - len(comment_body.lstrip(" \t"))
+            if previous.startswith(("#", "//", "--", "/*", "*", "<!--")) and indentation >= 2:
                 continue
-            below = after[number]
-            depth = len(line) - len(line.lstrip(" \t"))
-            closes = below is not None and (
-                len(below) - len(below.lstrip(" \t")) < depth or below.lstrip()[:1] in ("}", ")", "]")
-            )
-            if not (closes or below is None and ends):
+            if previous.startswith("- ") or previous.endswith(","):
+                continue
+            if not closes(number, line):
                 continue
         elif set(words) <= {"snip", "snipped"}:
             if not alone:
@@ -263,7 +277,7 @@ def stubs(text, ends=True, key=None):
             names = LEFT_OUT & set(words) or "same as" in said or "unchanged" in words
             if not names or not named or not set(words) <= NOUNS | LEFT_OUT | FILLER:
                 continue
-        elif not (alone and named and (REST_OF.fullmatch(said) or GO_HERE.fullmatch(said))):
+        elif not (alone and named and (REST_OF.fullmatch(said) or GO_HERE.fullmatch(said)) and closes(number, line)):
             continue
         yield start + (kept[hit.start()] if kept else hit.start()), line[hit.start() :].strip()
 
@@ -602,6 +616,7 @@ REGIONS = {
     "swift": re.compile(r"(#+)\"(?:\"\".*?(?:\"\"\"\1|\Z)|[^\n]*?(?:\"\1|$))", re.DOTALL | re.MULTILINE),
     "powershell": re.compile(r"@([\"']).*?(?:^\1@|\Z)", re.DOTALL | re.MULTILINE),
 }
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 # String forms the scanner does not follow. A file that has one is left as it is.
 EXOTIC = {
     "ruby": re.compile(r"%[qQwWiIrx]?[(\[{<|!/]|^=begin\b|^__END__$", re.MULTILINE),
@@ -641,7 +656,7 @@ def template_end(text, i):
     return min(i + 1, len(text))
 
 
-def protected(text, key):
+def protected(text, key, comments=None):
     """Return a mask: 1 for each character that is, or may be, inside a string literal."""
     size = len(text)
     mask = bytearray(size)
@@ -656,6 +671,8 @@ def protected(text, key):
     for hit in REGIONS[key].finditer(text) if key in REGIONS else []:
         guard(*hit.span())
     if key in TEXTUAL:
+        if key == "html" and comments is not None:
+            comments.extend(hit.span() for hit in HTML_COMMENT.finditer(text))
         return mask
     if key == "yaml":  # block scalars: every deeper-indented line after `key: |` is data
         pos, depth = 0, None
@@ -746,15 +763,28 @@ def protected(text, key):
             and text.startswith("--", i)
             and not text.startswith("--[[", i)
         ):
-            i = text.find("\n", i) % (size + 1)
+            end = text.find("\n", i) % (size + 1)
+            if comments is not None:
+                comments.append((i, end))
+            i = end
         elif key in SLASH | {"sql"} and text.startswith("/*", i):
             if i and COMMENT_GLUE.match(text, i - 1):
-                i += 2
+                end = text.find("*/", i + 2)
+                if end < 0:
+                    i += 2
+                elif any(char in text[i : end + 2] for char in ('"', "'", "`", "\n")):
+                    i = guard(i, end + 2)
+                else:
+                    if comments is not None:
+                        comments.append((i, end + 2))
+                    i = end + 2
             else:
                 end = -1 if endless else text.find("*/", i + 2)
                 endless = (
                     end < 0
                 )  # no `*/` from here on: this is no comment (`src/*.js` in JSX text), nor is a later one
+                if end >= 0 and comments is not None:
+                    comments.append((i, end + 2))
                 i = i + 2 if endless else end + 2
         elif key in HEREDOCS and text.startswith("<<", i) and (hit := HEREDOCS[key].match(text, i)):
             body = text.find("\n", i) % (size + 1)
@@ -776,13 +806,18 @@ def protected(text, key):
     return mask
 
 
-def same_meaning(key, before, after):
+PARSER_MEMORY = "Python parser ran out of memory"
+
+
+def same_meaning(key, before, after, skipped=None):
     """False only when Python can prove the cleanup changed what the code means."""
     if key != "python":
         return True
     try:
         return ast.dump(ast.parse(before)) == ast.dump(ast.parse(after))
     except MemoryError:
+        if skipped is not None:
+            skipped.append(PARSER_MEMORY)
         return False
     except (SyntaxError, ValueError, RecursionError):
         return True
@@ -867,8 +902,9 @@ def clean(full, start, end, key, whole, crlf):
             notes.append("set exactly one final newline")
     else:
         text = "\n".join(line for line, _ in lines)
-    if not same_meaning(key, full, full[:start] + text + full[end:]):
-        return full[start:end], []
+    skipped = []
+    if not same_meaning(key, full, full[:start] + text + full[end:], skipped):
+        return full[start:end], skipped
     return text, list(dict.fromkeys(notes))
 
 
@@ -954,14 +990,22 @@ def hard_violations(text, code, key=None, full=None, start=0):
     def at(hit, base=0):
         return f"line {text.count(chr(10), 0, hit.start() - base) + 1} of the new text"
 
-    def plain(hits):
-        """The first of (where, what) that lands in the new text and outside every string of the file."""
+    def plain(hits, ignore_comments=False):
+        """The first of (where, what) outside strings, and optionally comments, in the new text."""
         for where, what in hits:
             if start <= where < max(start + len(text), start + 1):
                 if "mask" not in seen:  # scanned only when a mark is there to judge
-                    known = key and full is not None and len(whole) <= 4 * MAX_CLEAN
-                    seen["mask"] = protected(whole, key) if known else bytearray(len(whole) + 1)
+                    known = bool(key and full is not None and len(whole) <= 4 * MAX_CLEAN)
+                    spans = []
+                    seen["mask"] = protected(whole, key, spans) if known else bytearray(len(whole) + 1)
+                    seen["comments"] = spans
+                    seen["comment_starts"] = [begin for begin, _ in spans]
+                    seen["comments_known"] = known
                 if not seen["mask"][where]:
+                    if ignore_comments and seen["comments_known"]:
+                        at = bisect.bisect_right(seen["comment_starts"], where) - 1
+                        if at >= 0 and where < seen["comments"][at][1]:
+                            continue
                     return where, what
         return None
 
@@ -978,7 +1022,10 @@ def hard_violations(text, code, key=None, full=None, start=0):
         found.append(("bidi", f"bidirectional control character, a Trojan Source risk ({at(hit)})"))
     if not code:
         return found
-    if hit := plain((mark.start(), mark.group(0)) for mark in HANGUL_FILLER.finditer(whole)):
+    if hit := plain(
+        ((mark.start(), mark.group(0)) for mark in HANGUL_FILLER.finditer(whole)),
+        ignore_comments=True,
+    ):
         found.append(("filler", f"invisible Hangul filler, which can make an invisible name ({line(hit[0])})"))
     if hit := plain((mark.start(), "") for mark in CONFLICT.finditer(whole)):
         found.append(("conflict", f"merge conflict marker ({line(hit[0])})"))
@@ -1330,6 +1377,12 @@ def pre_edit(ev, cwd, state, cfg):
         return {"hookSpecificOutput": out}
     notes = clean_input(tool, ti, path, key) if cfg["fix_chars"] and key else []
     context = []
+    if PARSER_MEMORY in notes:
+        context.append(
+            f"code-sentinel: {path} is too complex for Python's parser to confirm that cleanup keeps its meaning, "
+            "so it was not cleaned."
+        )
+        notes = [note for note in notes if note != PARSER_MEMORY]
     if notes == ["too long to clean"]:
         context.append(
             f"[code-sentinel] The text for {path} is over {MAX_CLEAN // 1_000_000} million characters, "

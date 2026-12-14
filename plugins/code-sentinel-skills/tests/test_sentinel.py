@@ -1510,6 +1510,7 @@ class ThirdAudit(Project):
             "// ...\n",
             "# …\n",
             "/* ... */\n",
+            "{/* ... existing code ... */}\n",
             "# (... remaining tests ...)\n",
             "// the rest of the file remains the same\n",
             "<!-- rest of the code goes here -->\n",
@@ -1517,7 +1518,6 @@ class ThirdAudit(Project):
         for text in stubs:
             self.assertEqual(self.decision("s.js" if text[0] != "#" else "s.py", "x = 1\n" + text), "deny", text)
         sound = (
-            "{/* ... existing code ... */}\n",
             "# The existing implementation remains unchanged when the flag is off.\n",
             "// previous code path: see docs\n",
             "x = [1, ...rest]\n",
@@ -1734,14 +1734,14 @@ class FourthAudit(ThirdAudit):
         "x = a // b  # floor: the rest is dropped\n",
         "x = 1  # ... rest of the code\n",
         "// The rest of the buffer is unchanged.\n",
+        "# Other methods go here\n",
+        "# your code here\n",
     )
     STUBS = (
         "# [rest of the implementation]\n",
         "# <rest of code unchanged>\n",
         "// (previous methods remain the same)\n",
-        "# Other methods go here\n",
         "// --- snip ---\n",
-        "# your code here\n",
         "<!-- ... rest of markup ... -->\n",
         "// ... the remaining functions ...\n",
         "# existing imports ...\n",
@@ -2353,6 +2353,128 @@ class SixthAuditAtlas(ThirdAuditAtlas):
             self.run_atlas("refresh")
             done = self.run_atlas("check")
             self.assertEqual(done.returncode, 0, done.stderr)
+
+
+class SeventhAudit(ThirdAudit):
+    def test_no_mark_stubs_only_fail_at_the_end_of_their_block(self):
+        for rel, text in (
+            ("a.py", "# More tests here.\ndef test_a():\n    assert 1\n"),
+            ("a.js", "// Other components here\nexport const A = 1;\n"),
+            ("a.py", "class C:\n    # Other methods go here\n    def f(self):\n        pass\n"),
+        ):
+            self.assertNotEqual(self.decision(rel, text), "deny", text)
+        for rel, text in (
+            ("a.py", "class C:\n    def f(self):\n        pass\n    # Other methods go here\n"),
+            ("a.py", "def f():\n    # rest of the code here\n"),
+            ("a.py", "# your code here\n"),
+        ):
+            self.assertEqual(self.decision(rel, text), "deny", text)
+
+    def test_inline_stub_comments_are_only_read_after_empty_bodies(self):
+        for rel, text in (
+            ("a.py", "def f():\n    pass  # ... rest of the code\n"),
+            ("a.js", "function f() {  // ... rest of the code\n}\n"),
+            ("a.py", "def f():\n    pass  # rest of the code here\n"),
+        ):
+            self.assertEqual(self.decision(rel, text), "deny", text)
+        for rel, text in (
+            ("a.py", "x = 1  # ... rest of the code\n"),
+            ("a.py", "f = open(p)  # (existing file)\n"),
+        ):
+            self.assertNotEqual(self.decision(rel, text), "deny", text)
+
+    def test_bare_ellipsis_after_a_comment_needs_internal_indentation(self):
+        self.assertEqual(self.decision("a.py", "def f():\n    # setup\n    # ...\n"), "deny")
+        self.assertNotEqual(self.decision("a.py", "# Prints:\n#   1\n#   2\n#   ...\nprint(1)\n"), "deny")
+
+    def test_hangul_fillers_in_comments_are_kept_but_not_refused(self):
+        text = '# 안녕\u3164하세요\nx = "s"\n'
+        self.write("a.py", text)
+        self.assertEqual((self.cwd / "a.py").read_text(encoding="utf-8"), text)
+        self.assertEqual(self.decision("a.js", "/* \u3164 */\nconst {a, \u3164} = o;\n"), "deny")
+        self.assertNotEqual(self.decision("a.c", "// \u115f note\nint x;\n"), "deny")
+
+        comments = []
+        source = "const/* note */ x = 1; // \u115f note\n"
+        sentinel.protected(source, "javascript", comments)
+        self.assertEqual([source[start:end] for start, end in comments], ["/* note */", "// \u115f note"])
+
+    def test_hangul_fillers_in_html_comments_are_kept(self):
+        text = "<!-- \u3164 -->\n"
+        self.write("a.html", text)
+        self.assertEqual((self.cwd / "a.html").read_text(encoding="utf-8"), text)
+        comments = []
+        sentinel.protected(text, "html", comments)
+        self.assertEqual([text[start:end] for start, end in comments], ["<!-- \u3164 -->"])
+
+    def test_uncertain_glued_block_comments_preserve_text_and_plain_comments_clean(self):
+        cases = (
+            ("a.js", 'const/* " */ x = "x\u00a0y";\n', "javascript"),
+            ("a.css", 'a/* " */ { b: "x\u00a0y"; }\n', "css"),
+            ("a.go", 'var/* " */ x = "x\u00a0y"\n', "go"),
+            ("a.css", 'a { b: url(i/*.png); c: "x\u00a0y"; }\n/* note */\n', "css"),
+        )
+        for _, text, key in cases:
+            self.assertEqual(whole(text, key), text)
+        self.assertEqual(
+            whole("const/* note */ x = 1;\u00a0\n", "javascript"),
+            "const/* note */ x = 1;\n",
+        )
+        self.assertEqual(
+            whole('const/* " */\u00a0x = "x\u00a0y";\n', "javascript"),
+            'const/* " */ x = "x\u00a0y";\n',
+        )
+
+    def test_python_parser_memory_error_is_reported_and_text_stays_whole(self):
+        content = "x = " + "not " * 400000 + "1 \n"
+        path = str(self.cwd / "a.py")
+        notice = (
+            f"code-sentinel: {path} is too complex for Python's parser to confirm that cleanup "
+            "keeps its meaning, so it was not cleaned."
+        )
+        event = {
+            "cwd": str(self.cwd),
+            "tool_name": "Write",
+            "tool_input": {"file_path": path, "content": content},
+        }
+        with mock.patch.object(sentinel.ast, "parse", side_effect=MemoryError):
+            result = sentinel.pre_edit(event, str(self.cwd), {"files": {}, "langs": []}, sentinel.DEFAULTS)
+        spec = (result or {}).get("hookSpecificOutput", {})
+        self.assertIn(notice, spec.get("additionalContext", ""))
+        self.assertNotIn("updatedInput", spec)
+        self.assertEqual(event["tool_input"]["content"], content)
+
+        self.write("a.py", content)
+        self.assertEqual((self.cwd / "a.py").read_text(encoding="utf-8"), content)
+
+
+class SeventhAuditAtlas(ThirdAuditAtlas):
+    def test_distinct_missing_targets_are_fast_and_bounded_for_check_and_refresh(self):
+        self.run_atlas("init")
+        page = self.cwd / "docs" / "atlas" / "PAGE.md"
+        page.write_text("".join(f"[a](m{n}.md) " for n in range(40000)), encoding="utf-8")
+        self.run_atlas("refresh")
+        for command in ("check", "refresh"):
+            began = time.monotonic()
+            done = self.run_atlas(command)
+            elapsed = time.monotonic() - began
+            print(f"F-205 Atlas {command}: {elapsed:.3f}s; stderr lines={len(done.stderr.splitlines())}")
+            self.assertLess(elapsed, 4, command)
+            self.assertEqual(done.returncode, 1, done.stderr)
+            self.assertLessEqual(len(done.stderr.splitlines()), 202, command)
+            self.assertIn("and 39800 more problems", done.stderr)
+
+    def test_dotdot_and_existing_symlinks_outside_the_project_still_fail(self):
+        self.run_atlas("init")
+        outside = self.cwd.parent / "outside"
+        outside.mkdir()
+        (outside / "target.md").write_text("outside\n", encoding="utf-8")
+        (self.cwd / "docs" / "atlas" / "escape").symlink_to(outside, target_is_directory=True)
+        page = self.cwd / "docs" / "atlas" / "PAGE.md"
+        page.write_text("[symlink](escape/target.md)\n[parent](../../../outside/target.md)\n", encoding="utf-8")
+        done = self.run_atlas("refresh")
+        self.assertIn("leaves the project -> escape/target.md", done.stderr)
+        self.assertIn("leaves the project -> ../../../outside/target.md", done.stderr)
 
 
 if __name__ == "__main__":

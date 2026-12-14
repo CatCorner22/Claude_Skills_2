@@ -84,8 +84,11 @@ session, and when a file that a proof command names, or its build file (`Makefil
 
 ## Limits
 
-- Edits made through the Bash tool (`sed -i`, redirects) are not checked one by one. Any Bash
-  command makes earlier proof stale, so the Stop gate still judges the result.
+- Edits made through the Bash tool (`sed -i`, redirects) are not checked one by one. A Bash command
+  whose trimmed text matches a `verify:` line records that proof only if it finishes in the
+  foreground, returns `stdout` without a failure signal, and runs in the governing project
+  directory; an uncounted run of that command leaves earlier proofs unchanged, while any other
+  Bash command or a failed Bash event makes them stale.
 - The hooks fix characters only. They report logic problems; Claude fixes them.
 - Invisible characters inside a string stay as written: they may be string data. Outside a string
   they go, between 2 strings on one line too. The invisible-character pass leaves a line it can
@@ -99,7 +102,8 @@ session, and when a file that a proof command names, or its build file (`Makefil
   a kind with no language profile, XML for one, is not cleaned at all.
 - Refused as bidirectional controls: U+202A to U+202E and U+2066 to U+2069. The direction marks
   U+200E, U+200F and U+061C are not refused: outside a string they are removed, and inside a
-  string they stay, because right-to-left text needs them.
+  string they stay, because right-to-left text needs them; Markdown, HTML, YAML and JSX keep them
+  too (see the format exception above).
 - Removed outside strings: the soft hyphen (U+00AD), the Arabic letter mark (U+061C), the Mongolian
   vowel separator (U+180E), zero-width spaces, joiners and direction marks (U+200B to U+200F), the
   word joiner and invisible operators (U+2060 to U+2064), deprecated format characters (U+206A to
@@ -108,17 +112,20 @@ session, and when a file that a proof command names, or its build file (`Makefil
   plain space: U+00A0, U+1680, U+2000 to U+200A,
   U+202F, U+205F and U+3000. Every other character is kept, rare format characters, variation
   selectors and control characters among them. Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) are
-  refused outside strings in code files because one can be an invisible variable name.
+  refused outside strings and comments in code files because one can be an invisible variable name.
 - A comment is refused as a placeholder only in these forms. (1) A comment made of an elision
   mark (`...`, `…`, or brackets around the whole comment) and words that name what was left out,
   one of them a word for code such as `code`, `imports`, `methods`, `implementation`, `file`:
   `# ... existing imports ...`, `# [rest of the implementation]`. Every form below is a comment
-  alone on its line; a comment after code on its line always passes.
+  alone on its line, unless the code before it is `pass`, `...`, `{}`, `{ }`, `{`, `return`,
+  `return;`, or `;`, or a block-opening header ending in `{`; a comment after other code on its line
+  always passes.
   (2) A comment alone on its line, with no mark, that says `rest of the code here`,
   `rest of the file remains the same`, `other methods go here`, `your code here` and the like,
   again with a word for code. (3) A comment alone on its line that is only `snip` or `snipped`.
   (4) A comment alone on its line that is only `...` or `…`, where its block or the file ends. A
-  bare `...` after a comment line, a line ending in `,`, or a `- ` list item passes.
+  bare `...` after a comment line passes only when it has at least two spaces or tabs between the
+  comment opener and `...`. A line ending in `,` or a `- ` list item still passes.
   Everything else passes: a comment with any other word in it, one that names no code
   (`# the rest is unchanged`, `# your name here`), an empty comment, and so a stub written as a
   sentence (`// existing code unchanged`, `# TODO: implement the rest`). A line over 200
@@ -139,12 +146,14 @@ session, and when a file that a proof command names, or its build file (`Makefil
   - A command that rewrites those records, and not only deletes them, can make them say that the
     project was trusted when the session began or that the proofs passed. The plugin cannot tell.
     Then it can run the project's proof commands, or let Claude stop with no notice.
-- A Bash run counts as proof by the fields of the response Claude Code sends and by a fixed set
-  of its sentences (`Command timed out`, a line that is only `Exit code 1`, `moved to the background`). A failure
-  that Claude Code words another way is not seen.
+- A proof run is accepted from Claude Code's response fields and the failure sentences the hook
+  recognizes; an unrecognized way of reporting failure may be missed.
 - The scanner does not parse JSX. A back quote in JSX text (``<p>run `make`</p>``) can make the
   scanner read the lines after it as the start of a template string; where it does, those lines
   are not cleaned, and a placeholder comment or conflict marker in them is not refused.
+- A `/*` glued to a word, path or glob character with a quote or a line break before the next
+  `*/` is uncertain; that text is left as written, and a placeholder or conflict marker inside it
+  is not refused.
 - A `GOAL.md` over 200,000 bytes is not read; the Stop gate blocks and names it.
 - A session is governed by the goal of the folder it began in, whatever folder Claude steps into:
   a nested project with its own `.sentinel/`, a `.sentinel/` that appears during the session, a

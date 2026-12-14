@@ -386,7 +386,14 @@ def scan(atlas):
     """Return (rows per index table, problems)."""
     docs, heads, shots, cites, foots, problems = [], [], [], [], [], []
     marks, jumps, target_cache, anchor_cache = {}, {}, {}, {}
-    project_root = atlas.parent.parent.resolve()
+    project_root = os.path.realpath(os.fspath(atlas.parent.parent))
+
+    def inside(path):
+        try:
+            return os.path.commonpath((project_root, path)) == project_root
+        except ValueError:
+            return False
+
     for doc in documents(atlas):
         name = doc.relative_to(atlas).as_posix()
         try:
@@ -479,9 +486,16 @@ def scan(atlas):
                 continue
             target_key = (doc_path, target)
             if target_key not in target_cache:
-                file = (doc.parent / unquote(re.split(r"[#?]", target)[0])).resolve()
-                outside = target.startswith("/") or project_root not in (file, *file.parents)
-                exists = file.exists() if not outside else False
+                target_path = unquote(re.split(r"[#?]", target)[0])
+                candidate = os.path.normpath(os.path.join(os.fspath(doc.parent), target_path))
+                outside = target.startswith("/") or not inside(candidate)
+                exists = os.path.exists(candidate) if not outside else False
+                path = candidate
+                if exists:
+                    path = os.path.realpath(candidate)
+                    outside = outside or not inside(path)
+                    exists = not outside
+                file = Path(path)
                 target_cache[target_key] = [file, outside, exists, None]
             file, outside, exists, regular = target_cache[target_key]
             if image and exists and regular is None:
@@ -597,7 +611,7 @@ def main(argv):
                 handle.write(new[path])
         print(f"atlas: {len(stale)} file(s) updated in {atlas}")
     failed = bool(problems)
-    if argv[0] == "check" and len(problems) > 200:
+    if argv[0] in ("check", "refresh") and len(problems) > 200:
         problems = problems[:200] + [f"... and {len(problems) - 200} more problems"]
     print("\n".join(problems), file=sys.stderr, end="\n" if problems else "")
     return 1 if failed else 0
