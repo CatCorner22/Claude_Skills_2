@@ -1972,6 +1972,9 @@ class FifthAuditAtlas(ThirdAuditAtlas):
     def test_an_anchor_in_mixed_case_is_found(self):
         self.assertNotIn("PAGE.md", self.page("# Top\n\n<a id='MyPart'></a>[x](#MyPart) [y](#mypart)\n"))
 
+    def test_two_dollars_in_a_sentence_do_not_hide_a_link(self):
+        self.assertIn("PAGE.md", self.page("# Top\n\nRun `echo $$` then [a](missing.md) then `echo $$`.\n"))
+
 
 if __name__ == "__main__":
     unittest.main()

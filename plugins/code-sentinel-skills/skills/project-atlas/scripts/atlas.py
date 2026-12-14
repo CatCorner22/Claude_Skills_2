@@ -333,6 +333,9 @@ def hide(text):
         pos = end + 3
     pos = 0
     while (start := text.find("$$", pos)) >= 0 and (end := text.find("$$", start + 2)) >= 0:  # display math
+        if text[text.rfind("\n", 0, start) + 1 : start].strip(" \t>"):  # `echo $$` in a sentence is not math
+            pos = start + 2
+            continue
         cuts.append((start, end + 2))
         pos = end + 2
     open_ended = set()  # tags with no closing tag after some point: no later one of the kind can close
