@@ -135,6 +135,9 @@ session, and when a file that a proof command names, or its build file (`Makefil
 - A Bash run counts as proof by the fields of the response Claude Code sends and by a fixed set
   of its sentences (`Command timed out`, a line that is only `Exit code 1`, `moved to the background`). A failure
   that Claude Code words another way is not seen.
+- The scanner does not parse JSX. A back quote in JSX text (``<p>run `make`</p>``) reads as the
+  start of a template string, so the lines after it are treated as string data: they are not
+  cleaned, and a placeholder comment or conflict marker in them is not refused.
 - A `GOAL.md` over 200,000 bytes is not read; the Stop gate blocks and names it.
 - A session is governed by the goal of the folder it began in. A `.sentinel/` folder that appears
   during the session, in a new subfolder or in a git worktree made beside the project, does not
