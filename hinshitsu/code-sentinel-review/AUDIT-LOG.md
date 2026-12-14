@@ -3256,3 +3256,21 @@ Plan: implement F-230 parser-memory trailing-whitespace fallback, F-231/F-232 Ha
 - Commit under review: afa3b3b96a93700bcc5a478870655e3304a2f039
 - SUB-AGENT identifier: 0c48d22f17b6472ca2963f12c53ea1ee
 - Report: `audits/WU1-reaudit-9-F226-F235-E-294.md`
+
+### E-295 · 2026-12-14T20:55:33Z · LAUNCH · orchestrator
+
+- Role: auditor language, WU-2 words (rule 13.1, role 7); roles 2 to 6 for WU-2 are not launched: the USER asked on 2026-12-14 at 14:13 EST to "wrap this up soon", and S8 (E-278) already checked the README as a RECIPIENT; their ledger cells stay UNVERIFIED
+- WORK UNIT: WU-2
+- Scope: `prompts/S7-WU2-language.md`
+- Commit under review: 5b53900
+- SUB-AGENT identifier: 962efe3b9115441186bd4d2704d6ee1a
+- Report: `audits/WU2-language-E-295.md`
+
+### E-296 · 2026-12-14T20:55:33Z · LAUNCH · orchestrator
+
+- Role: auditor correctness, WU-2 words (rule 13.1, role 1); roles 2 to 6 for WU-2 are not launched: the USER asked on 2026-12-14 at 14:13 EST to "wrap this up soon", and S8 (E-278) already checked the README as a RECIPIENT; their ledger cells stay UNVERIFIED
+- WORK UNIT: WU-2
+- Scope: `prompts/S7-WU2-correctness.md`
+- Commit under review: 5b53900
+- SUB-AGENT identifier: 6c37d2e66b084ae38c84076348b4a946
+- Report: `audits/WU2-correctness-E-296.md`
