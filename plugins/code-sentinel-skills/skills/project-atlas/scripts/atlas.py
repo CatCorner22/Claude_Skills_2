@@ -53,8 +53,8 @@ ANCHOR = re.compile(rf"""<\w+\b{ATTRS}(?<![\w-])(?:id|name)\s*=\s*["']?([^\s"'<>
 RAW = re.compile(r"<(pre|code|script|style|textarea)\b[^>]{0,500}>", re.IGNORECASE)
 RANGE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9]-[A-Za-z0-9]|[^\w.-]")  # in `[^a-z]`: a pattern, not a footnote
 SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]+:")
-FOOT_DEF = re.compile(r"^[ >]{0,6}\[\^([^\]\n]{1,80})\]:[ \t]*(.*)$", re.MULTILINE)
-FOOT_REF = re.compile(r"(?<!\\)\[\^([^\]\n]{1,80})\](?!:)")
+FOOT_DEF = re.compile(r"^ {0,3}(?:> ?)?\[\^([^\]\n]{1,80})\]:[ \t]*(.*)$", re.MULTILINE)
+FOOT_REF = re.compile(r"(?<!\\)\[\^([^\]\n]{1,80})\]")
 BEGIN = re.compile(r"<!-- atlas:begin (\w+) -->")
 GIT_WAIT = 30  # seconds
 MAX_GIT = 50_000_000  # bytes of file names read from git; a project with more is mapped from the first of them
@@ -458,12 +458,20 @@ def scan(atlas):
         found = [(h or ("#" if under[0] == "=" else "##"), t or title) for h, t, title, under in HEADING.findall(text)]
         docs.append(f"| [{name}]({name}) | {len(found)} | {size} |")
         heads += [f"| {name} | {'&nbsp;' * 2 * (len(h) - 1)}{t.strip()} |" for h, t in found]
-        defs = [(mark.lower(), body) for mark, body in FOOT_DEF.findall(text)]  # labels match without case
+        definition_matches = list(FOOT_DEF.finditer(text))
+        definition_spans = {hit.span(1) for hit in definition_matches}
+
+        def normalize_footnote(label):
+            return " ".join(label.split()).casefold()
+
+        defs = [(normalize_footnote(hit.group(1)), hit.group(2)) for hit in definition_matches]
         notes_text = dict(defs)
-        refs = Counter(mark.lower() for mark in FOOT_REF.findall(text))
+        refs = Counter(
+            normalize_footnote(hit.group(1)) for hit in FOOT_REF.finditer(text) if hit.span(1) not in definition_spans
+        )
         # Used: named in the text, or in the text of a note that is used. 2 notes that only name each other are not.
-        todo = [mark.lower() for mark in FOOT_REF.findall(FOOT_DEF.sub(blank, text))]
-        notes = {mark: [inner.lower() for inner in FOOT_REF.findall(body)] for mark, body in defs}
+        todo = [normalize_footnote(hit.group(1)) for hit in FOOT_REF.finditer(FOOT_DEF.sub(blank, text))]
+        notes = {mark: [normalize_footnote(hit.group(1)) for hit in FOOT_REF.finditer(body)] for mark, body in defs}
         reached = set(todo)
         while todo:
             more = [inner for inner in notes.get(todo.pop(), ()) if inner not in reached]

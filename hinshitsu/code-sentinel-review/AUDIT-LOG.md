@@ -4749,3 +4749,1705 @@ Late entry: first recorded in E-300 as a line of an `AUDIT` entry, because the l
 - Raised by: LAUNCH E-307, SUB-AGENT `b7cf39e93807407aa0f54232320eb1a7`, `audits/WU2-reaudit-F236-F285-E-307.md`, finding 2
 - Lens: none; raised by an AUDITOR role, not a LENS
 - ID: F-293
+
+### E-427 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-1
+- Result: FIXED — does not reproduce as written; the new form is a later FINDING of the same report
+- Evidence: `audits/WU1-reaudit-F1-F8-E-53.md`
+
+### E-428 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-2
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F1-F8-E-53.md`
+
+### E-429 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-3
+- Result: WITHDRAWN — the re-audit of E-53 states the observed behaviour is now what C4 requires
+- Evidence: `audits/WU1-reaudit-F1-F8-E-53.md`
+
+### E-430 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-4
+- Result: FIXED — does not reproduce as written; the new form is a later FINDING of the same report
+- Evidence: `audits/WU1-reaudit-F1-F8-E-53.md`
+
+### E-431 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-5
+- Result: FIXED — does not reproduce as written; the new form is a later FINDING of the same report
+- Evidence: `audits/WU1-reaudit-F1-F8-E-53.md`
+
+### E-432 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-6
+- Result: FIXED — does not reproduce as written; the new form is a later FINDING of the same report
+- Evidence: `audits/WU1-reaudit-F1-F8-E-53.md`
+
+### E-433 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-7
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F1-F8-E-53.md`
+
+### E-434 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-8
+- Result: FIXED — does not reproduce as written; the new form is a later FINDING of the same report
+- Evidence: `audits/WU1-reaudit-F1-F8-E-53.md`
+
+### E-435 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-9
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-436 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-11
+- Result: FIXED — its last variation continued as F-177 and F-193, which do not reproduce
+- Evidence: `audits/WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-437 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-12
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F93-F103-E-188.md`
+
+### E-438 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-13
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-439 · 2026-12-14T22:30:06Z · OVERRULE · orchestrator
+
+- Finding: F-14
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; recorded in E-223
+
+### E-440 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-15
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-441 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-16
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-442 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-17
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-443 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-18
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-444 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-19
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-445 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-20
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-446 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-21
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-447 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-22
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-448 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-23
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-449 · 2026-12-14T22:30:06Z · OVERRULE · orchestrator
+
+- Finding: F-24
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; recorded in E-223
+
+### E-450 · 2026-12-14T22:30:06Z · RESOLUTION · orchestrator
+
+- Finding: F-25
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-451 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-26
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-452 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-27
+- Result: FIXED — a fresh install from the README works in 2 empty home folders; the README lines it named are rewritten (F-219 closed in `audits/WU1-reaudit-8-F210-F225-E-289.md`)
+- Evidence: `audits/S8-recipient-stability-E-278.md`
+
+### E-453 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-28
+- Result: FIXED — does not reproduce as written; the variation is F-289
+- Evidence: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-454 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-29
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-455 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-30
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-456 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-31
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-457 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-32
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; the remaining reproduction is Bash that hides its words or changes the plugin state files, the limit the USER accepted in E-223; see `audits/WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-458 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-33
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-459 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-34
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-460 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-35
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-461 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-36
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-462 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-37
+- Result: FIXED — continued as F-103, which does not reproduce
+- Evidence: `audits/WU1-reaudit-3-F126-F131-E-218.md`
+
+### E-463 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-39
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-464 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-40
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-465 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-41
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-466 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-42
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-467 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-43
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-468 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-44
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-469 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-45
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-470 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-46
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-471 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-47
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F9-F47-E-147.md`
+
+### E-472 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-48
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-473 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-50
+- Result: FIXED — 0 of 76 sound files refused; the remaining forms are F-208 and F-209, accepted by the USER in E-286
+- Evidence: `audits/WU1-reaudit-7-F200-F207-E-275.md`
+
+### E-474 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-51
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-475 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-52
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-476 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-53
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-477 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-54
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-478 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-55
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-479 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-56
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-480 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-57
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-481 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-58
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-482 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-59
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-483 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-60
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-484 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-61
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-485 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-62
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-486 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-63
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-487 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-64
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-488 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-65
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-489 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-66
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-490 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-67
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-491 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-68
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-492 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-69
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-493 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-70
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-494 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-71
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-495 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-72
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-496 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-73
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-497 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-74
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-498 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-75
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; recorded in E-223
+
+### E-499 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-76
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-500 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-77
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-501 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-78
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-502 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-79
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-503 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-80
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-504 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-81
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-505 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-82
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-506 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-83
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-507 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-84
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-508 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-85
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-509 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-86
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; the remaining reproduction is Bash that hides its words or changes the plugin state files, the limit the USER accepted in E-223; see `audits/WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-510 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-87
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-511 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-88
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-512 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-89
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-513 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-90
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-514 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-91
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-515 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-92
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-F48-F92-E-148.md`
+
+### E-516 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-94
+- Result: FIXED — its last variation continued as F-177 and F-193, which do not reproduce
+- Evidence: `audits/WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-517 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-96
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-3-F126-F131-E-218.md`
+
+### E-518 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-97
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F162-F174-E-256.md`
+
+### E-519 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-98
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-3-F126-F131-E-218.md`
+
+### E-520 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-99
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F93-F103-E-188.md`
+
+### E-521 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-100
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F93-F103-E-188.md`
+
+### E-522 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-101
+- Result: FIXED — does not reproduce as written; the variation is F-290
+- Evidence: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-523 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-102
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F93-F103-E-188.md`
+
+### E-524 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-103
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-3-F126-F131-E-218.md`
+
+### E-525 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-104
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-3-F132-F147-E-218.md`
+
+### E-526 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-105
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-527 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-106
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-528 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-107
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-529 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-108
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-530 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-109
+- Result: FIXED — does not reproduce as written; the Bash side is F-117
+- Evidence: `audits/WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-531 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-110
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-532 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-111
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-533 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-112
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-534 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-113
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-535 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-114
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-536 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-115
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-537 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-116
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-538 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-117
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; the remaining reproduction is Bash that hides its words or changes the plugin state files, the limit the USER accepted in E-223; see `audits/WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-539 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-118
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-540 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-119
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-541 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-120
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-542 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-121
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-543 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-122
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-544 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-123
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-545 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-124
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-546 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-125
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-2-F104-F125-E-189.md`
+
+### E-547 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-127
+- Result: FIXED — its last variation continued as F-177 and F-193, which do not reproduce
+- Evidence: `audits/WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-548 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-128
+- Result: FIXED — does not reproduce as written; the new fault is a later FINDING of that report
+- Evidence: `audits/WU1-reaudit-3-F126-F131-E-218.md`
+
+### E-549 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-129
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F162-F174-E-256.md`
+
+### E-550 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-130
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; recorded in E-223
+
+### E-551 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-131
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-3-F126-F131-E-218.md`
+
+### E-552 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-132
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-3-F132-F147-E-218.md`
+
+### E-553 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-133
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-3-F132-F147-E-218.md`
+
+### E-554 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-134
+- Result: FIXED — 0 of 76 sound files refused; the remaining forms are F-208 and F-209, accepted by the USER in E-286
+- Evidence: `audits/WU1-reaudit-7-F200-F207-E-275.md`
+
+### E-555 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-135
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-3-F132-F147-E-218.md`
+
+### E-556 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-136
+- Result: FIXED — 0 of 76 sound files refused; the remaining forms are F-208 and F-209, accepted by the USER in E-286
+- Evidence: `audits/WU1-reaudit-7-F200-F207-E-275.md`
+
+### E-557 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-138
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; recorded in E-223
+
+### E-558 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-140
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-559 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-141
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-3-F132-F147-E-218.md`
+
+### E-560 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-142
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-561 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-143
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-3-F132-F147-E-218.md`
+
+### E-562 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-144
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-3-F132-F147-E-218.md`
+
+### E-563 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-145
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-3-F132-F147-E-218.md`
+
+### E-564 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-146
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-3-F132-F147-E-218.md`
+
+### E-565 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-147
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-3-F132-F147-E-218.md`
+
+### E-566 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-148
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-567 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-149
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-568 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-150
+- Result: FIXED — 0 of 76 sound files refused; the remaining forms are F-208 and F-209, accepted by the USER in E-286
+- Evidence: `audits/WU1-reaudit-7-F200-F207-E-275.md`
+
+### E-569 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-151
+- Result: FIXED — does not reproduce as written; the remaining code points are F-137
+- Evidence: `audits/WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-570 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-153
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-571 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-154
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-572 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-157
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; recorded in E-223
+
+### E-573 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-158
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; the remaining reproduction is Bash that hides its words or changes the plugin state files, the limit the USER accepted in E-223; see `audits/WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-574 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-159
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-575 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-160
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F148-F161-E-256.md`
+
+### E-576 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-161
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; recorded in E-223
+
+### E-577 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-162
+- Result: FIXED — does not reproduce as a hang; the fault the repair brought in is a later FINDING
+- Evidence: `audits/WU1-reaudit-4-F162-F174-E-256.md`
+
+### E-578 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-163
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F162-F174-E-256.md`
+
+### E-579 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-164
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F162-F174-E-256.md`
+
+### E-580 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-166
+- Result: FIXED — its last variation continued as F-177 and F-193, which do not reproduce
+- Evidence: `audits/WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-581 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-167
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F162-F174-E-256.md`
+
+### E-582 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-170
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-583 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-171
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; recorded in E-223
+
+### E-584 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-172
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-4-F162-F174-E-256.md`
+
+### E-585 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-173
+- Result: FIXED — does not reproduce as written; the inline-math part continued as F-207 and F-217, accepted by the USER in E-286
+- Evidence: `audits/WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-586 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-174
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; recorded in E-223
+
+### E-587 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-175
+- Result: FIXED — continued as F-211 and F-212, which do not reproduce
+- Evidence: `audits/WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-588 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-176
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-5-F175-F183-E-262.md`
+
+### E-589 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-177
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-5-F175-F183-E-262.md`
+
+### E-590 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-179
+- Result: FIXED — continued as F-190, F-196 and F-205; F-205 does not reproduce on the timing, the volume or a variation
+- Evidence: `audits/WU1-reaudit-7-F200-F207-E-275.md`
+
+### E-591 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-180
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-5-F175-F183-E-262.md`
+
+### E-592 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-181
+- Result: FIXED — does not reproduce as a documentation contradiction (E-266)
+- Evidence: `audits/WU1-reaudit-5-F175-F183-E-262.md`
+
+### E-593 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-182
+- Result: FIXED — continued as F-197, which does not reproduce
+- Evidence: `audits/WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-594 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-183
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-5-F175-F183-E-262.md`
+
+### E-595 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-184
+- Who: the ORCHESTRATOR (a STYLE FINDING, rule 15.5)
+- Reason: the test guards a sentence that was already true at its parent; it stays as a guard against a later regression, and the parent-failing requirement of C9 is met by the other tests of that batch
+
+### E-596 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-185
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-597 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-186
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-598 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-187
+- Result: FIXED — 0 of 76 sound files refused; the remaining forms are F-208 and F-209, accepted by the USER in E-286
+- Evidence: `audits/WU1-reaudit-7-F200-F207-E-275.md`
+
+### E-599 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-188
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-600 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-190
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-601 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-191
+- Result: FIXED — does not reproduce as written; the inline-math part continued as F-207 and F-217, accepted by the USER in E-286
+- Evidence: `audits/WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-602 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-192
+- Result: FIXED — does not reproduce
+- Evidence: `audits/WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-603 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-193
+- Result: FIXED — does not reproduce
+- Evidence: `audits/WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-604 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-194
+- Result: FIXED — continued as F-230, which does not reproduce
+- Evidence: `audits/WU1-reaudit-9-F226-F235-E-294.md`
+
+### E-605 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-195
+- Result: FIXED — continued as F-211 and F-212, which do not reproduce
+- Evidence: `audits/WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-606 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-196
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-607 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-197
+- Result: FIXED — does not reproduce
+- Evidence: `audits/WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-608 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-198
+- Result: FIXED — does not reproduce
+- Evidence: `audits/WU1-reaudit-6-F185-F199-E-269.md`
+
+### E-609 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-200
+- Result: FIXED — 0 of 76 sound files refused; the remaining forms are F-208 and F-209, accepted by the USER in E-286
+- Evidence: `audits/WU1-reaudit-7-F200-F207-E-275.md`
+
+### E-610 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-201
+- Result: FIXED — 0 of 76 sound files refused; the remaining forms are F-208 and F-209, accepted by the USER in E-286
+- Evidence: `audits/WU1-reaudit-7-F200-F207-E-275.md`
+
+### E-611 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-202
+- Result: FIXED — continued as F-210, which does not reproduce; the JSX part continued as F-231 and F-243
+- Evidence: `audits/WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-612 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-203
+- Result: FIXED — continued as F-211 and F-212, which do not reproduce
+- Evidence: `audits/WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-613 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-204
+- Result: FIXED — continued as F-230, which does not reproduce
+- Evidence: `audits/WU1-reaudit-9-F226-F235-E-294.md`
+
+### E-614 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-205
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-7-F200-F207-E-275.md`
+
+### E-615 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-206
+- Result: FIXED — does not reproduce as written; the variation is a later FINDING
+- Evidence: `WU1-reaudit-7-F200-F207-E-275.md`
+
+### E-616 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-207
+- Who: the USER
+- The USER's words: "I approve" (2026-12-14 14:45 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; continued as F-217, accepted by the USER in E-286
+
+### E-617 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-210
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-618 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-211
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-619 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-212
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-620 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-213
+- Result: FIXED — continued as F-230, which does not reproduce
+- Evidence: `audits/WU1-reaudit-9-F226-F235-E-294.md`
+
+### E-621 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-214
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-622 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-215
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-623 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-216
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-624 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-217
+- Who: the USER
+- The USER's words: "I approve" (2026-12-14 14:45 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; recorded in E-286
+
+### E-625 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-218
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-626 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-219
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-627 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-220
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-628 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-221
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-629 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-223
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-630 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-224
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-631 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-225
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-8-F210-F225-E-289.md`
+
+### E-632 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-226
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-9-F226-F235-E-294.md`
+
+### E-633 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-227
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-9-F226-F235-E-294.md`
+
+### E-634 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-228
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-9-F226-F235-E-294.md`
+
+### E-635 · 2026-12-14T22:30:07Z · OVERRULE · orchestrator
+
+- Finding: F-229
+- Who: the USER
+- The USER's words: "I accept all of your recommendations" (2026-12-14 10:49 EST)
+- Reason: accepted as a limit stated in `plugins/code-sentinel-skills/README.md`; recorded in E-223
+
+### E-636 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-230
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-9-F226-F235-E-294.md`
+
+### E-637 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-231
+- Result: FIXED — does not reproduce as written; the variation is F-286
+- Evidence: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-638 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-232
+- Result: FIXED — does not reproduce as written; the variation is F-287
+- Evidence: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-639 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-233
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-640 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-234
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-9-F226-F235-E-294.md`
+
+### E-641 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-235
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `WU1-reaudit-9-F226-F235-E-294.md`
+
+### E-642 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-236
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-643 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-237
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-644 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-238
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-645 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-239
+- Result: FIXED — does not reproduce as written (`33 tests` is gone); the variation is F-292
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-646 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-240
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-647 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-241
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-648 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-242
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-649 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-243
+- Result: FIXED — does not reproduce as written; the variation is F-286
+- Evidence: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-650 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-244
+- Result: FIXED — does not reproduce as written; the variation is F-287
+- Evidence: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-651 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-245
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-652 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-246
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU1-reaudit-10-F243-F246-E-306.md`
+
+### E-653 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-247
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-654 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-248
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-655 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-249
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-656 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-250
+- Result: FIXED — does not reproduce as written; the variation is F-293
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-657 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-251
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-658 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-252
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-659 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-253
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-660 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-254
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-661 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-255
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-662 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-256
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-663 · 2026-12-14T22:30:07Z · RESOLUTION · orchestrator
+
+- Finding: F-257
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-664 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-258
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-665 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-259
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-666 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-260
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-667 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-262
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-668 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-263
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-669 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-264
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-670 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-272
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-671 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-273
+- Result: FIXED — the five-phase and `33 tests` parts do not reproduce; the remaining part is F-292
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-672 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-274
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-673 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-275
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-674 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-276
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-675 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-277
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-676 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-278
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-677 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-279
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-678 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-280
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-679 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-281
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-680 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-282
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-681 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-283
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-682 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-284
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-683 · 2026-12-14T22:30:08Z · RESOLUTION · orchestrator
+
+- Finding: F-285
+- Result: FIXED — does not reproduce, as written or by variation
+- Evidence: `audits/WU2-reaudit-F236-F285-E-307.md`
+
+### E-684 · 2026-12-14T22:31:10Z · CORRECTION · orchestrator
+
+- Act: 2 record faults of the ORCHESTRATOR, made while closing FINDINGS F-1 to F-285 in 1 batch
+- Fault 1: the RESOLUTION entries E-428, E-433, E-435, E-437 to E-438, E-440 to E-448, E-450 to E-451, E-454 to E-456, E-458 to E-461, E-463 to E-472, E-474, E-476 to E-497, E-499 to E-508, E-510 to E-515, E-517 to E-521, E-523 to E-529, E-531 to E-537, E-539 to E-546, E-549, E-551 to E-553, E-555, E-558 to E-567, E-570 to E-571, E-574 to E-575, E-578 to E-579, E-581, E-584, E-588 to E-589, E-591, E-594, E-596 to E-597, E-599 to E-600, E-606, E-614 to E-615, E-617 to E-619, E-621 to E-623, E-625 to E-634, E-636, E-640 to E-641 (152 entries) name their re-audit report by file name only, without the folder `audits/`. Each named file is in `audits/`; read each `Evidence:` value as `audits/<name>`. The entries stand as written (rule 9.6)
+- Fault 2: the FINDING entries E-308 to E-418 (F-175 to F-285) were logged after the LAUNCH entries of the re-audits that later re-ran them, because the first record of each was a line of an `AUDIT` entry, a type the logger refuses. The re-audits E-256 to E-307 did re-run them; their reports name each ID. The form check therefore reports, for the RESOLUTION entries that close them, that no LAUNCH entry is later than the FINDING
+- Effect: `hinshitsu_check.py --stage unit` reports both faults; no closing entry claims more than its report states
+
+### E-685 · 2026-12-14T22:31:12Z · TRACE · builder
+
+F-286: resume JSX child text after balanced embedded expressions, preserving expression checks; sentinel.py and tests.\nF-287: use the requested closing-tag regex before skipping slash regex handling; sentinel.py and tests.\nF-288: align README placeholder exceptions with stubs() and test the rule conditions.\nF-289: label each proof with goal line and ordinal, clip command middles, and test block/give-up outputs.\nF-290: ignore WAITING ON USER inside HTML pre/code blocks while retaining real-question release.\nF-291: recognize only line-start footnote definitions and casefold normalized labels; atlas.py and tests.\nF-292: replace stale specific evidence pointer in Atlas REFERENCE and refresh if generated.\nF-293: document NotebookEdit cell-specific pattern checks without claiming character cleanup.\nForward: trace pre_edit through hard_violations/protected/jsx_text_spans/stubs, Stop through waiting/fitted, and Atlas check through scan.\nBackward: C2, C4, C7, C8, C13 and E-223/E-286 limits.\nLateral: none.
+
+### E-686 · 2026-12-14T22:36:25Z · ANSWER · orchestrator
+
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- What the words answer: the orchestrator's message of 2026-12-14 (after E-684) asking to accept 4 groups as stated limits: failure wordings (F-38, F-95, F-156, F-169, F-178, F-189, F-199); rare invisible characters (F-137); proof inputs (F-139); the wording of the frozen criteria (F-265 to F-271). It also tells the orchestrator to end the repair rounds with the batch F-286 to F-293: findings of the last re-audit go into the delivery report as open
+
+### E-687 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-38
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — failure wordings: a proof whose response text holds a failure wording, or a background-move message, but reports no error, counts as proof
+
+### E-688 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-95
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — failure wordings: a proof whose response text holds a failure wording, or a background-move message, but reports no error, counts as proof
+
+### E-689 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-156
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — failure wordings: a proof whose response text holds a failure wording, or a background-move message, but reports no error, counts as proof
+
+### E-690 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-169
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — failure wordings: a proof whose response text holds a failure wording, or a background-move message, but reports no error, counts as proof
+
+### E-691 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-178
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — failure wordings: a proof whose response text holds a failure wording, or a background-move message, but reports no error, counts as proof
+
+### E-692 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-189
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — failure wordings: a proof whose response text holds a failure wording, or a background-move message, but reports no error, counts as proof
+
+### E-693 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-199
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — failure wordings: a proof whose response text holds a failure wording, or a background-move message, but reports no error, counts as proof
+
+### E-694 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-137
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — rare invisible characters: 54 rare code points are kept; the README lists what is removed
+
+### E-695 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-139
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — proof inputs: the Stop notice names changed test files and files a proof command names, not every file a proof reads
+
+### E-696 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-265
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — wording of the frozen criteria: the README and the tests define the behaviour
+
+### E-697 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-266
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — wording of the frozen criteria: the README and the tests define the behaviour
+
+### E-698 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-267
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — wording of the frozen criteria: the README and the tests define the behaviour
+
+### E-699 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-268
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — wording of the frozen criteria: the README and the tests define the behaviour
+
+### E-700 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-269
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — wording of the frozen criteria: the README and the tests define the behaviour
+
+### E-701 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-270
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — wording of the frozen criteria: the README and the tests define the behaviour
+
+### E-702 · 2026-12-14T22:36:25Z · OVERRULE · orchestrator
+
+- Finding: F-271
+- Who: the USER
+- The USER's words: "We really need to wrap this up.  I accept, but please finish on this round" (2026-12-14 17:36 EST)
+- Answer entry: E-686
+- Reason: accepted as a stated limit — wording of the frozen criteria: the README and the tests define the behaviour

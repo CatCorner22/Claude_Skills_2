@@ -142,7 +142,7 @@ What none of them combine: character cleaning before the write, a new-problems-o
 
 ## How it was tested
 
-- The test suite uses Claude Code-shaped JSON to drive each hook. Results for this revision are in the repository's `hinshitsu/code-sentinel-review/evidence/builder/checks-E298.txt` file.
+- Results of the checks for each repair batch are in the repository's `hinshitsu/code-sentinel-review/evidence/builder/` folder; each file names the commit it checked.
 - `claude plugin validate`: the manifest, hooks, and skills load.
 - A manual run with Ruff installed confirmed that an old unused import is ignored and a new one blocks.
 - Not tested: a live Claude Code session. The build machine had no Claude login.

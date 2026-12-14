@@ -1,0 +1,411 @@
+Code under test, starting HEAD: a620b017a19b367ec2515b309596a748267a6f6e
+Working-tree implementation and docs are applied; verification runs against this tree.
+
+=== PASS 1: full Sentinel suite ===
+.............................F...........................................................................................................................................................................................................................................................................................................F.........................................................F....F
+======================================================================
+FAIL: test_wu2_f261_f262_placeholder_table_orders_eligibility_and_limits (__main__.DocsAudit.test_wu2_f261_f262_placeholder_table_orders_eligibility_and_limits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/Claude-Skills-2/plugins/code-sentinel-skills/tests/test_sentinel.py", line 3153, in test_wu2_f261_f262_placeholder_table_orders_eligibility_and_limits
+    self.assertNotIn("alone on its line", snip_row)
+AssertionError: 'alone on its line' unexpectedly found in '# code-sentinel-skills Code Sentinel cleans supported character issues before edits, denies known risky patterns, checks syntax and new lint findings, and gates Stop on project proofs. A trusted Stop runs outstanding proofs; in an untrusted session, Claude runs them with Bash and the hooks do not auto-run the project\'s proof commands. The hooks do not detect arbitrary logic errors or repair code; Claude reviews logic and project proofs test behavior. ## What it does | When | What happens | |---|---| | Session start | `session-start` gives Claude a goal excerpt in a trusted project; otherwise it points Claude to `.sentinel/GOAL.md` as project data. With no goal file, it points Claude to `end-in-mind`. It also reports open findings and the atlas path when present | | Before `Write`, `Edit`, or `MultiEdit` | `pre-edit` cleans safe characters outside protected strings and denies secrets, placeholder code, conflict markers, and bidirectional controls | | Before `NotebookEdit` | `pre-edit` applies pattern denials without character cleanup | | After a supported edit event | `post-edit` checks syntax for supported file types and reports syntax errors plus lint findings not present before the session\'s first edit | | When Claude requests Stop | `stop` re-checks touched files and the atlas. In a trusted project it runs outstanding proofs and eligible formatters; otherwise it names proofs for Claude to run. After the configured same-reason block threshold (default 3), the next attempt shows `NOT DONE`; a final `WAITING ON USER:` question also releases Stop with `NOT DONE` | ## Skills | Skill | Use it to | |---|---| | `end-in-mind` | Write `.sentinel/GOAL.md`: end state, deliverable, done-when checks, proof commands | | `real-time-code-audit` | Understand, tune, or switch off the hooks; apply Claude\'s advisory style review | | `language-guardrails` | Read strengths, weaknesses, and guardrails for 29 languages; set up their tools | | `project-atlas` | Build the mind map, living reference, and index of screenshots, citations, and footnotes | ## Install Before merge, GitHub access to this private repository is separate from Claude login: 1. Clone the feature branch: ```sh git clone --branch devin/1797007985-first-pass-plugin \\ https://github.com/CatCorner22/Claude_Skills_2.git "$HOME/Claude_Skills_2" ``` 2. Add the local marketplace: ```sh claude plugin marketplace add "$HOME/Claude_Skills_2" ``` 3. Install the plugin: ```sh claude plugin install code-sentinel-skills@treasury-analyst-skills ``` After merge, add the remote marketplace and install: ``` claude plugin marketplace add CatCorner22/Claude_Skills_2 claude plugin install code-sentinel-skills@treasury-analyst-skills ``` Check it: `claude plugin list` must show `code-sentinel-skills` as enabled. The hooks require `python3` 3.8 or later on PATH and Claude Code\'s Bash tool. If `python3` is absent, the hooks cannot run and no checks are enforced, regardless of operating system. Python 3.11 or later provides the built-in TOML parser; on Python 3.8–3.10, TOML syntax checks are skipped. YAML syntax checks run only when PyYAML imports; otherwise the hook says YAML syntax was not checked. The hooks use the Python standard library, except that YAML syntax checks need optional PyYAML. PATH linters run when available; project-local tools and linters that read project configuration run only in a trusted project. Unavailable or timed-out checks are reported as skipped. ## First use in a project 1. Ask Claude to run `end-in-mind`. It updates an existing `.sentinel/GOAL.md` or creates one with `verify:` lines. 2. Ask Claude to run `project-atlas`. It creates `docs/atlas/`. 3. Type `/code-sentinel-skills:trust`. Only you can run it. See [Trust](#trust). 4. Work as usual. The hooks check supported edit events and gate Stop. ## Trust A project\'s files can name commands to run. So the plugin runs none of them until you say so. | Project is | Proof commands | Formatters, the project\'s own linters | |---|---|---| | Not trusted | Claude runs each proof with the Bash tool under your normal permission rules | Not run | | Trusted | The Stop hook runs outstanding proofs within its time budget | Run only when autoformat is enabled, a formatter is configured and available, and its targets stay inside the project | At Stop, formatters require trust, `autoformat: true`, a formatter config marker, an available tool, remaining time, and a touched file inside the project. The hook reports unavailable tools and timeouts as skipped. The message `proof not run` identifies an untrusted project. In a trusted project, a time-budget skip names the command that did not run. - Trust a project: `/code-sentinel-skills:trust` - Stop trusting it: `/code-sentinel-skills:untrust` - See the state from the project directory: `python3 "$(find "$HOME/.claude/plugins/cache" -type f -path \'*/code-sentinel-skills/*/lib/sentinel.py\' -print -quit)" status "$PWD"` (the cached script is under `~/.claude/plugins/cache/<marketplace>/code-sentinel-skills/<version>/lib/sentinel.py`; for a checkout install, use the `Read from` path shown by `claude plugin list`). Trust ends by itself when a `verify:` line in `.sentinel/GOAL.md` is added, removed, or changed. Trust you give while a Claude Code session is open counts from the next session: in the open session the plugin still runs none of the project\'s commands, unless Claude rewrites the plugin\'s own records (see Limits). The record is `~/.config/code-sentinel/trust.json`, outside every project. Claude Code asks you before Claude may edit `.sentinel/GOAL.md` or `.sentinel/config.json`, or touch the trust record or the plugin\'s own state, and before a Bash command that names `.sentinel/` and is not a plain read. A Bash command can still reach those files in ways no pattern sees. So at Stop the plugin tells you when the proof commands, the gate settings, or the trust state changed during the session, and when a file that a proof command names, or its build file (`Makefile`, `package.json`, `Cargo.toml` and the like), changed since the last stop. ## Limits ### Proof state Edits made through Bash (`sed -i`, redirects) are not checked one by one. A counted proof event requires trimmed command text that matches a `verify:` line, foreground completion, a response with no failure signal, and the governing project directory. | Bash event | Effect on earlier proof state | |---|---| | Counted foreground run of a matching `verify:` command in the governing project directory | Records that proof as passed | | Matching command text with a background run, a different working directory, or an uncounted response | Leaves earlier proof state unchanged | | Any other Bash command | Makes earlier proof state stale | | `bash-failed` event | Makes earlier proof state stale | - Invisible characters inside a string stay as written: they may be string data. Outside a string they go, between 2 strings on one line too. The invisible-character pass leaves a line it can misread alone: one with code set inside a string (`${x}`, `#{x}`, `{x}`, `$(x)`, `\\(x)`), one that leaves a string open, and one with a back quote in a language that gives it no string. Trailing spaces are still removed. A joiner between 2 letters stays, because it can be part of a name. - Markdown, HTML and YAML keep invisible characters and non-breaking spaces during cleanup. JavaScript and TypeScript files with JSX keep them during cleanup too. Spaces at the end of a line still go, except in Markdown. A file of a kind with no language profile, XML for one, is not cleaned at all. - Refused as bidirectional controls: U+202A to U+202E and U+2066 to U+2069. The direction marks U+200E, U+200F and U+061C are not refused: outside a string they are removed, and inside a string they stay, because right-to-left text needs them; Markdown, HTML, YAML and JSX keep them too (see the format exception above). - Removed outside strings: the soft hyphen (U+00AD), the Arabic letter mark (U+061C), the Mongolian vowel separator (U+180E), zero-width spaces, joiners and direction marks (U+200B to U+200F), the word joiner and invisible operators (U+2060 to U+2064), deprecated format characters (U+206A to U+206F), the byte-order mark (U+FEFF), interlinear annotation marks (U+FFF9 to U+FFFB), musical format controls (U+1D173 to U+1D17A), and tag characters (U+E0001, U+E0020 to U+E007F). Made a plain space: U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F and U+3000. Every other character is kept, rare format characters, variation selectors and control characters among them. Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) are not removed by cleanup: the `pre-edit` hook denies them in code outside strings and comments because they can form invisible names. Markdown, HTML and YAML do not deny them. JSX files keep fillers during cleanup, and the `pre-edit` hook denies them outside strings, comments, and recognized JSX text-child spans. JSX attribute strings stay protected. Recognized source names can still be denied when they contain a filler. - Placeholder denial applies only to the comment forms in this table: | Comment form | Extra condition | |---|---| | An elision mark (`...`, `…`, or brackets around the full comment) plus words naming omitted code, such as `# ... existing imports ...` | A code word such as `code`, `imports`, `methods`, `implementation`, or `file` appears | | No mark, with wording such as `rest of the code here`, `other methods go here`, or `your code here` | The comment is at the end of its block or the file, and it names code | | A comment containing only `snip` or `snipped` | No extra condition beyond the shared line-position rule below | | A comment containing only `...` or `…` | The comment is at the end of its block or the file | Each candidate stands alone on its line, or follows only `pass`, `...`, `{}`, `{ }`, `{`, `return`, `return;`, `;`, or a block header ending in `) {`. A comment after other code on its line passes. A bare ellipsis passes when its own comment has at least two spaces or tabs after its comment opener and the previous nonblank line must be a comment, or when the previous nonblank line ends in a comma or starts with a `- ` list item. The hook refuses a terminal bare `# ...` comment even when intended as punctuation, unless one of those bare-ellipsis exceptions applies. Comments with other words, comments that name no code, empty comments, and sentence comments such as `// existing code unchanged` pass. The scanner ignores a comment longer than 200 characters. **Accepted false negatives:** `TODO: implement the rest` after partial code; a no-mark comment followed by a stand-in such as `return None`; an inline `/* ... */` as a whole function body; an annotated TypeScript header (`): T {`) with an inline omission; and a bare `...` indented by two or more spaces after its comment opener when the previous nonblank line is a comment. **Accepted false positive:** in brace languages, an indented heading comment directly above code at a shallower depth can be refused as a stub. - A failed Bash command triggers the `PostToolUseFailure` hook (`bash-failed`), which makes earlier proofs stale. A matching `post-bash` whose response reports a failure is not counted and leaves earlier proofs unchanged. The prompts before a Bash command match the command\'s text. A command that hides its words (`T=tru; sentinel.py ${T}st .`) or reaches code-sentinel\'s files through a variable or glob without naming the folder gets no prompt. The trust folder is `~/.config/code-sentinel`; the session-state folder is the value of `CLAUDE_PLUGIN_DATA` when set, otherwise `~/.cache/code-sentinel`. Bash commands that name either configured folder get a prompt, including the folder `CLAUDE_PLUGIN_DATA` names when it is set. Those files belong to the same user as Claude\'s Bash tool, so the plugin cannot protect them from it. What follows from that: - A command that hides the word `trust` can put the project on the trust record. In that session code-sentinel still runs none of the project\'s commands, and the Stop notice says the project became trusted. From your next session on it runs them, with no step from you. If you see that notice and did not run the trust command, run `/code-sentinel-skills:untrust`. - A command that deletes code-sentinel\'s records of the session leaves it with no record of the session\'s start. It then counts the project as not trusted and nothing as proven, and says so at Stop. The same happens when the plugin is switched on in the middle of a session. - A command that rewrites those records, and not only deletes them, can make them say that the project was trusted when the session began or that the proofs passed. The plugin cannot tell. Then it can run the project\'s proof commands, or let Claude stop with no notice. - Claude Code\'s response fields and recognized failure sentences determine whether a Bash proof counts; an unrecognized failure signal can be missed. - A proof run counts as passed when the response reports no error, even if its output text says `Killed`, `exit status 1`, or `command not found`. - A passing proof does not show that the tests still test the goal. At Stop, the hook names test-like paths recorded through supported edit events when their digest differs from the last notice; it suppresses a notice when that path is among proof inputs changed since the previous Stop. It recognizes `test_*.py`, `*_test.py`, `*_test.go`, `*.test.*`, `*.spec.*`, and paths under `tests`, `test`, `__tests__`, or `spec`. - The Stop hook tracks proof inputs named directly by commands and recognized build files, up to 400 files. It does not follow files that scripts or imports load. It does not audit every Bash mutation or prove that changed tests still cover the goal. - When Python\'s parser raises `MemoryError` during the cleanup meaning check, the hook removes trailing spaces and tabs outside protected strings and fixes the final newline for a whole-file write; it abandons every other cleanup change. An ordinary meaning mismatch abandons cleanup. - Placeholder matching has the accepted false negatives and false positives listed in the table above. - The scanner does not parse JSX. A back quote in JSX text (``<p>run `make`</p>``) can make the scanner read the lines after it as the start of a template string; where it does, those lines are not cleaned, and a placeholder comment or conflict marker in them is not refused. - A `/*` glued to a word, path or glob character with a quote, back quote or line break before the next `*/` is uncertain: cleanup leaves that text, including carriage returns, as written, but conflict markers and placeholder comments inside it are still refused. - The atlas masks display-math blocks only at a line start or after Markdown quote/list prefixes. It does not mask inline `$...$` math, so link-looking text inside an inline formula remains checked and can be reported. - A `GOAL.md` over 200,000 bytes is not read; the Stop gate blocks and names it. - At session start, the plugin selects the nearest eligible `.sentinel/` ancestor and records the governing project. Stop keeps that project even when Claude enters a nested project or worktree with its own `.sentinel/`. Start a new session in the nested project to select its goal. - If the session record is missing because the plugin started mid-session or its state was removed, Stop reports the missing start state, treats the project as untrusted, and counts no proof as passed. - A `.sentinel/` folder owned by another user is ignored. - The trust and untrust commands are in `commands/`, not `skills/`, and the pattern that reads a `verify:` line is written twice, in `lib/sentinel.py` and in `atlas.py`; a test holds the 2 equal. - The plugin stores session records outside the project. A trusted Stop can also refresh `docs/atlas/` and run configured formatters, which can modify project files. - A YAML file over 500,000 bytes is not parsed after an edit; the hook says so. - A goal file that is there and cannot be read as UTF-8 text blocks the Stop gate and is named. - Text over 2 million characters is checked for secrets and not cleaned; the hook says so. - A `verify:` line may be a list item, a numbered item, a checkbox, bold, or italic. A line that says `verify:` and gives no command blocks the Stop gate and is named. - When Claude requests Stop with a final line that starts `WAITING ON USER:` and contains a question, the gate lets that turn end and shows `NOT DONE`. - Not yet proven in a real Claude Code session. [docs/LIVE-CHECK.md](docs/LIVE-CHECK.md) is the check to run. ## Switch it off Set `SENTINEL_OFF=1` in the shell that starts Claude Code, or under `env` in `.claude/settings.json`: ```json {"env": {"SENTINEL_OFF": "1"}} ``` ## Claude.ai Claude.ai has no hooks and no slash commands from this plugin. Upload each folder under `skills/` as a skill to get the guidance without the enforcement. Steps marked "Claude Code only" do not work there. ## More - [Live check](docs/LIVE-CHECK.md): the steps that prove the plugin in a real session - [Living reference](docs/atlas/REFERENCE.md): architecture, research, similar plugins, decisions, sources - [Mind map](docs/atlas/MINDMAP.md) - [Index](docs/atlas/INDEX.md) - [Hooks and config](skills/real-time-code-audit/references/hooks-and-config.md) - [Language profiles](skills/language-guardrails/references/languages.md) Test: `python3 tests/test_sentinel.py`'
+
+======================================================================
+FAIL: test_stop_answers_inside_its_time_budget (__main__.Stop.test_stop_answers_inside_its_time_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/Claude-Skills-2/plugins/code-sentinel-skills/tests/test_sentinel.py", line 566, in test_stop_answers_inside_its_time_budget
+    self.assertIn("ran out of time before it could finish: `sleep 30 & sleep 30`; `sleep 31`", out["reason"])
+AssertionError: 'ran out of time before it could finish: `sleep 30 & sleep 30`; `sleep 31`' not found in "[code-sentinel] Not done. The end state is not proven yet. Fix these, then finish. If you need the user's answer first, end your message with a line that starts `WAITING ON USER:`.\n- proof 1 of 2 (.sentinel/GOAL.md:4): code-sentinel ran out of time before it could finish `sleep 30 & sleep 30`. Run it with the Bash tool.\n- proof 2 of 2 (.sentinel/GOAL.md:5): code-sentinel ran out of time before it could finish `sleep 31`. Run it with the Bash tool."
+
+======================================================================
+FAIL: test_f288_placeholder_docs_match_stubs_eligibility (__main__.TwelfthAudit.test_f288_placeholder_docs_match_stubs_eligibility)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/Claude-Skills-2/plugins/code-sentinel-skills/tests/test_sentinel.py", line 2842, in test_f288_placeholder_docs_match_stubs_eligibility
+    self.assertIn("starts with `- `", rules)
+AssertionError: 'starts with `- `' not found in '# code-sentinel-skills Code Sentinel cleans supported character issues before edits, denies known risky patterns, checks syntax and new lint findings, and gates Stop on project proofs. A trusted Stop runs outstanding proofs; in an untrusted session, Claude runs them with Bash and the hooks do not auto-run the project\'s proof commands. The hooks do not detect arbitrary logic errors or repair code; Claude reviews logic and project proofs test behavior. ## What it does | When | What happens | |---|---| | Session start | `session-start` gives Claude a goal excerpt in a trusted project; otherwise it points Claude to `.sentinel/GOAL.md` as project data. With no goal file, it points Claude to `end-in-mind`. It also reports open findings and the atlas path when present | | Before `Write`, `Edit`, or `MultiEdit` | `pre-edit` cleans safe characters outside protected strings and denies secrets, placeholder code, conflict markers, and bidirectional controls | | Before `NotebookEdit` | `pre-edit` applies pattern denials without character cleanup | | After a supported edit event | `post-edit` checks syntax for supported file types and reports syntax errors plus lint findings not present before the session\'s first edit | | When Claude requests Stop | `stop` re-checks touched files and the atlas. In a trusted project it runs outstanding proofs and eligible formatters; otherwise it names proofs for Claude to run. After the configured same-reason block threshold (default 3), the next attempt shows `NOT DONE`; a final `WAITING ON USER:` question also releases Stop with `NOT DONE` | ## Skills | Skill | Use it to | |---|---| | `end-in-mind` | Write `.sentinel/GOAL.md`: end state, deliverable, done-when checks, proof commands | | `real-time-code-audit` | Understand, tune, or switch off the hooks; apply Claude\'s advisory style review | | `language-guardrails` | Read strengths, weaknesses, and guardrails for 29 languages; set up their tools | | `project-atlas` | Build the mind map, living reference, and index of screenshots, citations, and footnotes | ## Install Before merge, GitHub access to this private repository is separate from Claude login: 1. Clone the feature branch: ```sh git clone --branch devin/1797007985-first-pass-plugin \\ https://github.com/CatCorner22/Claude_Skills_2.git "$HOME/Claude_Skills_2" ``` 2. Add the local marketplace: ```sh claude plugin marketplace add "$HOME/Claude_Skills_2" ``` 3. Install the plugin: ```sh claude plugin install code-sentinel-skills@treasury-analyst-skills ``` After merge, add the remote marketplace and install: ``` claude plugin marketplace add CatCorner22/Claude_Skills_2 claude plugin install code-sentinel-skills@treasury-analyst-skills ``` Check it: `claude plugin list` must show `code-sentinel-skills` as enabled. The hooks require `python3` 3.8 or later on PATH and Claude Code\'s Bash tool. If `python3` is absent, the hooks cannot run and no checks are enforced, regardless of operating system. Python 3.11 or later provides the built-in TOML parser; on Python 3.8–3.10, TOML syntax checks are skipped. YAML syntax checks run only when PyYAML imports; otherwise the hook says YAML syntax was not checked. The hooks use the Python standard library, except that YAML syntax checks need optional PyYAML. PATH linters run when available; project-local tools and linters that read project configuration run only in a trusted project. Unavailable or timed-out checks are reported as skipped. ## First use in a project 1. Ask Claude to run `end-in-mind`. It updates an existing `.sentinel/GOAL.md` or creates one with `verify:` lines. 2. Ask Claude to run `project-atlas`. It creates `docs/atlas/`. 3. Type `/code-sentinel-skills:trust`. Only you can run it. See [Trust](#trust). 4. Work as usual. The hooks check supported edit events and gate Stop. ## Trust A project\'s files can name commands to run. So the plugin runs none of them until you say so. | Project is | Proof commands | Formatters, the project\'s own linters | |---|---|---| | Not trusted | Claude runs each proof with the Bash tool under your normal permission rules | Not run | | Trusted | The Stop hook runs outstanding proofs within its time budget | Run only when autoformat is enabled, a formatter is configured and available, and its targets stay inside the project | At Stop, formatters require trust, `autoformat: true`, a formatter config marker, an available tool, remaining time, and a touched file inside the project. The hook reports unavailable tools and timeouts as skipped. The message `proof not run` identifies an untrusted project. In a trusted project, a time-budget skip names the command that did not run. - Trust a project: `/code-sentinel-skills:trust` - Stop trusting it: `/code-sentinel-skills:untrust` - See the state from the project directory: `python3 "$(find "$HOME/.claude/plugins/cache" -type f -path \'*/code-sentinel-skills/*/lib/sentinel.py\' -print -quit)" status "$PWD"` (the cached script is under `~/.claude/plugins/cache/<marketplace>/code-sentinel-skills/<version>/lib/sentinel.py`; for a checkout install, use the `Read from` path shown by `claude plugin list`). Trust ends by itself when a `verify:` line in `.sentinel/GOAL.md` is added, removed, or changed. Trust you give while a Claude Code session is open counts from the next session: in the open session the plugin still runs none of the project\'s commands, unless Claude rewrites the plugin\'s own records (see Limits). The record is `~/.config/code-sentinel/trust.json`, outside every project. Claude Code asks you before Claude may edit `.sentinel/GOAL.md` or `.sentinel/config.json`, or touch the trust record or the plugin\'s own state, and before a Bash command that names `.sentinel/` and is not a plain read. A Bash command can still reach those files in ways no pattern sees. So at Stop the plugin tells you when the proof commands, the gate settings, or the trust state changed during the session, and when a file that a proof command names, or its build file (`Makefile`, `package.json`, `Cargo.toml` and the like), changed since the last stop. ## Limits ### Proof state Edits made through Bash (`sed -i`, redirects) are not checked one by one. A counted proof event requires trimmed command text that matches a `verify:` line, foreground completion, a response with no failure signal, and the governing project directory. | Bash event | Effect on earlier proof state | |---|---| | Counted foreground run of a matching `verify:` command in the governing project directory | Records that proof as passed | | Matching command text with a background run, a different working directory, or an uncounted response | Leaves earlier proof state unchanged | | Any other Bash command | Makes earlier proof state stale | | `bash-failed` event | Makes earlier proof state stale | - Invisible characters inside a string stay as written: they may be string data. Outside a string they go, between 2 strings on one line too. The invisible-character pass leaves a line it can misread alone: one with code set inside a string (`${x}`, `#{x}`, `{x}`, `$(x)`, `\\(x)`), one that leaves a string open, and one with a back quote in a language that gives it no string. Trailing spaces are still removed. A joiner between 2 letters stays, because it can be part of a name. - Markdown, HTML and YAML keep invisible characters and non-breaking spaces during cleanup. JavaScript and TypeScript files with JSX keep them during cleanup too. Spaces at the end of a line still go, except in Markdown. A file of a kind with no language profile, XML for one, is not cleaned at all. - Refused as bidirectional controls: U+202A to U+202E and U+2066 to U+2069. The direction marks U+200E, U+200F and U+061C are not refused: outside a string they are removed, and inside a string they stay, because right-to-left text needs them; Markdown, HTML, YAML and JSX keep them too (see the format exception above). - Removed outside strings: the soft hyphen (U+00AD), the Arabic letter mark (U+061C), the Mongolian vowel separator (U+180E), zero-width spaces, joiners and direction marks (U+200B to U+200F), the word joiner and invisible operators (U+2060 to U+2064), deprecated format characters (U+206A to U+206F), the byte-order mark (U+FEFF), interlinear annotation marks (U+FFF9 to U+FFFB), musical format controls (U+1D173 to U+1D17A), and tag characters (U+E0001, U+E0020 to U+E007F). Made a plain space: U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F and U+3000. Every other character is kept, rare format characters, variation selectors and control characters among them. Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) are not removed by cleanup: the `pre-edit` hook denies them in code outside strings and comments because they can form invisible names. Markdown, HTML and YAML do not deny them. JSX files keep fillers during cleanup, and the `pre-edit` hook denies them outside strings, comments, and recognized JSX text-child spans. JSX attribute strings stay protected. Recognized source names can still be denied when they contain a filler. - Placeholder denial applies only to the comment forms in this table: | Comment form | Extra condition | |---|---| | An elision mark (`...`, `…`, or brackets around the full comment) plus words naming omitted code, such as `# ... existing imports ...` | A code word such as `code`, `imports`, `methods`, `implementation`, or `file` appears | | No mark, with wording such as `rest of the code here`, `other methods go here`, or `your code here` | The comment is at the end of its block or the file, and it names code | | A comment containing only `snip` or `snipped` | No extra condition beyond the shared line-position rule below | | A comment containing only `...` or `…` | The comment is at the end of its block or the file | Each candidate stands alone on its line, or follows only `pass`, `...`, `{}`, `{ }`, `{`, `return`, `return;`, `;`, or a block header ending in `) {`. A comment after other code on its line passes. A bare ellipsis passes when its own comment has at least two spaces or tabs after its comment opener and the previous nonblank line must be a comment, or when the previous nonblank line ends in a comma or starts with a `- ` list item. The hook refuses a terminal bare `# ...` comment even when intended as punctuation, unless one of those bare-ellipsis exceptions applies. Comments with other words, comments that name no code, empty comments, and sentence comments such as `// existing code unchanged` pass. The scanner ignores a comment longer than 200 characters. **Accepted false negatives:** `TODO: implement the rest` after partial code; a no-mark comment followed by a stand-in such as `return None`; an inline `/* ... */` as a whole function body; an annotated TypeScript header (`): T {`) with an inline omission; and a bare `...` indented by two or more spaces after its comment opener when the previous nonblank line is a comment. **Accepted false positive:** in brace languages, an indented heading comment directly above code at a shallower depth can be refused as a stub. - A failed Bash command triggers the `PostToolUseFailure` hook (`bash-failed`), which makes earlier proofs stale. A matching `post-bash` whose response reports a failure is not counted and leaves earlier proofs unchanged. The prompts before a Bash command match the command\'s text. A command that hides its words (`T=tru; sentinel.py ${T}st .`) or reaches code-sentinel\'s files through a variable or glob without naming the folder gets no prompt. The trust folder is `~/.config/code-sentinel`; the session-state folder is the value of `CLAUDE_PLUGIN_DATA` when set, otherwise `~/.cache/code-sentinel`. Bash commands that name either configured folder get a prompt, including the folder `CLAUDE_PLUGIN_DATA` names when it is set. Those files belong to the same user as Claude\'s Bash tool, so the plugin cannot protect them from it. What follows from that: - A command that hides the word `trust` can put the project on the trust record. In that session code-sentinel still runs none of the project\'s commands, and the Stop notice says the project became trusted. From your next session on it runs them, with no step from you. If you see that notice and did not run the trust command, run `/code-sentinel-skills:untrust`. - A command that deletes code-sentinel\'s records of the session leaves it with no record of the session\'s start. It then counts the project as not trusted and nothing as proven, and says so at Stop. The same happens when the plugin is switched on in the middle of a session. - A command that rewrites those records, and not only deletes them, can make them say that the project was trusted when the session began or that the proofs passed. The plugin cannot tell. Then it can run the project\'s proof commands, or let Claude stop with no notice. - Claude Code\'s response fields and recognized failure sentences determine whether a Bash proof counts; an unrecognized failure signal can be missed. - A proof run counts as passed when the response reports no error, even if its output text says `Killed`, `exit status 1`, or `command not found`. - A passing proof does not show that the tests still test the goal. At Stop, the hook names test-like paths recorded through supported edit events when their digest differs from the last notice; it suppresses a notice when that path is among proof inputs changed since the previous Stop. It recognizes `test_*.py`, `*_test.py`, `*_test.go`, `*.test.*`, `*.spec.*`, and paths under `tests`, `test`, `__tests__`, or `spec`. - The Stop hook tracks proof inputs named directly by commands and recognized build files, up to 400 files. It does not follow files that scripts or imports load. It does not audit every Bash mutation or prove that changed tests still cover the goal. - When Python\'s parser raises `MemoryError` during the cleanup meaning check, the hook removes trailing spaces and tabs outside protected strings and fixes the final newline for a whole-file write; it abandons every other cleanup change. An ordinary meaning mismatch abandons cleanup. - Placeholder matching has the accepted false negatives and false positives listed in the table above. - The scanner does not parse JSX. A back quote in JSX text (``<p>run `make`</p>``) can make the scanner read the lines after it as the start of a template string; where it does, those lines are not cleaned, and a placeholder comment or conflict marker in them is not refused. - A `/*` glued to a word, path or glob character with a quote, back quote or line break before the next `*/` is uncertain: cleanup leaves that text, including carriage returns, as written, but conflict markers and placeholder comments inside it are still refused. - The atlas masks display-math blocks only at a line start or after Markdown quote/list prefixes. It does not mask inline `$...$` math, so link-looking text inside an inline formula remains checked and can be reported. - A `GOAL.md` over 200,000 bytes is not read; the Stop gate blocks and names it. - At session start, the plugin selects the nearest eligible `.sentinel/` ancestor and records the governing project. Stop keeps that project even when Claude enters a nested project or worktree with its own `.sentinel/`. Start a new session in the nested project to select its goal. - If the session record is missing because the plugin started mid-session or its state was removed, Stop reports the missing start state, treats the project as untrusted, and counts no proof as passed. - A `.sentinel/` folder owned by another user is ignored. - The trust and untrust commands are in `commands/`, not `skills/`, and the pattern that reads a `verify:` line is written twice, in `lib/sentinel.py` and in `atlas.py`; a test holds the 2 equal. - The plugin stores session records outside the project. A trusted Stop can also refresh `docs/atlas/` and run configured formatters, which can modify project files. - A YAML file over 500,000 bytes is not parsed after an edit; the hook says so. - A goal file that is there and cannot be read as UTF-8 text blocks the Stop gate and is named. - Text over 2 million characters is checked for secrets and not cleaned; the hook says so. - A `verify:` line may be a list item, a numbered item, a checkbox, bold, or italic. A line that says `verify:` and gives no command blocks the Stop gate and is named. - When Claude requests Stop with a final line that starts `WAITING ON USER:` and contains a question, the gate lets that turn end and shows `NOT DONE`. - Not yet proven in a real Claude Code session. [docs/LIVE-CHECK.md](docs/LIVE-CHECK.md) is the check to run. ## Switch it off Set `SENTINEL_OFF=1` in the shell that starts Claude Code, or under `env` in `.claude/settings.json`: ```json {"env": {"SENTINEL_OFF": "1"}} ``` ## Claude.ai Claude.ai has no hooks and no slash commands from this plugin. Upload each folder under `skills/` as a skill to get the guidance without the enforcement. Steps marked "Claude Code only" do not work there. ## More - [Live check](docs/LIVE-CHECK.md): the steps that prove the plugin in a real session - [Living reference](docs/atlas/REFERENCE.md): architecture, research, similar plugins, decisions, sources - [Mind map](docs/atlas/MINDMAP.md) - [Index](docs/atlas/INDEX.md) - [Hooks and config](skills/real-time-code-audit/references/hooks-and-config.md) - [Language profiles](skills/language-guardrails/references/languages.md) Test: `python3 tests/test_sentinel.py`'
+
+======================================================================
+FAIL: test_f293_notebook_edit_docs_match_cell_specific_checks (__main__.TwelfthAudit.test_f293_notebook_edit_docs_match_cell_specific_checks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/Claude-Skills-2/plugins/code-sentinel-skills/tests/test_sentinel.py", line 2918, in test_f293_notebook_edit_docs_match_cell_specific_checks
+    self.assertRegex(reference, r"secrets and bidirectional controls.*every cell")
+AssertionError: Regex didn't match: 'secrets and bidirectional controls.*every cell' not found in '# Hooks and config ## Contents - [Hooks](#hooks) - [Character fixes](#character-fixes) - [Hard blocks](#hard-blocks) - [Per-file checks](#per-file-checks) - [Stop gate](#stop-gate) - [Config](#config) - [State](#state) - [Limits](#limits) ## Hooks | Event | Matcher | Handler | Timeout | |---|---|---|---| | SessionStart | all sources, including `compact` | `session-start` | 10 s | | PreToolUse | `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | `pre-edit` | 15 s | | PreToolUse | `Bash` | `pre-bash` | 5 s | | PostToolUse | `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | `post-edit` | 30 s | | PostToolUse | `Bash` | `post-bash` | 5 s | | PostToolUseFailure | `Bash` | `bash-failed` | 5 s | | Stop | all | `stop` | 600 s | The slash commands trust and untrust act on the same project the hooks pick. Each handler (Claude Code only) is `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" hook <name>`. It needs Python 3.8 or later. TOML syntax checks use Python 3.11\'s `tomllib`; Python 3.8–3.10 skip those checks. YAML syntax checks run only when optional PyYAML imports; otherwise the hook reports that YAML syntax was not checked. If `python3` is absent, no hook can enforce checks. The hooks use the Python standard library, except that YAML syntax checks need optional PyYAML. A handler that crashes exits 1, which Claude Code treats as non-blocking. Each handler stops its own work before its timeout, so it always answers: the Stop handler allows itself 560 s. ## Character fixes Applied to the new text before it is written, for known file types only. The hook returns the clean text as `updatedInput` and tells Claude what it changed. The `pre-edit` hook applies pattern denials to `NotebookEdit` without character cleanup. | Fix | Write | Edit | Notes | |---|---|---|---| | Remove zero-width space, word joiner, BOM, soft hyphen, direction marks, tag characters | yes | yes | Markdown, HTML and YAML keep invisible characters and non-breaking spaces. So does a JavaScript or TypeScript file that holds JSX. A joiner between 2 letters stays | | Non-breaking and other odd-width spaces to space | yes | yes | Same rule | | Normalize CRLF and unmasked lone CR | unless the file on disk uses CRLF | same | CRLF stays CRLF when the file on disk uses it | | Strip trailing spaces and tabs | yes | all lines but the last | Markdown exempt | | Collapse 3 or more blank lines to 2 | yes | no | | | Exactly one final newline | yes | no | | The last line of an Edit fragment is left alone because it may end mid-line. The scanner masks recognized string spans, including triple-quoted strings, template literals, heredocs, YAML block scalars, raw strings, Markdown code fences, and selected HTML elements. Cleanup leaves characters inside those spans unchanged, including new text inserted into an open multi-line string. Separate adjacent string literals are separate spans: characters between the closed literals are outside both strings. Markdown, HTML, YAML, and JavaScript/TypeScript files with JSX preserve invisible characters during cleanup. The scanner leaves an uncertain JavaScript regex line unchanged. It also leaves text unchanged when it cannot follow a string form, including Ruby `%q`, Elixir sigils, PHP mixed with HTML, or an Edit whose old text is not found exactly once. Python cleanup compares syntax trees before and after and abandons changes that alter the tree. ## Hard blocks The `pre-edit` hook denies a write that matches one of these patterns before it reaches disk. - Secrets: private key header, AWS access key, GitHub token, Slack token, `sk-` API key, Google API key. - Bidirectional controls U+202A–U+202E and U+2066–U+2069 (the Trojan Source ranges). - The `pre-edit` hook denies a Hangul filler outside strings and comments in code, except inside recognized JSX text-child spans in `.jsx` and `.tsx`; JSX attribute strings remain protected. Markdown, HTML, and YAML do not deny fillers. - Merge conflict markers (`<<<<<<< `, `>>>>>>> ` and `||||||| ` at the start of a line), in code files. - Placeholder comments such as `// ... existing code ...`, `// ...` or `# rest of the implementation here`, in code files. A comment that only speaks of existing code (`# The existing code stays unchanged.`) passes. - A marker or placeholder inside a string of the file it lands in (a test fixture) passes, for Write, Edit and MultiEdit. ## Per-file checks Run after each write. Syntax problems always count. Lint problems count only if they were not in the file before the session\'s first edit to it. Lines are compared with line and column numbers removed. The hook uses Python\'s standard library for Python and JSON syntax. Python 3.11 or later adds the built-in TOML parser; Python 3.8–3.10 skip TOML syntax checks. YAML syntax checks run with optional PyYAML; without it, the hook reports that YAML syntax was not checked. Other checks run when the tool is on PATH. A tool in the project\'s `node_modules/.bin`, and a linter that loads project configuration (`eslint`, `stylelint`, `luacheck`, `sqlfluff`), runs only in a trusted project. An unavailable or timed-out check is reported as skipped. See the language reference in `code-sentinel-skills:language-guardrails`. ## Stop gate The gate runs when the session made an edit or ran a Bash command. In order: 1. In a trusted project, format each touched file, if the project has that formatter\'s config file or, for Go, Rust, and Dart, the project file (`go.mod`, `Cargo.toml`, `pubspec.yaml`). The `autoformat` setting must be true, the formatter must be available, the file\'s real path must stay inside the project, and time must remain in the Stop budget. 2. Re-check each touched file. 3. Prove each `verify:` command from `.sentinel/GOAL.md` that has not passed since the last edit or other Bash command. | Event | Proof state | |---|---| | `post-bash` reports foreground execution whose trimmed command matches a `verify:` line, whose response has no failure signal, and whose cwd is the governing project | The hook counts the proof | | Matching command text with a background run, a different cwd, or an uncounted response | Earlier proof state stays unchanged | | Any other Bash command | Earlier proofs become stale | | `bash-failed` event | Earlier proofs become stale | In an untrusted project, the hook runs no proof and tells Claude to run it with Bash. The `proof not run` message identifies this untrusted-project case. A trusted hook can also skip a proof when its time budget expires; that message names the command it could not run. 4. Refresh `docs/atlas/` if it holds `MINDMAP.md` and `INDEX.md`, and fail on a broken link, image, footnote, or missing generated block, or when the refresh cannot finish. In a project that is not trusted the refresh does not run `git`, so it leaves the mind map as it is. At session start, the hook selects the nearest eligible ancestor with `.sentinel/` and records it as the governing project. Stop uses that recorded project if Claude later enters a nested project or worktree. A per-file check that times out is reported to the user as skipped. Any failure blocks the stop with the output. The gate lets Claude stop, and shows the user a message that starts `[code-sentinel] NOT DONE`, in 2 cases: after `max_blocks` identical blocks in a row, the next same-reason attempt releases Stop; and when Claude\'s final line starts `WAITING ON USER:` and contains a question. If the proof commands would take longer than the hook\'s 560 s, the hook does not go silent. It blocks and names the commands it had no time to run. ## Trust `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" trust <project>` records the project\'s path and a hash of its `verify:` commands in `~/.config/code-sentinel/trust.json`. `untrust` removes it. `status` shows it. The slash commands `/code-sentinel-skills:trust` and `/code-sentinel-skills:untrust` run these for the user; Claude cannot start them. Trust ends when a `verify:` line is added, removed, or changed. Trust given while a session is open counts from the next session. What each session began with is kept in `~/.config/code-sentinel/sessions/`, so deleting the plugin\'s cache does not change it. Claude Code asks the user before Claude may write anything in `~/.config/code-sentinel/`, `.sentinel/GOAL.md` or `.sentinel/config.json` (also through a link to one), or run a Bash command that names the trust record or the trust command. When the proof commands change during a session, the next stop tells the user. ## Config `.sentinel/config.json` in the project. All keys are optional. | Key | Default | Meaning | |---|---|---| | `fix_chars` | `true` | Clean characters before the write | | `autoformat` | `true` | Run formatters at stop | | `verify_timeout` | `300` | Seconds allowed per proof command | | `max_blocks` | `3` | Identical stop blocks before giving up. Never below 1 | A value of the wrong type is ignored and the default is used. Set `SENTINEL_OFF=1` in the environment that starts Claude Code, or under `env` in `.claude/settings.json`, to switch every hook off. ## State Session state lives in `${CLAUDE_PLUGIN_DATA}`, or `~/.cache/code-sentinel/` when that is unset. It holds touched files, lint baselines, open findings, and which proof commands passed. A lock file beside it lets hooks that run at the same time take turns. Session records stay outside the project. A trusted Stop can also refresh `docs/atlas/` and run configured formatters, which can modify project files. ## Limits - Edits made by Bash (`sed -i`, redirects) are not checked one by one. A counted foreground `verify:` run leaves its proof current; any other Bash command or a `bash-failed` event makes earlier proof stale. - NotebookEdit cells are not cleaned. Secrets and bidirectional controls are refused in every cell; Hangul fillers, conflict markers, and placeholder comments are refused in non-Markdown cells. - The hooks need Python 3.8 or later on PATH and Claude Code\'s Bash tool. If `python3` is absent, the hooks cannot run and no checks are enforced, regardless of operating system. - If the session-start record is missing because the plugin started mid-session or the record was removed, Stop reports the missing start state, treats the project as untrusted, and counts no proof as passed. - Claude.ai has no hooks. There, the skills guide the work but nothing enforces it. - In auto mode, Claude Code can ask Claude to re-issue a call whose input a hook changed.'
+
+----------------------------------------------------------------------
+Ran 393 tests in 213.471s
+
+FAILED (failures=4)
+F-214 a.css pre-edit: 0.403s
+F-214 a.c pre-edit: 0.404s
+F-214 a.js pre-edit: 0.436s
+F-214 a.sql pre-edit: 0.401s
+F-214 a.go pre-edit: 0.393s
+F-205 Atlas check: 0.867s; stderr lines=201
+F-205 Atlas refresh: 0.864s; stderr lines=201
+F-186 pre-bash sentinel: 0.140s
+F-186 pre-bash code-sentinel: 0.068s
+F-186 pre-bash echo-comment: 0.073s
+F-186 pre-bash sed-comment: 0.073s
+F-185 YAML 100000 chars: 0.041s
+F-185 YAML 50007 chars: 0.020s
+F-190 Atlas repeated links: 0.351s
+F-190 Atlas srcset: 0.637s
+
+Successful verification reruns after fixing assertion expectations
+Code under test, starting HEAD: a620b017a19b367ec2515b309596a748267a6f6e
+Working-tree implementation and docs are applied; verification runs against this tree.
+
+=== PASS 1: full Sentinel suite ===
+.........................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 393 tests in 211.161s
+
+OK
+F-214 a.css pre-edit: 0.393s
+F-214 a.c pre-edit: 0.388s
+F-214 a.js pre-edit: 0.458s
+F-214 a.sql pre-edit: 0.392s
+F-214 a.go pre-edit: 0.409s
+F-205 Atlas check: 0.861s; stderr lines=201
+F-205 Atlas refresh: 0.876s; stderr lines=201
+F-186 pre-bash sentinel: 0.165s
+F-186 pre-bash code-sentinel: 0.070s
+F-186 pre-bash echo-comment: 0.100s
+F-186 pre-bash sed-comment: 0.073s
+F-185 YAML 100000 chars: 0.042s
+F-185 YAML 50007 chars: 0.021s
+F-190 Atlas repeated links: 0.350s
+F-190 Atlas srcset: 0.834s
+
+=== PASS 1: Ruff check ===
+All checks passed!
+
+=== PASS 1: Ruff format check ===
+25 files already formatted
+
+=== PASS 1: Atlas check ===
+
+=== PASS 1: C6 language reference sync ===
+test_language_reference_is_in_sync (test_sentinel.Engine.test_language_reference_is_in_sync) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+
+=== PASS 1: repository validation ===
+== Validating manifests ==
+OK:    .claude-plugin/marketplace.json (valid JSON)
+OK:    plugins/code-sentinel-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/coding-agent-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/collaboration-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/continuous-improvement-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-analytics-bi-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-tools-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/decision-science-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/deep-research-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/full-stack-dev-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/legal-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/machine-learning-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/math-foundations-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/metacognition-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/safety-and-reliability-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/writing-skills/.claude-plugin/plugin.json (valid JSON)
+
+== Validating skills ==
+OK:    end-in-mind
+OK:    language-guardrails
+OK:    project-atlas
+OK:    real-time-code-audit
+OK:    board-review
+NOTE:  chicken-little: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+NOTE:  chicken-little: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    chicken-little
+NOTE:  creative-workaround-genius: description is 978 chars (within 5% of the 1024 cap — watch future edits)
+OK:    creative-workaround-genius
+NOTE:  defect-epidemiology: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    defect-epidemiology
+OK:    git-and-code-review
+OK:    project-manager-qc
+OK:    prompt-engineering
+OK:    puppet-master
+OK:    rule-stress-testing
+OK:    software-archaeology
+OK:    soviet-space-graphite
+OK:    the-foreman
+OK:    writing-agent-skills
+NOTE:  disarming-elicitation: description is 977 chars (within 5% of the 1024 cap — watch future edits)
+OK:    disarming-elicitation
+NOTE:  meeting-design: description is 983 chars (within 5% of the 1024 cap — watch future edits)
+OK:    meeting-design
+OK:    design-of-experiments
+OK:    dmaic-problem-solving
+OK:    evolutionary-operation
+OK:    fmea
+NOTE:  measurement-systems-analysis: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    measurement-systems-analysis
+OK:    project-command-center
+OK:    root-cause-analysis
+OK:    ab-test-design
+OK:    assertion-evidence-deck
+NOTE:  causal-inference: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    causal-inference
+NOTE:  spreadsheet-modeling: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    spreadsheet-modeling
+OK:    statistical-inference
+OK:    survey-and-sampling-design
+OK:    csv-and-flat-file-wrangling
+OK:    data-file-hygiene
+OK:    duckdb-local-analytics
+OK:    pdf-data-extraction
+OK:    rest-api-data-pulls
+OK:    bayesian-updating
+NOTE:  competing-hypotheses-analysis: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    competing-hypotheses-analysis
+NOTE:  minority-report: description is 975 chars (within 5% of the 1024 cap — watch future edits)
+OK:    minority-report
+NOTE:  no-win-drills: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    no-win-drills
+OK:    pre-mortem
+OK:    rashomon-effect
+OK:    reference-class-forecasting
+NOTE:  tabletop-wargaming: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    tabletop-wargaming
+NOTE:  the-challenger: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    the-challenger
+OK:    weak-signal-navigation
+OK:    dna-ancestry-research
+OK:    dna-raw-data-audit
+NOTE:  medical-research-detective: description is 981 chars (within 5% of the 1024 cap — watch future edits)
+OK:    medical-research-detective
+OK:    video-source-audit
+OK:    backend-api-development
+OK:    database-and-orm
+NOTE:  deploy-and-operate: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    deploy-and-operate
+OK:    frontend-modern-ui
+OK:    full-stack-app-architecture
+OK:    lean-code-principles
+OK:    ml-in-production
+OK:    realtime-and-dynamic-features
+OK:    testing-strategy
+NOTE:  ui-and-ux-inspection: description is 974 chars (within 5% of the 1024 cap — watch future edits)
+OK:    ui-and-ux-inspection
+NOTE:  employment-law-issues: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    employment-law-issues
+NOTE:  legal-citation-research: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    legal-citation-research
+OK:    mscd-contract-drafting
+OK:    anomaly-detection
+OK:    feature-engineering
+OK:    ml-project-framing
+OK:    model-evaluation
+OK:    supervised-modeling
+OK:    time-series-forecasting
+OK:    units-and-dimensional-analysis
+OK:    hierarchical-memory-manager
+NOTE:  knowledge-crystallizer: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    knowledge-crystallizer
+OK:    reflective-learner
+NOTE:  break-glass-playbooks: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    break-glass-playbooks
+OK:    detection-system-tuning
+NOTE:  rebuild-rehearsal: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    rebuild-rehearsal
+OK:    reliability-engineering
+NOTE:  sortition-review: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+OK:    sortition-review
+NOTE:  split-tally-evidence: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    split-tally-evidence
+OK:    adams-plain-grade
+OK:    adams-smart-brevity
+NOTE:  explanation-design: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    explanation-design
+NOTE:  technical-documentation: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    technical-documentation
+
+== Summary: 0 error(s), 0 warning(s), 26 note(s) ==
+
+=== PASS 1: catalog generation and docs stability ===
+Wrote docs/SKILLS.md and docs/INDEX.md — 84 skills across 15 plugins.
+
+=== PASS 2: full Sentinel suite ===
+.........................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 393 tests in 208.134s
+
+OK
+F-214 a.css pre-edit: 0.388s
+F-214 a.c pre-edit: 0.390s
+F-214 a.js pre-edit: 0.415s
+F-214 a.sql pre-edit: 0.397s
+F-214 a.go pre-edit: 0.391s
+F-205 Atlas check: 0.892s; stderr lines=201
+F-205 Atlas refresh: 0.912s; stderr lines=201
+F-186 pre-bash sentinel: 0.147s
+F-186 pre-bash code-sentinel: 0.072s
+F-186 pre-bash echo-comment: 0.074s
+F-186 pre-bash sed-comment: 0.072s
+F-185 YAML 100000 chars: 0.042s
+F-185 YAML 50007 chars: 0.021s
+F-190 Atlas repeated links: 0.332s
+F-190 Atlas srcset: 0.621s
+
+=== PASS 2: Ruff check ===
+All checks passed!
+
+=== PASS 2: Ruff format check ===
+25 files already formatted
+
+=== PASS 2: Atlas check ===
+
+=== PASS 2: C6 language reference sync ===
+test_language_reference_is_in_sync (test_sentinel.Engine.test_language_reference_is_in_sync) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+
+=== PASS 2: repository validation ===
+== Validating manifests ==
+OK:    .claude-plugin/marketplace.json (valid JSON)
+OK:    plugins/code-sentinel-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/coding-agent-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/collaboration-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/continuous-improvement-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-analytics-bi-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/data-tools-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/decision-science-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/deep-research-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/full-stack-dev-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/legal-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/machine-learning-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/math-foundations-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/metacognition-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/safety-and-reliability-skills/.claude-plugin/plugin.json (valid JSON)
+OK:    plugins/writing-skills/.claude-plugin/plugin.json (valid JSON)
+
+== Validating skills ==
+OK:    end-in-mind
+OK:    language-guardrails
+OK:    project-atlas
+OK:    real-time-code-audit
+OK:    board-review
+NOTE:  chicken-little: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+NOTE:  chicken-little: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    chicken-little
+NOTE:  creative-workaround-genius: description is 978 chars (within 5% of the 1024 cap — watch future edits)
+OK:    creative-workaround-genius
+NOTE:  defect-epidemiology: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    defect-epidemiology
+OK:    git-and-code-review
+OK:    project-manager-qc
+OK:    prompt-engineering
+OK:    puppet-master
+OK:    rule-stress-testing
+OK:    software-archaeology
+OK:    soviet-space-graphite
+OK:    the-foreman
+OK:    writing-agent-skills
+NOTE:  disarming-elicitation: description is 977 chars (within 5% of the 1024 cap — watch future edits)
+OK:    disarming-elicitation
+NOTE:  meeting-design: description is 983 chars (within 5% of the 1024 cap — watch future edits)
+OK:    meeting-design
+OK:    design-of-experiments
+OK:    dmaic-problem-solving
+OK:    evolutionary-operation
+OK:    fmea
+NOTE:  measurement-systems-analysis: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    measurement-systems-analysis
+OK:    project-command-center
+OK:    root-cause-analysis
+OK:    ab-test-design
+OK:    assertion-evidence-deck
+NOTE:  causal-inference: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    causal-inference
+NOTE:  spreadsheet-modeling: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    spreadsheet-modeling
+OK:    statistical-inference
+OK:    survey-and-sampling-design
+OK:    csv-and-flat-file-wrangling
+OK:    data-file-hygiene
+OK:    duckdb-local-analytics
+OK:    pdf-data-extraction
+OK:    rest-api-data-pulls
+OK:    bayesian-updating
+NOTE:  competing-hypotheses-analysis: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    competing-hypotheses-analysis
+NOTE:  minority-report: description is 975 chars (within 5% of the 1024 cap — watch future edits)
+OK:    minority-report
+NOTE:  no-win-drills: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    no-win-drills
+OK:    pre-mortem
+OK:    rashomon-effect
+OK:    reference-class-forecasting
+NOTE:  tabletop-wargaming: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    tabletop-wargaming
+NOTE:  the-challenger: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    the-challenger
+OK:    weak-signal-navigation
+OK:    dna-ancestry-research
+OK:    dna-raw-data-audit
+NOTE:  medical-research-detective: description is 981 chars (within 5% of the 1024 cap — watch future edits)
+OK:    medical-research-detective
+OK:    video-source-audit
+OK:    backend-api-development
+OK:    database-and-orm
+NOTE:  deploy-and-operate: cites references/toolchain-2026.md from another skill (resolved elsewhere in the library)
+OK:    deploy-and-operate
+OK:    frontend-modern-ui
+OK:    full-stack-app-architecture
+OK:    lean-code-principles
+OK:    ml-in-production
+OK:    realtime-and-dynamic-features
+OK:    testing-strategy
+NOTE:  ui-and-ux-inspection: description is 974 chars (within 5% of the 1024 cap — watch future edits)
+OK:    ui-and-ux-inspection
+NOTE:  employment-law-issues: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    employment-law-issues
+NOTE:  legal-citation-research: description is 979 chars (within 5% of the 1024 cap — watch future edits)
+OK:    legal-citation-research
+OK:    mscd-contract-drafting
+OK:    anomaly-detection
+OK:    feature-engineering
+OK:    ml-project-framing
+OK:    model-evaluation
+OK:    supervised-modeling
+OK:    time-series-forecasting
+OK:    units-and-dimensional-analysis
+OK:    hierarchical-memory-manager
+NOTE:  knowledge-crystallizer: description is 976 chars (within 5% of the 1024 cap — watch future edits)
+OK:    knowledge-crystallizer
+OK:    reflective-learner
+NOTE:  break-glass-playbooks: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    break-glass-playbooks
+OK:    detection-system-tuning
+NOTE:  rebuild-rehearsal: cites references/exercise-design.md from another skill (resolved elsewhere in the library)
+OK:    rebuild-rehearsal
+OK:    reliability-engineering
+NOTE:  sortition-review: description is 982 chars (within 5% of the 1024 cap — watch future edits)
+OK:    sortition-review
+NOTE:  split-tally-evidence: description is 984 chars (within 5% of the 1024 cap — watch future edits)
+OK:    split-tally-evidence
+OK:    adams-plain-grade
+OK:    adams-smart-brevity
+NOTE:  explanation-design: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    explanation-design
+NOTE:  technical-documentation: description is 980 chars (within 5% of the 1024 cap — watch future edits)
+OK:    technical-documentation
+
+== Summary: 0 error(s), 0 warning(s), 26 note(s) ==
+
+=== PASS 2: catalog generation and docs stability ===
+Wrote docs/SKILLS.md and docs/INDEX.md — 84 skills across 15 plugins.
+
+=== Marketplace/plugin description sync ===
+PASS: descriptions match; plugin version 0.6.13

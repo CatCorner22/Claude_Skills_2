@@ -165,7 +165,7 @@ modify project files.
 - Edits made by Bash (`sed -i`, redirects) are not checked one by one. A counted foreground
   `verify:` run leaves its proof current; any other Bash command or a `bash-failed` event makes
   earlier proof stale.
-- Notebook edits are checked for secrets and bidirectional controls. They are not cleaned.
+- NotebookEdit cells are not cleaned. Secrets and bidirectional controls are refused in every cell; Hangul fillers, conflict markers, and placeholder comments are refused in non-Markdown cells.
 - The hooks need Python 3.8 or later on PATH and Claude Code's Bash tool. If `python3` is absent,
   the hooks cannot run and no checks are enforced, regardless of operating system.
 - If the session-start record is missing because the plugin started mid-session or the record was

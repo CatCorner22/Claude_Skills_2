@@ -144,15 +144,16 @@ with no failure signal, and the governing project directory.
   |---|---|
   | An elision mark (`...`, `…`, or brackets around the full comment) plus words naming omitted code, such as `# ... existing imports ...` | A code word such as `code`, `imports`, `methods`, `implementation`, or `file` appears |
   | No mark, with wording such as `rest of the code here`, `other methods go here`, or `your code here` | The comment is at the end of its block or the file, and it names code |
-  | A comment containing only `snip` or `snipped` | The comment is alone on its line |
+  | A comment containing only `snip` or `snipped` | No extra condition beyond the shared line-position rule below |
   | A comment containing only `...` or `…` | The comment is at the end of its block or the file |
 
   Each candidate stands alone on its line, or follows only `pass`, `...`, `{}`, `{ }`, `{`,
   `return`, `return;`, `;`, or a block header ending in `) {`. A comment after other code on its
-  line passes. For a bare ellipsis, the comment also passes when a preceding comment line has at
-  least two spaces or tabs before the dots, the preceding line ends in a comma, or the preceding
-  line is a `- ` list item. The hook refuses a terminal bare `# ...` comment even when intended as
-  punctuation, unless one of those preceding-line exceptions applies. Comments with other words,
+  line passes. A bare ellipsis passes when its own comment has at least two spaces or tabs after
+  its comment opener and the previous nonblank line must be a comment, or when the previous nonblank
+  line ends in a comma or starts with a `- ` list item. The hook refuses a terminal bare `# ...`
+  comment even when intended as punctuation, unless one of those bare-ellipsis exceptions applies.
+  Comments with other words,
   comments that name no code, empty comments, and sentence comments
   such as `// existing code unchanged` pass. The scanner ignores a comment longer than 200
   characters.
@@ -160,7 +161,7 @@ with no failure signal, and the governing project directory.
   **Accepted false negatives:** `TODO: implement the rest` after partial code; a no-mark comment
   followed by a stand-in such as `return None`; an inline `/* ... */` as a whole function body; an
   annotated TypeScript header (`): T {`) with an inline omission; and a bare `...` indented by two
-  or more spaces inside its comment.
+  or more spaces after its comment opener when the previous nonblank line is a comment.
 
   **Accepted false positive:** in brace languages, an indented heading comment directly above code
   at a shallower depth can be refused as a stub.
@@ -186,6 +187,8 @@ with no failure signal, and the governing project directory.
     Then it can run the project's proof commands, or let Claude stop with no notice.
 - Claude Code's response fields and recognized failure sentences determine whether a Bash proof
   counts; an unrecognized failure signal can be missed.
+- A proof run counts as passed when the response reports no error, even if its output text says
+  `Killed`, `exit status 1`, or `command not found`.
 - A passing proof does not show that the tests still test the goal. At Stop, the hook names test-like
   paths recorded through supported edit events when their digest differs from the last notice; it
   suppresses a notice when that path is among proof inputs changed since the previous Stop. It recognizes

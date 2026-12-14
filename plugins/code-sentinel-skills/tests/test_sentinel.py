@@ -563,7 +563,15 @@ class Stop(Project):
             out = sentinel.stop({}, str(self.cwd), state, dict(sentinel.DEFAULTS))
         self.assertLess(time.monotonic() - began, 12)
         self.assertEqual(out["decision"], "block")
-        self.assertIn("ran out of time before it could finish: `sleep 30 & sleep 30`; `sleep 31`", out["reason"])
+        self.assertIn(
+            "proof 1 of 2 (.sentinel/GOAL.md:4): code-sentinel ran out of time before it could finish "
+            "`sleep 30 & sleep 30`",
+            out["reason"],
+        )
+        self.assertIn(
+            "proof 2 of 2 (.sentinel/GOAL.md:5): code-sentinel ran out of time before it could finish `sleep 31`",
+            out["reason"],
+        )
         for name, seconds in sentinel.BUDGET.items():  # each budget is below its timeout in hooks.json
             limit = [
                 h["timeout"]
@@ -2795,6 +2803,153 @@ class EleventhAudit(Project):
         self.assertEqual((self.cwd / "line.py").read_bytes(), '# comment\nlabel = "a\u00a0b"\n'.encode())
 
 
+class TwelfthAudit(Project):
+    def test_f286_jsx_child_text_resumes_after_balanced_expressions(self):
+        for rel, text in (
+            ("after.jsx", "const x = <p>{name}a\u3164b</p>;\n"),
+            ("after.tsx", "const x = <p>{name}a\u3164b</p>;\n"),
+            ("comment.jsx", "const x = <p>{/* clause */}a\u3164b</p>;\n"),
+            ("fragment.jsx", "<> {1}a\u3164b </>\n"),
+            ("nested.jsx", 'const x = <p>{fn({value: "}"})}a\u3164b</p>;\n'),
+            ("template.tsx", "const x = <p>{fn({value: `}`})}a\u3164b</p>;\n"),
+            ("comment-brace.tsx", "const x = <p>{/* } { */}a\u3164b</p>;\n"),
+        ):
+            with self.subTest(rel=rel, text=text):
+                self.assertIsNone(self.decision(rel, text))
+        for rel, text in (
+            ("identifier.jsx", "const 안\u3164 = 1;\n"),
+            ("expression.jsx", "const x = <p>{a\u3164b}</p>;\n"),
+        ):
+            with self.subTest(rel=rel, text=text):
+                self.assertEqual(self.decision(rel, text), "deny")
+
+    def test_f287_regex_after_less_than_is_not_a_jsx_close_tag(self):
+        self.assertIsNone(self.decision("less.js", 'const less = 1</a\u3164/.test("x");\n'))
+        self.assertIsNone(self.decision("less.ts", "const less: boolean = 1</a\u3164/.source.length;\n"))
+        for text in (
+            "const x = <div>text</div>;",
+            "const x = <>text</>;",
+            "const x = <a.b>text</a.b>;",
+        ):
+            self.assertEqual(sentinel.protected(text, "javascript"), bytearray(len(text)), text)
+
+    def test_f288_placeholder_docs_match_stubs_eligibility(self):
+        self.assertEqual(list(sentinel.stubs("# note\n#  ...\n", True, "python")), [])
+        self.assertEqual(list(sentinel.stubs("#  ...\n# ...\n", True, "python")), [(7, "# ...")])
+        self.assertEqual(list(sentinel.stubs("def f():\n    pass  # snip\n", True, "python")), [(19, "# snip")])
+
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        row = next(line for line in readme.splitlines() if "`snip` or `snipped`" in line)
+        self.assertNotIn("alone on its line", row)
+        rules = " ".join(readme.split())
+        lower = rules.lower()
+        self.assertIn("its own comment", lower)
+        self.assertIn("at least two spaces or tabs after its comment opener", lower)
+        self.assertIn("the previous nonblank line must be a comment", lower)
+        self.assertIn("the previous nonblank line ends in a comma", lower)
+        self.assertIn("starts with a `- ` list item", lower)
+        false_negatives = rules.split("**Accepted false negatives:**", 1)[1].split("**Accepted false positive:**", 1)[0]
+        self.assertRegex(
+            false_negatives,
+            r"a bare `\.\.\.` indented by two or more spaces after its comment opener when the previous nonblank line is a comment",
+        )
+
+    def test_f289_failed_proofs_keep_ordinals_lines_and_command_suffixes(self):
+        common = "python3 -c 'import sys;sys.exit(3)' 'argument-" + "x" * 500 + "-proof-"
+        commands = [common + str(number) + "'" for number in range(1, 9)]
+        self.goal(*commands)
+        self.write("main.py", "x = 1\n")
+
+        block = self.hook("stop")
+        self.assertEqual(block["decision"], "block")
+        giveup = None
+        for _ in range(3):
+            giveup = self.hook("stop", stop_hook_active=True)
+        self.assertIn("NOT DONE", giveup["systemMessage"])
+
+        for label, result in (("block", block["reason"]), ("give-up", giveup["systemMessage"])):
+            for number in range(1, 9):
+                with self.subTest(result=label, proof=number):
+                    line = number + 3
+                    marker = f"proof {number} of 8 (.sentinel/GOAL.md:{line})"
+                    row = next((item for item in result.splitlines() if marker in item), None)
+                    self.assertIsNotNone(row, result)
+                    command = re.search(r"`([^`\n]+)`", row)
+                    self.assertIsNotNone(command, row)
+                    self.assertIn("…", command.group(1))
+                    self.assertTrue(command.group(1).endswith(f"proof-{number}'"), row)
+
+    def test_f290_html_pre_and_code_blocks_do_not_count_as_questions(self):
+        for tag in ("pre", "code", "PrE", "CoDe"):
+            with self.subTest(tag=tag):
+                self.assertFalse(sentinel.waiting(f"Example:\n<{tag}>\nWAITING ON USER: which port?\n</{tag.lower()}>"))
+                self.assertFalse(sentinel.waiting(f"Example:\n<{tag}>\nWAITING ON USER: which port?"))
+        self.assertTrue(sentinel.waiting("I need a decision.\nWAITING ON USER: which port?"))
+
+    def test_f291_footnote_definitions_and_casefolded_labels(self):
+        def problems(page, name):
+            atlas_dir = self.cwd / "atlas-cases" / name
+            atlas_dir.mkdir(parents=True)
+            (atlas_dir / "PAGE.md").write_text(page, encoding="utf-8")
+            return atlas.scan(atlas_dir)[-1]
+
+        for name, page in (
+            ("inline-colon", "a [^a]:b\n\n[^a]: x\n"),
+            ("sharp-s", "a[^ß]\n\n[^SS]: x\n"),
+            ("sigma", "See also[^Σ].\n\n[^ς]: x\n"),
+            ("ascii-case", "[^A]\n\n[^a]: x\n"),
+            ("label-space", "See [^two words].\n\n[^two  words]: x\n"),
+            ("indent", "   [^A]: x\n\n[^a]\n"),
+            ("blockquote", "> [^B]: x\n\n> [^b]\n"),
+        ):
+            with self.subTest(name=name):
+                issues = problems(page, name)
+                self.assertFalse(any("footnote" in issue for issue in issues), issues)
+
+        self.assertIsNone(atlas.FOOT_DEF.match("    [^outside]: not a definition"))
+        negative = problems("\n[^unused]: x\n\nmissing [^missing]\n", "negative")
+        self.assertTrue(any("defined but never used" in issue for issue in negative), negative)
+        self.assertTrue(any("used but never defined" in issue for issue in negative), negative)
+
+    def test_f292_atlas_reference_points_to_batch_evidence_without_a_fixed_number(self):
+        reference = " ".join((ROOT / "docs/atlas/REFERENCE.md").read_text(encoding="utf-8").split())
+        self.assertIn("Results of the checks for each repair batch", reference)
+        self.assertIn("`hinshitsu/code-sentinel-review/evidence/builder/` folder", reference)
+        self.assertIn("each file names the commit it checked", reference)
+        self.assertNotRegex(reference, r"checks-E\d+\.txt")
+
+    def test_f293_notebook_edit_docs_match_cell_specific_checks(self):
+        reference = " ".join(
+            (ROOT / "skills/real-time-code-audit/references/hooks-and-config.md").read_text(encoding="utf-8").split()
+        )
+        self.assertIn("NotebookEdit cells are not cleaned", reference)
+        reference_lower = reference.lower()
+        self.assertRegex(reference_lower, r"secrets and bidirectional controls.*every cell")
+        self.assertRegex(
+            reference_lower, r"hangul fillers, conflict markers, and placeholder comments.*non-markdown cells"
+        )
+
+        def decision(cell_type, source):
+            result = self.hook(
+                "pre-edit",
+                tool_name="NotebookEdit",
+                tool_input={
+                    "notebook_path": str(self.cwd / "notebook.ipynb"),
+                    "cell_type": cell_type,
+                    "new_source": source,
+                },
+            )
+            return (result or {}).get("hookSpecificOutput", {}).get("permissionDecision")
+
+        for source in ('key = "AKIAABCDEFGHIJKLMNOP"\n', 'x = "\u202e"\n'):
+            with self.subTest(cell_type="markdown", source=source):
+                self.assertEqual(decision("markdown", source), "deny")
+        for source in ("x\u3164 = 1\n", "<<<<<<< HEAD\nx = 1\n", "# ... rest of code here\n"):
+            with self.subTest(cell_type="code", source=source):
+                self.assertEqual(decision("code", source), "deny")
+                self.assertIsNone(decision("markdown", source))
+
+
 class DocsAudit(unittest.TestCase):
     def read(self, rel):
         return (ROOT / rel).read_text(encoding="utf-8")
@@ -2836,6 +2991,13 @@ class DocsAudit(unittest.TestCase):
         ):
             self.assert_labeled(atlas, command)
         self.assert_labeled(guardrails, "sentinel.py langs")
+
+    def test_readme_limits_explain_proof_output_false_failure_words(self):
+        limits = self.read("README.md").split("## Limits", 1)[1]
+        self.assertIn("A proof run counts as passed when the response reports no error", limits)
+        for phrase in ("`Killed`", "`exit status 1`", "`command not found`"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, limits)
 
     def test_f219_readme_uses_an_installed_plugin_status_path(self):
         readme = self.read("README.md")
@@ -2988,13 +3150,19 @@ class DocsAudit(unittest.TestCase):
         self.assertIn("Markdown, HTML and YAML do not deny them", readme)
 
     def test_wu2_f261_f262_placeholder_table_orders_eligibility_and_limits(self):
-        readme = " ".join(self.read("README.md").split())
+        raw_readme = self.read("README.md")
+        readme = " ".join(raw_readme.split())
         self.assertIn("Placeholder denial applies only to the comment forms in this table", readme)
         self.assertIn("Each candidate stands alone on its line", readme)
-        self.assertIn("For a bare ellipsis, the comment also passes when a preceding comment line", readme)
+        self.assertIn("A bare ellipsis passes when its own comment has at least two spaces or tabs after", readme)
+        self.assertIn("the previous nonblank line must be a comment", readme)
+        self.assertIn("or when the previous nonblank line ends in a comma or starts with a `- `", readme)
         self.assertIn("accepted false negatives and false positives listed in the table above", readme)
         self.assertIn("The hook refuses a terminal bare `# ...` comment", readme)
-        self.assertIn("unless one of those preceding-line exceptions applies", readme)
+        self.assertIn("unless one of those bare-ellipsis exceptions applies", readme)
+        snip_row = next(line for line in raw_readme.splitlines() if "`snip` or `snipped`" in line)
+        self.assertIn("shared line-position rule", snip_row)
+        self.assertNotIn("alone on its line", snip_row)
 
     def test_wu2_f273_reference_names_phases_handlers_and_revision_evidence(self):
         reference = " ".join(self.read("docs/atlas/REFERENCE.md").split())
@@ -3002,7 +3170,9 @@ class DocsAudit(unittest.TestCase):
         self.assertIn("Seven registered handlers", reference)
         self.assertIn("`pre-bash`", reference)
         self.assertIn("`bash-failed`", reference)
-        self.assertIn("checks-E298.txt", reference)
+        self.assertIn("Results of the checks for each repair batch", reference)
+        self.assertIn("each file names the commit it checked", reference)
+        self.assertNotIn("checks-E298.txt", reference)
 
     def test_wu2_f274_readme_limits_name_memory_fallback_and_watched_inputs(self):
         readme = " ".join(self.read("README.md").split())

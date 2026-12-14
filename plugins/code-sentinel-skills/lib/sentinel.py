@@ -47,6 +47,7 @@ BUDGET = {
 START = time.monotonic()
 deadline = START + 20
 WAITING = re.compile(r"WAITING ON USER:[ \t]*[^\W_]")  # at the line's first column, with the question after it
+HTML_CODE_TAG = re.compile(r"</?(pre|code)(?=[\s/>])[^>]*>", re.IGNORECASE)
 # Matched after quotes and backslashes are removed, so `"trust"` and `tr\ust` do not slip past.
 TRUST_CMD = re.compile(r"\.config/code-sentinel|trust\.json")
 TRUST_WORD = re.compile(r"(?<=\s)(?:un)?trust\b")
@@ -523,6 +524,16 @@ def goal(cwd):
     return text, [c for c in cmds if c and not (c.startswith("<") and c.endswith(">"))]
 
 
+def goal_proofs(text):
+    """Return each readable proof command with its line in GOAL.md."""
+    proofs = []
+    for hit in VERIFY.finditer(text):
+        command = (hit.group(1) or hit.group(2) or "").strip()
+        if command and not (command.startswith("<") and command.endswith(">")):
+            proofs.append((command, text.count("\n", 0, hit.start()) + 1))
+    return proofs
+
+
 def unread(text):
     """Lines of the goal that say `verify:` and give no command the gate can run."""
     kept = {hit.group(0) for hit in VERIFY.finditer(text) if (hit.group(1) or hit.group(2) or "").strip()}
@@ -603,6 +614,7 @@ TEXTUAL = {"markdown", "html"}  # prose: zero-width joiners and non-breaking spa
 # Text with no quotes around it is data too: a YAML plain scalar, and JSX text between tags.
 JSX = re.compile(r"</[A-Za-z][\w.]*\s*>|/>|<>")
 JSX_TAG = re.compile(r"<[A-Za-z][\w.:-]*(?:\s[^<>]*)?/?>|</[A-Za-z][\w.:-]*\s*>|<>|</>")
+JSX_CLOSE = re.compile(r"/(?:[A-Za-z][\w.:-]*)?\s*>")
 JSX_TEXT_END = re.compile(r"[<{]")
 LINE_BREAK = re.compile(r"\r\n|\r|\n")
 # A `/` after one of these opens a JavaScript regex literal, whose quotes are not strings.
@@ -746,13 +758,7 @@ def protected(text, key, comments=None):
             char == "/"
             and key in ("javascript", "typescript")
             and text[i + 1 : i + 2] not in ("/", "*")
-            and not (
-                i > 0
-                and text[i - 1] == "<"
-                and (
-                    text[i + 1 : i + 2] == ">" or "A" <= text[i + 1 : i + 2] <= "Z" or "a" <= text[i + 1 : i + 2] <= "z"
-                )
-            )
+            and not (i > 0 and text[i - 1] == "<" and JSX_CLOSE.match(text, i))
             and REGEX_AHEAD.search(text, max(bounds(i)[0], i - 40), i)
         ):
             begin, end = bounds(i)
@@ -873,6 +879,30 @@ def jsx_text_spans(text, path, key):
     mask = protected(text, key, comments)
     comment_starts = [begin for begin, _ in comments]
     spans, depth = [], 0
+
+    def expression_end(opening):
+        nesting, comment = 0, bisect.bisect_right(comment_starts, opening) - 1
+        at = opening
+        while at < len(text):
+            if mask[at]:
+                at += 1
+                continue
+            while comment + 1 < len(comments) and comments[comment + 1][1] <= at:
+                comment += 1
+            if comment + 1 < len(comments) and comments[comment + 1][0] <= at:
+                comment += 1
+            if comment >= 0 and comments[comment][0] <= at < comments[comment][1]:
+                at = comments[comment][1]
+                continue
+            if text[at] == "{":
+                nesting += 1
+            elif text[at] == "}":
+                nesting -= 1
+                if not nesting:
+                    return at
+            at += 1
+        return None
+
     for hit in JSX_TAG.finditer(text):
         if mask[hit.start()]:
             continue
@@ -885,11 +915,22 @@ def jsx_text_spans(text, path, key):
         elif tag == "<>" or not tag.endswith("/>"):
             depth += 1
         if depth:
-            end = JSX_TEXT_END.search(text, hit.end())
-            stop = end.start() if end else len(text)
-            if stop > hit.end():
-                spans.append((hit.end(), stop))
-    return spans
+            start = hit.end()
+            while start < len(text):
+                end = JSX_TEXT_END.search(text, start)
+                stop = end.start() if end else len(text)
+                if stop > start:
+                    spans.append((start, stop))
+                if end is None or text[end.start()] == "<":
+                    break
+                if mask[end.start()]:
+                    start = end.start() + 1
+                    continue
+                close = expression_end(end.start())
+                if close is None:
+                    break
+                start = close + 1
+    return sorted(spans)
 
 
 def clean(full, start, end, key, whole, crlf):
@@ -1791,9 +1832,23 @@ def ending(text, size):
 
 
 def fitted(problems, room):
-    """Every problem keeps its first line (the fault, then the file or the command); only the output below is cut."""
+    """Keep proof labels and command tails visible; trim proof output separately."""
     width = max(room // max(len(problems), 1) - 3, 60)  # every first line fits, however many there are
-    heads = [f"- {problem.partition(chr(10))[0][: min(width, 300)]}" for problem in problems]
+    heads = []
+    for problem in problems:
+        first = problem.partition("\n")[0]
+        limit = min(width, 300)
+        command = re.search(r"^proof \d+ of \d+ \(\.sentinel/GOAL\.md:\d+\): .*?`([^`\n]+)`", first)
+        if command and len(first) > limit:
+            prefix = first[: command.start(1)]
+            value = command.group(1)
+            suffix = first[command.end(1) :]
+            keep = max(limit - len(prefix) - len(suffix) - 41, 0)
+            clipped = f"{value[:keep]}…{value[-40:]}" if len(value) > keep + 40 else value
+            first = prefix + clipped + suffix
+        elif len(first) > limit:
+            first = first[:limit]
+        heads.append(f"- {first}")
     share = max((room - sum(map(len, heads))) // max(len(problems), 1) - 20, 0)
     items = []
     for head, problem in zip(heads, problems):  # no `strict=`: Python 3.8 has none
@@ -1836,8 +1891,28 @@ def proof_files(cwd, cmds):
 
 
 def waiting(message):
-    """True when the last line of Claude's message, outside any code fence, asks the user."""
-    lines = [line for line in str(message or "").splitlines() if line.strip()]
+    """True when the last line outside code fences and HTML code blocks asks the user."""
+    stack, visible = [], []
+    for line in str(message or "").splitlines():
+        chunks, pos = [], 0
+        for tag in HTML_CODE_TAG.finditer(line):
+            if not stack:
+                chunks.append(line[pos : tag.start()])
+            name = tag.group(1).lower()
+            raw = tag.group(0)
+            if raw.startswith("</"):
+                if stack:
+                    for index in range(len(stack) - 1, -1, -1):
+                        if stack[index] == name:
+                            del stack[index:]
+                            break
+            elif not raw.rstrip().endswith("/>"):
+                stack.append(name)
+            pos = tag.end()
+        if not stack:
+            chunks.append(line[pos:])
+        visible.append("".join(chunks))
+    lines = [line for line in visible if line.strip()]
     fence = ""  # the mark of the fence that is open: only as many of the same character, or more, close it
     for line in lines:
         mark = re.match(r" {0,3}(`{3,}|~{3,})(.*)", line)
@@ -1910,11 +1985,24 @@ def stop(ev, cwd, state, cfg):
         )
     if not state["edits"]:
         return {"systemMessage": "\n".join(notice)} if notice else None
-    stale = [cmd for cmd in cmds if state["verified"].get(cmd) != state["edits"]]
+    proofs = goal_proofs(text)
+    stale_proofs = [
+        (number, line, cmd)
+        for number, (cmd, line) in enumerate(proofs, 1)
+        if state["verified"].get(cmd) != state["edits"]
+    ]
+    stale = [cmd for _, _, cmd in stale_proofs]
     if waiting(ev.get("last_assistant_message")):
+        outstanding = fitted(
+            [
+                f"proof {number} of {len(cmds)} (.sentinel/GOAL.md:{line}): `{cmd}`"
+                for number, line, cmd in stale_proofs
+            ],
+            1200,
+        )
         notice.append(
             "[code-sentinel] NOT DONE. Claude paused to ask you a question. "
-            + (f"Not proven yet: {'; '.join(f'`{c}`' for c in stale)}." if stale else "The proof commands passed.")
+            + (f"Not proven yet:\n{outstanding}" if stale else "The proof commands passed.")
         )
         return {"systemMessage": "\n".join(notice)}
     files = [p for p in state["files"] if is_file(p)]
@@ -1922,6 +2010,7 @@ def stop(ev, cwd, state, cfg):
     if cfg["autoformat"] and trust and format_files(files, cwd):
         state["verified"] = {}
         stale = cmds
+        stale_proofs = [(number, line, cmd) for number, (cmd, line) in enumerate(proofs, 1)]
     for path in files:
         entry = state["files"][path]
         entry["findings"] = new_findings(path, cwd, entry, skipped)
@@ -1942,29 +2031,29 @@ def stop(ev, cwd, state, cfg):
             + ("; ".join(repr(line[:120]) for line in lost) if trust else f"{len(lost)} line(s)")
         )
     late = []
-    for cmd in stale:
+    for number, line, cmd in stale_proofs:
+        label = f"proof {number} of {len(cmds)} (.sentinel/GOAL.md:{line})"
         if not trust:
             problems.append(
-                f"proof not run: `{cmd}`. Run exactly this command with the Bash tool, "
+                f"{label}: proof not run: `{cmd}`. Run exactly this command with the Bash tool, "
                 "alone, unchanged, and in the foreground."
             )
         elif left() < 5:
-            late.append(cmd)
+            late.append((label, cmd))
         else:
             cut = cfg["verify_timeout"] > left()  # the hook's own budget ends before the project's limit
             code, text = run(cmd, cwd, cfg["verify_timeout"])
             if code == 0:
                 state["verified"][cmd] = state["edits"]
             elif code is None and cut:
-                late.append(cmd)
+                late.append((label, cmd))
             elif code is None:
-                problems.append(f"proof command {text}: `{cmd}`")
+                problems.append(f"{label}: proof command {text}: `{cmd}`")
             else:
-                problems.append(f"proof command failed, exit {code}: `{cmd}`\n{ending(text, 1200)}")
-    if late:
+                problems.append(f"{label}: proof command failed, exit {code}: `{cmd}`\n{ending(text, 1200)}")
+    for label, cmd in late:
         problems.append(
-            "code-sentinel ran out of time before it could finish: "
-            f"{'; '.join(f'`{c}`' for c in late)}. Run each with the Bash tool."
+            f"{label}: code-sentinel ran out of time before it could finish `{cmd}`. Run it with the Bash tool."
         )
     if stale and not trust:
         problems.append(TRUST_HINT)
