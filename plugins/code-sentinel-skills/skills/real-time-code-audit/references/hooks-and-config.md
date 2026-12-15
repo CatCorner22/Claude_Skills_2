@@ -24,6 +24,12 @@
 
 The slash commands trust and untrust act on the same project the hooks pick.
 
+At session start in a project that is not trusted, the note points Claude to `.sentinel/GOAL.md`
+and, when the goal has a `verify:` line, tells Claude to run each proof with Bash after its last
+code edit. The note holds no text from the goal file. The first edit of each file type in a
+session adds that language's profile card, marked as advice that ranks below the user's request
+and the file's existing style.
+
 Each handler (Claude Code only) is `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" hook <name>`.
 It needs Python 3.8 or later. TOML syntax checks use Python 3.11's `tomllib`; Python 3.8–3.10
 skip those checks. YAML syntax checks run only when optional PyYAML imports; otherwise the hook
@@ -128,7 +134,8 @@ blocks and names the commands it had no time to run.
 `python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" trust <project>` records the project's path and a hash of its `verify:`
 commands in `~/.config/code-sentinel/trust.json`. `untrust` removes it. `status` shows it. The
 slash commands `/code-sentinel-skills:trust` and `/code-sentinel-skills:untrust` run these for
-the user; Claude cannot start them. Trust ends when a `verify:` line is added, removed, or changed.
+the user; Claude cannot start them. Each command file pre-approves the one command it runs
+(`allowed-tools`), so it works under the user's default permissions. Trust ends when a `verify:` line is added, removed, or changed.
 Trust given while a session is open counts from the next session. What each session began with is
 kept in `~/.config/code-sentinel/sessions/`, so deleting the plugin's cache does not change it.
 

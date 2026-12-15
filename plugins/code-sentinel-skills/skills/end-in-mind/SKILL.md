@@ -9,7 +9,7 @@ description: >-
   begin with the end in mind, define the goal, what does done look like, definition of done,
   goal contract, write GOAL.md, keep the end state in view, forest not trees, are we on track.
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # End in mind
@@ -53,7 +53,8 @@ proofs in a trusted session. In Claude.ai or without the plugin, this skill is g
 A model writes one token at a time. It sees the line in front of it well and the end state poorly.
 A written goal with runnable proof gives the end state the same weight as the current line, on
 every turn. At session start, a trusted Claude Code session receives an excerpt from GOAL.md;
-an untrusted session receives a pointer to `.sentinel/GOAL.md` as project data. Trust added during
+an untrusted session receives a pointer to `.sentinel/GOAL.md` as project data, and an instruction
+to run each `verify:` command with Bash after the last code edit. Trust added during
 a session applies to the next session. A trusted Stop can run outstanding proofs within its time
 budget. In an untrusted session, Claude runs proofs with Bash under normal tool permissions; the
 hooks do not run the project's proof commands. A foreground Bash run updates proof state only when its trimmed

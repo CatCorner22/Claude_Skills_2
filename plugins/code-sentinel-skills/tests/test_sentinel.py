@@ -3296,6 +3296,61 @@ class DocsAudit(unittest.TestCase):
         self.assertEqual(failures, [])
 
 
+class LiveSessionAudit(Project):
+    """Defects that a real Claude Code 2.1.347 session showed and no simulated event could."""
+
+    def start(self):
+        return self.hook("session-start", source="startup")["hookSpecificOutput"]["additionalContext"]
+
+    def test_untrusted_session_start_tells_claude_to_run_the_proofs_after_its_last_edit(self):
+        self.goal("python3 check.py", trust=False)
+        out = self.start()
+        self.assertIn("code-sentinel does not run the project's proof commands in this session; you run them", out)
+        self.assertIn("After your last code edit and before you finish, run each `verify:` command", out)
+        self.assertIn("alone, unchanged, and in the foreground", out)
+        self.assertIn("ask the user before you run it", out)
+        self.assertIn("Only the user can trust the project", out)
+        self.assertNotIn("Ship add().", out)  # an untrusted goal's text still stays out of the context
+        self.assertNotIn("python3 check.py", out)
+
+    def test_untrusted_session_start_with_no_proof_gives_no_run_instruction(self):
+        self.goal(trust=False)
+        out = self.start()
+        self.assertNotIn("you run them", out)
+        self.assertIn(sentinel.TRUST_HINT, out)
+        self.assertIn("GOAL.md has no `verify:` line", out)
+
+    def test_trusted_session_start_gives_no_run_instruction(self):
+        self.goal("true")
+        self.assertNotIn("you run them", self.start())
+
+    def test_untrusted_stop_keeps_its_own_wording(self):
+        self.goal("true", trust=False)
+        self.write("a.py", "x = 1\n")
+        reason = self.hook("stop")["reason"]
+        self.assertIn("proof not run: `true`", reason)
+        self.assertIn(sentinel.TRUST_HINT, reason)
+
+    def test_language_card_ranks_below_the_user_request_and_the_file_style(self):
+        pre, _ = self.write("a.py", "x = 1\n")
+        card = pre["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("Python guardrails, as advice: the user's request and the file's existing style come first", card)
+        skill = (ROOT / "skills" / "language-guardrails" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("the user's request\n   and the file's existing style come first", skill)
+        self.assertIn("the user's request and the file's existing style come first", sentinel.langs_markdown())
+
+    def test_trust_commands_preapprove_exactly_the_command_they_run(self):
+        for name in ("trust", "untrust"):
+            with self.subTest(command=name):
+                text = (ROOT / "commands" / f"{name}.md").read_text(encoding="utf-8")
+                head, body = text.split("---\n", 2)[1:]
+                allowed = re.search(r"^allowed-tools: Bash\((.+)\)$", head, re.MULTILINE)
+                self.assertIsNotNone(allowed, "without it the user's command fails: `This command requires approval`")
+                self.assertEqual(allowed.group(1), f'python3 "${{CLAUDE_PLUGIN_ROOT}}/lib/sentinel.py" {name}')
+                self.assertIn(f"!`{allowed.group(1)}`", body)
+                self.assertIn("disable-model-invocation: true", head)
+
+
 class LanguageGeneratorAudit(unittest.TestCase):
     def test_duplicate_language_headings_get_github_slug_suffixes(self):
         sample = next(lang for lang in sentinel.LANGS.values() if lang["name"] == "C")

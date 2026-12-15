@@ -6,7 +6,7 @@ Code Sentinel cleans supported character issues before edits, denies known risky
 
 | When | What happens |
 |---|---|
-| Session start | `session-start` gives Claude a goal excerpt in a trusted project; otherwise it points Claude to `.sentinel/GOAL.md` as project data. With no goal file, it points Claude to `end-in-mind`. It also reports open findings and the atlas path when present |
+| Session start | `session-start` gives Claude a goal excerpt in a trusted project; otherwise it points Claude to `.sentinel/GOAL.md` as project data and, when the goal has a `verify:` line, tells Claude to run each proof with Bash after its last code edit. With no goal file, it points Claude to `end-in-mind`. It also reports open findings and the atlas path when present |
 | Before `Write`, `Edit`, or `MultiEdit` | `pre-edit` cleans safe characters outside protected strings and denies secrets, placeholder code, conflict markers, and bidirectional controls |
 | Before `NotebookEdit` | `pre-edit` applies pattern denials without character cleanup |
 | After a supported edit event | `post-edit` checks syntax for supported file types and reports syntax errors plus lint findings not present before the session's first edit |
@@ -23,28 +23,16 @@ Code Sentinel cleans supported character issues before edits, denies known risky
 
 ## Install
 
-Before merge, GitHub access to this private repository is separate from Claude login:
-
-1. Clone the feature branch:
-   ```sh
-   git clone --branch devin/1797007985-first-pass-plugin \
-     https://github.com/CatCorner22/Claude_Skills_2.git "$HOME/Claude_Skills_2"
-   ```
-2. Add the local marketplace:
-   ```sh
-   claude plugin marketplace add "$HOME/Claude_Skills_2"
-   ```
-3. Install the plugin:
-   ```sh
-   claude plugin install code-sentinel-skills@treasury-analyst-skills
-   ```
-
-After merge, add the remote marketplace and install:
+The plugin is on the `main` branch of the marketplace repository. GitHub access to that private
+repository is separate from Claude login. Add the marketplace and install:
 
 ```
 claude plugin marketplace add CatCorner22/Claude_Skills_2
 claude plugin install code-sentinel-skills@treasury-analyst-skills
 ```
+
+To run a checkout without installing it, start Claude Code with
+`claude --plugin-dir <checkout>/plugins/code-sentinel-skills`.
 
 Check it: `claude plugin list` must show `code-sentinel-skills` as enabled.
 
@@ -79,6 +67,9 @@ skip names the command that did not run.
 
 - Trust a project: `/code-sentinel-skills:trust`
 - Stop trusting it: `/code-sentinel-skills:untrust`
+- Each command file pre-approves the one command it runs (`allowed-tools`), so the command works
+  under your default permissions. A Bash call from Claude that names the trust command still gets
+  the `pre-bash` hook's `ask` decision (seen in headless mode, which refuses the call).
 - See the state from the project directory:
   `python3 "$(find "$HOME/.claude/plugins/cache" -type f -path '*/code-sentinel-skills/*/lib/sentinel.py' -print -quit)" status "$PWD"`
   (the cached script is under `~/.claude/plugins/cache/<marketplace>/code-sentinel-skills/<version>/lib/sentinel.py`;
@@ -231,7 +222,10 @@ with no failure signal, and the governing project directory.
   `verify:` and gives no command blocks the Stop gate and is named.
 - When Claude requests Stop with a final line that starts `WAITING ON USER:` and contains a
   question, the gate lets that turn end and shows `NOT DONE`.
-- Not yet proven in a real Claude Code session. [docs/LIVE-CHECK.md](docs/LIVE-CHECK.md) is the check to run.
+- Proven in a real Claude Code session only as far as the recorded run in
+  [docs/LIVE-CHECK.md](docs/LIVE-CHECK.md) goes: Claude Code 2.1.347 on Linux, in headless mode
+  (`claude -p`). Not exercised: an interactive session, where a hook's `ask` shows a permission
+  prompt; auto mode; macOS; Windows; an install from the marketplace.
 
 ## Switch it off
 
