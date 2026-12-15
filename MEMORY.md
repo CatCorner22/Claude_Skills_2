@@ -66,6 +66,14 @@ Never store secrets, credentials, account numbers, or client data here.
   (user-stated for the matching-engine project, 2026-07-18)
 
 ## Project State & Decisions
+- FACT (2026-12-15, owner direction): **`code-sentinel-skills` moved out of this marketplace into
+  its own private repository** at version 0.6.16, with its own marketplace file. This repo carries
+  **80 active skills / 14 plugins** again. The plugin folder, its evals, its marketplace entry and
+  its `.claude/settings.json` line are deleted here. Never write a pointer to
+  `plugins/code-sentinel-skills/` or to `code-sentinel-skills@treasury-analyst-skills`. The review
+  record `hinshitsu/code-sentinel-review/` stays here as history; its citations name paths that no
+  longer exist in this repo. This repo is public, so the private repository's name stays out of
+  every committed file and PR. (Supersedes the 84 / 15 count.)
 - FACT: Library FINALIZED 2026-08-11: **121 active skills / 14 plugins**, 1298 trigger
   phrases with **zero collisions**, validator 0 errors / 0 warnings / 19 near-cap notes,
   121 evals at 1:1 parity, 0 unresolved cross-links. Repo root is the marketplace only
@@ -184,6 +192,13 @@ Never store secrets, credentials, account numbers, or client data here.
   Needs the user's integration target before any config. (as of 2026-11-06)
 
 ## Lessons Learned & Avoidance Rules
+- RULE (2026-12-15): **a cloud session cannot create a GitHub repository** (`403 Resource not
+  accessible by integration`). When a task needs a new repo, ask the owner at once to create it
+  empty and to give the Claude GitHub App access; build and verify the content locally meanwhile,
+  and remove nothing from the old home until the new remote's tree hash equals the verified one.
+- AVOID (2026-12-15): running a plugin's tests or linter inside this repo leaves untracked
+  `__pycache__/` and `.ruff_cache/` folders. After `git rm -r` of a plugin they keep its folder
+  alive and `validate.sh` reports "has no .claude-plugin/plugin.json". Delete the leftover folder.
 - RULE (2026-12-15, seen live): **a plugin slash command that runs `` !`cmd` `` needs
   `allowed-tools: Bash(<that exact cmd>)` in its frontmatter.** Without it the user's command
   answers `This command requires approval` and does nothing unless a Bash rule already allows it.
@@ -476,7 +491,7 @@ Never store secrets, credentials, account numbers, or client data here.
   stdout; a logging hook in `--settings` captures the real event payloads. Headless mode turns a
   hook's `ask` into a refusal, so it proves nothing about interactive prompts: say so. Model
   behavior varies, so count outcomes over several before-and-after sessions, never one.
-  (code-sentinel-skills 0.6.15; Claude Code 2.1.347)
+  (code-sentinel-skills 0.6.15, since moved to its own repository; Claude Code 2.1.347)
 - PATTERN: Parallel subagent authoring works well when each agent first reads the committed
   standard + exemplar and self-checks against the validator rules; batch-validate and commit
   per batch. (used for waves 1–3, ~50 skills, zero validation errors)
@@ -1902,4 +1917,8 @@ retraction of the previous pass's headline mechanism claim.
 - 2026-12-15 — code-sentinel-skills 0.6.15 pass (uploaded 0.6.14 zip was byte-identical to main);
   added: 1 PATTERN (nested headless live check), 2 RULEs (slash-command `allowed-tools`; hook text
   reads as instruction); merged/retired: none; flagged: none. Evidence: 402 tests pass;
-  `plugins/code-sentinel-skills/docs/LIVE-CHECK.md` §Recorded run.
+  `docs/LIVE-CHECK.md` §Recorded run of that plugin (moved to its own repository the same day).
+- 2026-12-15 — code-sentinel-skills extraction pass; added: 1 FACT (plugin moved to its own private
+  repository; 80 / 14), 1 RULE (no repo creation from a cloud session), 1 AVOID (cache folders
+  survive `git rm`); merged/retired: none; flagged: the 84 / 15 count is superseded. Evidence:
+  `validate.sh` 0 errors; remote tree hash of the new repository equal to the verified local one.
