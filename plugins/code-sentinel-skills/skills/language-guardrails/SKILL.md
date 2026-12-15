@@ -8,7 +8,7 @@ description: >-
   language pitfalls, set up linting, strict mode, type checker, footguns, guardrails for, compare
   languages.
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Language guardrails
@@ -40,8 +40,10 @@ and trust rules. In Claude.ai or without the plugin, these profiles provide guid
 5. Run each selected check and confirm its result. Add project proof commands to an existing
    `.sentinel/GOAL.md` without replacing agreed scope or proofs; create a contract only when none
    exists.
-6. Write code with the selected guardrails in view. In Claude Code the hook shows a profile card
-   the first time a supported file type is edited in a session.
+6. Write code with the selected guardrails in view. The guardrails are advice: the user's request
+   and the file's existing style come first. When a guardrail conflicts with either, follow the
+   user and name the guardrail you set aside. In Claude Code the hook shows a profile card the
+   first time a supported file type is edited in a session.
 7. When selecting a language, use `references/choosing.md`. Default to the language the project
    already uses.
 
@@ -62,6 +64,8 @@ that source, and a synchronization test detects output drift.
 - Adding a linter with its default, loose config → turn on the strict set named in the guardrails.
 - Silencing a finding with an ignore comment → fix it, or record why in the reference document.
 - Picking a new language for one small piece → the second toolchain costs more than it saves.
+- Applying a guardrail the user did not ask for, such as adding type hints to code the user
+  dictated → the user's request comes first. Offer the guardrail; do not apply it unasked.
 - Trusting types at the system edge → parse and validate outside data in every language.
 
 ## Tailor to your environment

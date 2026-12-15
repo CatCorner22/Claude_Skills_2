@@ -1,6 +1,7 @@
 ---
 description: Trust this project, so code-sentinel may run its proof commands, its formatters and its own linters. Only you can run this.
 disable-model-invocation: true
+allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/lib/sentinel.py" trust)
 ---
 
 The user ran the trust command for this project. Its result:

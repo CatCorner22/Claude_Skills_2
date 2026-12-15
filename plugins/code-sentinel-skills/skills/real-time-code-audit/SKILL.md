@@ -9,7 +9,7 @@ description: >-
   code sentinel, trailing whitespace, why can't Claude stop, sentinel config, self-audit, catch
   bugs while writing.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Real-time code audit
@@ -32,7 +32,7 @@ plugin, these steps are guidance only; no hook runs.
 
    | When | What runs | What you see |
    |---|---|---|
-   | Session start, and after compaction | `session-start` loads up to 2,000 characters of `.sentinel/GOAL.md` for Claude in a trusted project; otherwise, it points Claude to the file as project data. It reports open findings and atlas path | A context note |
+   | Session start, and after compaction | `session-start` loads up to 2,000 characters of `.sentinel/GOAL.md` for Claude in a trusted project; otherwise, it points Claude to the file as project data and tells Claude to run each `verify:` proof with Bash after its last code edit. It reports open findings and atlas path | A context note |
    | Before `Write`, `Edit`, or `MultiEdit` | Cleans eligible characters outside protected strings; blocks secrets, placeholders, conflict markers, bidi controls, and Hangul fillers in code outside strings, comments, and recognized JSX text-child spans | A cleaned write, or a deny with the reason |
    | Before `NotebookEdit` | Applies pattern denials without character cleanup | A deny with the reason, or no change |
    | After `Write`, `Edit`, `MultiEdit`, or `NotebookEdit` | Checks all syntax errors and lint findings new since the file's first edit in the session | Nothing, or a block listing the problems |
@@ -46,7 +46,8 @@ plugin, these steps are guidance only; no hook runs.
 4. **When Stop is blocked,** read the failing output, fix the cause, and finish again. Do not
    edit the proof command to pass. If the check itself is wrong, tell the user.
    - `proof not run` means the project was untrusted for this session. Run each named command with the Bash
-     tool, alone, unchanged, in the foreground. Only the user can trust a project, with
+     tool, alone, unchanged, in the foreground. To avoid this block, run each `verify:` command that way
+     after your last code edit, before you finish. Only the user can trust a project, with
      `/code-sentinel-skills:trust`. Do not run the trust command yourself.
    - If a trusted Stop skips a proof because its time budget expired, the hook names that command.
    - If you cannot go on without the user's answer, end your message with a line that starts

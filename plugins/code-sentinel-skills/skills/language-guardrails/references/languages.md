@@ -6,6 +6,8 @@ Runtime: Python 3.8 or later must be on PATH; without it, the hooks cannot enfor
 Standard library only, except optional PyYAML for YAML syntax checks. Python 3.11 or later
 provides the built-in TOML parser; earlier versions skip TOML syntax checks.
 
+Each profile's guardrails are advice: the user's request and the file's existing style come first.
+
 ## Contents
 
 - [Python](#python)

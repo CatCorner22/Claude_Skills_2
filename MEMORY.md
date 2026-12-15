@@ -184,6 +184,16 @@ Never store secrets, credentials, account numbers, or client data here.
   Needs the user's integration target before any config. (as of 2026-11-06)
 
 ## Lessons Learned & Avoidance Rules
+- RULE (2026-12-15, seen live): **a plugin slash command that runs `` !`cmd` `` needs
+  `allowed-tools: Bash(<that exact cmd>)` in its frontmatter.** Without it the user's command
+  answers `This command requires approval` and does nothing unless a Bash rule already allows it.
+  `${CLAUDE_PLUGIN_ROOT}` is substituted inside `allowed-tools`, so the grant can name one exact
+  command. No simulated-event test can see this; only a real session does.
+- RULE (2026-12-15, seen live): **text a hook injects reads to Claude as instruction.** A
+  not-trusted note that said the plugin "runs none of its commands" made Claude skip the proof
+  (6 of 6 sessions blocked at Stop; 0 of 6 after the note said who runs it and when). An advice
+  card worded as commands made Claude override the user's dictated code once. State who acts,
+  when, and that the user's request ranks first.
 - RULE (2026-08-18, surfaces pass): **the repository is not the product.** Every gate here —
   `validate.sh`, `gen-catalog.py`, every review — operates on the repo, and nothing had ever
   verified the installed artifact. That single blind spot explained a cluster of unrelated-looking
@@ -459,6 +469,14 @@ Never store secrets, credentials, account numbers, or client data here.
   self-test's differential case (same doublet in a plain paragraph vs an indemnity) pins it.
 
 ## Successful Patterns / Working Methods
+- PATTERN (2026-12-15, measured): **a hook plugin can be proven in a real session from this cloud
+  container.** A nested headless run works: `claude -p "<prompt>" --plugin-dir <plugin> --settings
+  <logging-hooks.json> --strict-mcp-config --permission-mode acceptEdits --allowedTools ...
+  --output-format stream-json --verbose --include-hook-events`. The stream shows each hook's exact
+  stdout; a logging hook in `--settings` captures the real event payloads. Headless mode turns a
+  hook's `ask` into a refusal, so it proves nothing about interactive prompts: say so. Model
+  behavior varies, so count outcomes over several before-and-after sessions, never one.
+  (code-sentinel-skills 0.6.15; Claude Code 2.1.347)
 - PATTERN: Parallel subagent authoring works well when each agent first reads the committed
   standard + exemplar and self-checks against the validator rules; batch-validate and commit
   per batch. (used for waves 1–3, ~50 skills, zero validation errors)
@@ -1881,3 +1899,7 @@ retraction of the previous pass's headline mechanism claim.
   `/home/ubuntu/checks-E287.txt`.
 - 2026-12-14 — E-293 milestone pass; added/merged/retired: none (no candidate passed the permanence
   gates); flagged: none. Evidence: `/home/ubuntu/parent-run-E293.txt`, `/home/ubuntu/checks-E293.txt`.
+- 2026-12-15 — code-sentinel-skills 0.6.15 pass (uploaded 0.6.14 zip was byte-identical to main);
+  added: 1 PATTERN (nested headless live check), 2 RULEs (slash-command `allowed-tools`; hook text
+  reads as instruction); merged/retired: none; flagged: none. Evidence: 402 tests pass;
+  `plugins/code-sentinel-skills/docs/LIVE-CHECK.md` §Recorded run.
